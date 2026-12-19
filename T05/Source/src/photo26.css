@@ -10,6 +10,45 @@
 #seatSpace26 #seatPitch26{font-size:12px;margin-top:5px;line-height:1.5;color:#514778}
 #seatSpace26 #reflow26{background:#48308f;border-color:#48308f;color:white;min-height:40px}
 #seatSpace26 #reflow26:hover{background:#362073}
+#seatCost26{margin-top:10px}
+#seatCost26 #rentField26{grid-column:1/-1}
+#seatPanel26 #roundHint26{margin:6px 0;line-height:1.6;font-size:12px}
+.scene .layoutCompare26{border:1px solid #dcd3f5;background:#f7f6fc;color:#2e2454;border-radius:12px;padding:14px 16px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+.scene .layoutCompare26 summary{font-size:15px;line-height:1.6;cursor:pointer}
+.layoutCompare26[open] summary{margin-bottom:8px}
+.layoutCompare26 small,.layoutCompare26 .note{display:block;font-size:12px;line-height:1.6;color:#5e577b}
+.options26{margin:10px 0}
+.variant26{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;border-top:1px solid #e0dbef;padding:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.variant26:last-child{border-bottom:1px solid #e0dbef}
+.variant26 strong{display:block;font-size:15px}
+.variantMain26{display:grid;grid-template-columns:clamp(68px,7vw,104px) minmax(0,1fr);gap:12px;align-items:center}
+.variantPreview26{margin:0;min-width:0}
+.layoutCompare26 .variantPreview26 svg{height:78px;width:100%;border-radius:0}
+.variantPreview26 figcaption{font-size:11px;text-align:center;margin-top:4px}
+.variantCost26{text-align:right}
+.variant26 button,.decide26 button{font-size:13px;padding:9px 14px;min-height:40px}
+.decide26{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0 0}
+.layoutCompare26 .answer26{margin:10px 0 0;padding:10px 14px;border-left:3px solid #8464de;background:#eae5fc;font-size:13px}
+@media screen and (max-width:1150px){
+ .variant26{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .variant26>div:first-child{grid-column:1/-1}
+ .variantCost26{text-align:left}
+ .variant26 button{min-width:90px}
+}
+@media screen and (max-width:540px){
+ .variantMain26{grid-template-columns:56px minmax(0,1fr);gap:8px}
+ .layoutCompare26 .variantPreview26 svg{height:58px}
+ .scene .layoutCompare26{padding:12px}
+ .variant26 strong{font-size:14px}
+ .variant26 button,.decide26 button{padding:9px 12px;min-height:44px}
+ .decide26 button{width:100%}
+}
+@media screen{
+ :root[data-cf-theme=dark] .scene .layoutCompare26{background:#232036;border-color:#504761;color:#eee8ff}
+ :root[data-cf-theme=dark] .layoutCompare26 .variant26{border-color:#504761}
+ :root[data-cf-theme=dark] .layoutCompare26 small,:root[data-cf-theme=dark] .layoutCompare26 .note{color:#cec5e4}
+ :root[data-cf-theme=dark] .layoutCompare26 .answer26{background:#302943;color:#eee8ff}
+}
 .source26{display:flex;align-items:center;gap:9px;color:#3d3b56;margin:10px 0;font-size:13px}
 .source26 input{flex:none;width:17px;height:17px;accent-color:#5030b9}
 #sitePass{color:#175c51;background:#effaf7;border-color:#b0d9d0}

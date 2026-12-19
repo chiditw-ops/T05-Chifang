@@ -15,7 +15,7 @@ ORIGIN=f'http://{HOST}:{PORT}'
 BUSY=threading.Lock()
 INSPECTION_SLOTS=threading.BoundedSemaphore(3)
 KEY=''
-BUILD='CF-BUSINESS-SQL-2'
+BUILD='CF-PROJECTS-3'
 TAG=sha256((ROOT/'T05.html').read_bytes()).hexdigest() if (ROOT/'T05.html').is_file() else ''
 DEFAULT_VISION_MODEL='qwen4-max'
 JOBS={
@@ -396,10 +396,16 @@ class Web(BaseHTTPRequestHandler):
         for k,v in [('Content-Type',mime+'; charset=utf-8'),('Content-Length',str(len(data))),('X-Content-Type-Options','nosniff'),('Cache-Control','no-store'),('X-Frame-Options','DENY'),('Referrer-Policy','no-referrer')]:self.send_header(k,v)
         self.end_headers();self.wfile.write(data)
     def valid(self):return self.headers.get('Host')==ORIGIN[7:]
+    def allow_external(self):
+        try:return workspace_db.external_allowed(self.headers.get('X-CF-Project',''))
+        except Exception:return False
     def do_GET(self):
         if not self.valid():return self.send({},code=403)
-        if self.path=='/photo-options':return self.send(photo_options())
-        if self.path=='/api/status28':return self.send(inspection_status())
+        if self.path=='/photo-options':return self.send(photo_options() if self.allow_external() else {'private':True})
+        if self.path=='/api/status28':
+            status=inspection_status()
+            if not self.allow_external():status.update(configured=False,private=True)
+            return self.send(status)
         path=unquote(urlsplit(self.path).path).lstrip('/') or 'T05.html'
         if path not in ('T05.html','26.html','27.html','28.html','29.html'):return self.send({},code=404)
         f=(ROOT/path).resolve()
@@ -422,6 +428,8 @@ class Web(BaseHTTPRequestHandler):
             return
         if not self.valid() or self.path not in ('/saig','/api/inspect28') or self.headers.get('Origin')!=ORIGIN or self.headers.get('X-SAIG')!='local' or self.headers.get_content_type()!='application/json':
             return self.send({'ok':False,'error':'请从本机工作台发起请求。'},code=403)
+        if not self.allow_external():
+            return self.send({'ok':False,'error':'项目仅限本机处理或已归档。请核对项目设置和客户授权。'},code=403)
         size=self.headers.get('Content-Length','')
         if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[]))!=1 or not size.isdigit() or len(size)>7 or not 1<=int(size)<=8500000:
             return self.send({'ok':False,'error':'请缩小图片后再试。'},code=413)

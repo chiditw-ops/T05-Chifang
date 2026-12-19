@@ -2,3 +2,6 @@
 #projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
 [data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
 @media print{#projectStorage{display:none!important}}
+
+#revisionBanner:not([hidden]){display:block;background:#fff1d9;color:#753b04;font-weight:650;font-size:14px;padding:10px 5%;overflow-wrap:anywhere}
+@media print{#revisionBanner{display:none!important}}

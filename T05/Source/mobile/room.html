@@ -21,13 +21,14 @@
  <div class="flex"><h2>班组扫码加入</h2><a id="localLink" target="_blank" rel="noopener">打开班组端 ↗</a></div>
  <p>连接同一项目 Wi-Fi 后，扫描电脑对应的地址。请仅向项目成员展示二维码。</p>
  <div class="flex" id="qrs"></div>
- <div class="flex"><button class="primary" id="export">导出进度表</button><button id="rotate">更新二维码</button><button id="end" class="danger">结束协作</button></div>
- <p>关闭服务前请先导出。服务只在内存中保留当前项目，更新二维码保留记录并停用旧链接。</p>
+ <div class="flex"><button class="primary" id="handoff">导出工作台进度 JSON</button><button id="export">导出进度表 CSV</button><button id="rotate">更新二维码</button><button id="end" class="danger">结束协作</button></div>
+ <p>进度自动保存到项目电脑，重启需重新扫码。工作台进度只含项目标识、点位状态和派工复核文字，不含图片、报价或加入链接。</p>
  </div>
  <div id="member" class="panel" hidden><label>施工人员或班组<input id="worker" placeholder="先填写班组名" maxlength="20" autocomplete="off"></label>
- <p>按图拍照，自动查错位和本机重复用图。点图看原图，只同步文字。刷新会清空照片，请等同步完成再退出。</p></div>
+ <p>填写派工单上的名称，按图拍照即自动核对、同步文字。断网时保留待传结果，恢复后自动重试。刷新会清空本机预览。</p></div>
  <div id="score"><div class="flex"><b id="pct">0%</b><span id="counts"></span></div><progress max="100" value="0"></progress></div>
  <div id="checkSummary" aria-label="自动核对清单"></div>
+ <div id="tasks" class="flex" aria-label="整改工单" hidden></div>
  <nav id="tabs" class="flex" aria-label="按状态筛选"></nav>
  <section id="cards"></section>
  </section>
@@ -43,5 +44,14 @@
  </div>
 </dialog>
 <dialog id="manual"><h2>现场复核</h2><p id="reviewTip"></p><label>复核人<input maxlength="20" id="reviewer"></label><label>核实依据<textarea maxlength="100" id="basis" rows="3"></textarea></label>
-<div class="flex"><button id="passSite" class="primary">确认完成</button><button id="rejectSite" class="danger">要求返工</button><button id="back">取消</button></div></dialog>
+<div class="flex"><button id="passSite" class="primary">确认完成</button><button id="rejectSite" class="danger">退回派工</button><button id="back">取消</button></div></dialog>
+<dialog id="dispatch" aria-labelledby="taskTitle">
+ <h2 id="taskTitle">派工整改</h2>
+ <p id="taskTip"></p>
+ <label>派工人<input maxlength="20" id="issuer" autocomplete="off"></label>
+ <label>整改人或班组<input maxlength="20" id="assignee" autocomplete="off" placeholder="须与班组打卡名称一致"></label>
+ <label>截止时间（本地）<input id="deadline" type="datetime-local"></label>
+ <label>整改要求<textarea id="request" rows="3" maxlength="100" placeholder="例如：校正入口背板后，正面拍摄含地脚的全景"></textarea></label>
+ <div class="flex"><button id="assign" class="primary">确认派工</button><button id="cancelTask">取消</button></div>
+</dialog>
 <script>/*__BOOT__*/</script></body></html>

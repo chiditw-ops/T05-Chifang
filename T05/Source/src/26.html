@@ -22,9 +22,15 @@
 <div id="seatPanel26">
 <div class="fields">
 <label>座位安排<select id="seatMode"><option value="auto">自动排座</option><option value="fixed">指定排座</option><option value="none">仅站席</option></select></label>
-<label>座位数<input id="seatCount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="跟随人数"></label>
+<label>全程需求席数<input id="seatCount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="跟随人数"></label>
 </div>
 <p class="note" id="seatHint" aria-live="polite"></p>
+<div class="fields" id="seatCost26">
+<label>轮换场次<input id="rounds" type="number" min="1" max="5000" step="1" required value="1"></label>
+<label>座椅来源<select id="chairSource"><option value="own">场地自备</option><option value="rent">对外租赁</option></select></label>
+<label id="rentField26" hidden>每把租金 ¥（未税）<input id="chairPrice" type="number" min="0.01" max="999999" step="0.01" inputmode="decimal" placeholder="输入合同价" disabled></label>
+</div>
+<p class="note" id="roundHint26" aria-live="polite"></p>
 <div id="seatSpace26">
 <div class="fields">
 <label>座椅间距<select id="seatSpacing"><option value="wide">宽松</option><option value="standard">标准</option><option value="manual">自定义</option></select></label>

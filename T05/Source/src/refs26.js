@@ -68,10 +68,10 @@ function sheet26(s,g){
  }).join('');
  const count=g.seats.positions.length;
  const seats=g.seats.target?'实排 '+count+' / '+g.seats.target+' 席':'仅站席';
- const flags=[g.seats.target>count?'缺 '+(g.seats.target-count)+' 席':'',g.blocks.length?g.blocks.length+' 处禁布区见斜纹':'',g.warnings.length?'有遮挡或场地提示，请复核提案':''].filter(Boolean);
+ const flags=[block26(g)?'草案，须复核':'',g.seats.target>count?'缺 '+(g.seats.target-count)+' 席':'',g.blocks.length?g.blocks.length+' 处禁布区见斜纹':''].filter(Boolean);
  return '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1240 876.8571" font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#202b39">'+
   '<rect width="1240" height="877" fill="white"/><rect width="1240" height="100" fill="#'+dark+'"/>'+
-  '<text x="36" y="35" font-size="14" fill="#'+light+'" font-weight="600" letter-spacing="2">尺方　/　场地布置示意图</text>'+
+  '<text x="36" y="35" font-size="14" fill="#'+light+'" font-weight="600" letter-spacing="2">尺方　/　场地布置示意图　·　'+g.rounds+' 场轮换　·　单场上限按 '+g.peak+' 人规划</text>'+
   '<text x="34" y="77" font-weight="700" fill="white" font-size="'+Math.min(31,Math.floor(845/s.title.length))+'">'+text+'</text>'+
   '<text x="1204" y="40" font-size="15" text-anchor="end" fill="#'+light+'">净宽 × 进深 × 净高</text>'+
   '<text x="1204" y="76" font-size="25" font-weight="700" text-anchor="end" fill="white">'+[s.w,s.h,s.z].join(' × ')+' m</text>'+

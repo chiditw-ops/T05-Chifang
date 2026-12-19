@@ -13,14 +13,15 @@ const asset=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
 const text=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\x00-\x1f\x7f]/.test(s)&&!s.includes('base64,');
 const exact=(p,keys)=>p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===keys.length&&keys.every(k=>Object.hasOwn(p,k));
 function decode(data){
- if(!exact(data,['format','title','points'])||data.format!=='CF-SITE-1'||!text(data.title,34)||!Array.isArray(data.points)||!data.points.length||data.points.length>80)return;
+ const ids=['projectId','sourceRev'].filter(k=>Object.hasOwn(data||{},k));
+ if(!exact(data,['format','title','points',...ids])||ids.some(k=>typeof data[k]!=='string'||!/^[A-Za-z0-9_-]{0,80}$/.test(data[k]))||data.format!=='CF-SITE-1'||!text(data.title,34)||!Array.isArray(data.points)||!data.points.length||data.points.length>80)return;
  const points=[];
  for(const p of data.points){
   if(!exact(p,['name','ref'])||!text(p.name,40)||points.some(r=>r.name===p.name.trim())||typeof p.ref!=='string'||p.ref.length>=250000)return;
   if(p.ref&&(!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(p.ref)||!Buffer.from(p.ref.slice(23),'base64').subarray(-2).equals(Buffer.from([255,217]))))return;
   points.push({name:p.name.trim(),ref:p.ref,ver:0,auto:2,by:'',time:'',reason:'',diff:null,manual:0,checked:'',reviewer:'',basis:''})
  }
- return {id:uid(),rev:1,title:data.title.trim(),points};
+ return {id:uid(),publicId:crypto.randomBytes(16).toString('base64url'),rev:1,projectId:data.projectId||'',sourceRev:data.sourceRev||'',title:data.title.trim(),points};
 }
 const now=()=>new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
 async function start({port=8798,local=false,dbFile=null}={}){
@@ -48,7 +49,10 @@ async function start({port=8798,local=false,dbFile=null}={}){
  const remove=db.prepare('DELETE FROM field_session WHERE id=1');
  function restore(){
   const row=read.get();
-  if(row){const saved=JSON.parse(row.payload);room=saved.room;memo=new Map(saved.memo)}
+  if(row){
+   const saved=JSON.parse(row.payload);room=saved.room;memo=new Map(saved.memo);
+   if(!room.publicId){room.publicId=crypto.randomBytes(16).toString('base64url');write.run(JSON.stringify(saved))}
+  }
   else{room=null;memo.clear()}
  }
  function commit(s){
@@ -97,7 +101,7 @@ async function start({port=8798,local=false,dbFile=null}={}){
     if(!room)return respond(s,{empty:true});
     if(p.id===room.id&&p.rev===room.rev&&(!owner||p.invite===token))return respond(s,{same:true});
     const full=p.id!==room.id;
-    return respond(s,{id:room.id,rev:room.rev,title:room.title,points:room.points.map(({ref,...rest})=>full?{...rest,ref}:rest),...(owner?{invite:token,links,local:joinLink(origin)}:{})})
+    return respond(s,{id:room.id,rev:room.rev,title:room.title,points:room.points.map(({ref,...rest})=>full?{...rest,ref}:rest),...(owner?{roomId:room.publicId,projectId:room.projectId||'',sourceRev:room.sourceRev||'',invite:token,links,local:joinLink(origin)}:{})})
    }
    if((room?.id||'')!==p.id)return no(409,'项目已变更，请重新打开');
    if(op==='/publish'){
@@ -108,19 +112,37 @@ async function start({port=8798,local=false,dbFile=null}={}){
    if(!room)return no(410,'项目已结束');
    if(op==='/rotate'){rotate();return respond(s,{ok:true})}
    if(op==='/end'){if(p.rev!==room.rev)return no(409,'项目进度刚有更新，请先导出');room=null;token='';links=[];memo.clear();return commit(s)}
-   const review=op==='/review';
-   if(!review&&op!=='/result')return no(404,'不存在');
+   const review=op==='/review',dispatch=op==='/dispatch';
+   if(!review&&!dispatch&&op!=='/result')return no(404,'不存在');
    const row=Number.isInteger(p.index)&&room.points[p.index], fields=['id','index','ver','nonce','by'];
-   if(!row||!exact(p,fields.concat(review?['manual','basis']:['auto','reason','diff']))||!text(p.by,20)||!text(p.nonce,60))return no(422,'提交资料不完整');
+   if(!row||!exact(p,fields.concat(dispatch?['owner','due','reason']:review?['manual','basis']:['auto','reason','diff']))||!text(p.by,20)||!text(p.nonce,60))return no(422,'提交资料不完整');
    const repeat=memo.get(p.nonce);
    if(repeat)return repeat===JSON.stringify(p)?respond(s,{ok:true}):no(409,'重复请求');
    if(p.ver!==row.ver)return no(409,'该点位已被更新，本次未覆盖，请核对后重新打卡');
-   if(review){
-    if(!row.ver||![1,3].includes(p.manual)||!text(p.basis,100))return no(422,'请先打卡并填写复核依据');
-    Object.assign(row,{manual:p.manual,reviewer:p.by,checked:now(),basis:p.basis});
+   const task=row.ticket,by=p.by.trim(),time=now();
+   function log(action,info){
+    row.taskLog=[...(row.taskLog||[]).slice(-39),{action,by,time,...info}];
+   }
+   if(dispatch){
+    if(!text(p.owner,20)||!text(p.reason,100)||!text(p.due,24)||!Number.isFinite(Date.parse(p.due))||new Date(p.due).toISOString()!==p.due||Date.parse(p.due)<=Date.now())return no(422,'请填写整改人、整改要求和未来的截止时间。');
+    const fresh=!task||task.state==='closed';
+    row.ticket={state:'open',owner:p.owner.trim(),by,reason:p.reason.trim(),due:p.due,
+     id:fresh?'SG-'+(p.index+1)+'-'+(row.ver+1):task.id,round:fresh?0:task.round};
+    log(task?.state==='open'?'调整派工':row.by?'退回复拍':'派工',{owner:row.ticket.owner,reason:row.ticket.reason,due:p.due});
+    Object.assign(row,{manual:0,reviewer:'',basis:'',checked:''});
+   }else if(review){
+    if(!row.by||![1,3].includes(p.manual)||!text(p.basis,100))return no(422,'请先打卡并填写复核依据');
+    if(task&&(task.state!=='review'||p.manual!==1))return no(409,'需整改人重新打卡后方可签认，返工请重新派工。');
+    if(task)task.state='closed';
+    log(p.manual===1?'签认完成':'复核不符',{reason:p.basis});
+    Object.assign(row,{manual:p.manual,reviewer:by,checked:time,basis:p.basis});
    }else{
     if(![1,3,4].includes(p.auto)||(!row.ref&&p.auto!==4)||!text(p.reason,100)||!(p.diff===null||Number.isInteger(p.diff)&&p.diff>=0&&p.diff<=100))return no(422,'打卡状态不正确');
-    Object.assign(row,{shotVer:row.ver+1,auto:p.auto,by:p.by,time:now(),diff:p.diff,reason:p.reason,manual:0,basis:'',reviewer:'',checked:''})
+    if(task){
+     if(task.state!=='open'||task.owner!==by)return no(409,'仅当前待办的指定班组可以提交，请检查派工状态及班组名。');
+     task.state='review';task.round++;log('打卡待签认',{reason:p.reason});
+    }
+    Object.assign(row,{shotVer:row.ver+1,auto:p.auto,by,time,diff:p.diff,reason:p.reason,manual:0,basis:'',reviewer:'',checked:''})
    }
    row.ver++;room.rev++;memo.set(p.nonce,JSON.stringify(p));if(memo.size>600)memo.delete(memo.keys().next().value);
    commit(s)

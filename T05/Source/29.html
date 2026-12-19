@@ -212,6 +212,53 @@ header>.wrap{min-height:55px;padding:8px 14px}
 #list button.download:disabled{opacity:.56}
 @media(max-width:800px){#emptyOrder dl{grid-template-columns:1fr 1fr}#emptyOrder dl div:first-child{grid-column:1/-1}}
 @media(max-width:550px){#actions{flex-basis:100%;justify-content:space-between}#actions #newOrder{flex:none}#emptyOrder dl div{padding-inline:8px}}
+
+#production29{display:grid;gap:12px}
+#production29 label{width:min(100%,320px);display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600}
+#production29 label input{min-width:0;font-weight:400}
+#production29 summary{cursor:pointer;font-weight:600}
+#production29 .line,#production29 .buttons,.modal29 .buttons{flex-wrap:wrap;gap:8px}
+#prodStats{font-size:14px;color:var(--violet,#5235ac);line-height:1.65}
+#productionWarning{padding:9px 12px;border-left:3px solid #d68b2b;color:var(--ink,#704411);background:var(--caution,#fff3db);font-weight:600}
+#history29{max-height:280px;overflow:auto;margin-top:8px}
+#history29 .log29{border-top:1px solid var(--line,#ddd8ee);padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;overflow-wrap:anywhere}
+#history29 .log29 small{grid-column:1/-1;color:var(--muted,#665d78);font-size:13px}
+.modal29{margin:auto;max-height:88dvh;overflow:auto;width:min(92vw,480px);border-radius:16px;border:1px solid var(--line,#ddd8ee);padding:24px;background:var(--panel,#fff);color:var(--ink,#221a36);box-shadow:0 22px 76px #11072b42}
+.modal29::backdrop{background:#140f2d88}
+.modal29 p,.modal29 label{display:block;white-space:pre-line;overflow-wrap:anywhere;margin:14px 0}
+.modal29 .buttons{justify-content:flex-end;margin-top:18px}
+#list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,.9fr)}
+#list .item h3{overflow-wrap:anywhere}
+#list .item h3 .version29{font-weight:600;font-size:13px;color:var(--violet,#573eba)}
+#list .item h3 .version29.old{color:#af4a13}
+[data-cf-theme=dark] #list .item h3 .version29.old{color:#ffc190}
+#list .item .out29{display:grid;gap:6px;min-width:95px}
+#list .item .out29 button{font-size:13px;padding:7px 10px}
+#list .item .out29 .remove29{color:var(--muted,#645e76);background:none;border-color:transparent;box-shadow:none}
+#tiles29:not([open]),#panelTip29[hidden],#exportPanels29[hidden]{display:none}
+#tiles29{width:min(94vw,580px)}
+#tileOptions29{max-height:40dvh;overflow:auto}
+#tileOptions29>div{padding:12px 4px;border-bottom:1px solid var(--line,#ddd8ee)}
+#tileOptions29 label{cursor:pointer;margin:0;line-height:1.7}
+#tileOptions29 input{display:inline-block;margin:0 10px 0 0;width:17px;height:17px;vertical-align:middle}
+#tileOptions29 select{display:block;margin:6px 0 0 27px;min-width:140px;max-width:90%;padding:5px;border:1px solid var(--line,#ddd8ee);border-radius:8px;font:inherit;background:var(--panel,#fff);color:inherit}
+#list input[readonly]{opacity:.8}
+#production29[hidden],#receipt29:not([open]),#release29:not([open]),#new29:not([open]){display:none}
+@media(max-width:800px){
+ #list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #list .item .spec label:nth-child(4){grid-column:1/3}
+ #list .item .spec label:nth-child(3),#list .item .spec label:last-child{grid-column:auto}
+}
+@media(max-width:650px){
+ #list .item .out29{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-direction:row-reverse}
+ #list .item .out29 .download{flex:1}
+ .modal29{padding:17px}
+ .modal29 .buttons button{font-size:13px;flex:1 0 auto}
+ #production29 .buttons button{font-size:12px}
+ #production29 .line{justify-content:flex-start}
+ #production29 .line label{width:100%}
+}
+
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><style>*{box-sizing:border-box}body{margin:0;font:14px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;background:#f4f5ef;color:#15372e;font-variant-numeric:tabular-nums}button,input,select,textarea,.btn{color:inherit;font:inherit;border:1px solid #d8e0d7;max-width:100%;border-radius:9px;background:white;padding:8px 12px}input,textarea,select{width:100%;min-width:0}input[type=file]{font-size:12px}button,.btn{cursor:pointer;display:inline-block;transition:.18s;font-weight:600}button:hover,.btn:hover{background:#edf4e7;border-color:#94a792}button:active{transform:scale(.97)}button:disabled{cursor:wait;opacity:.58}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #3d826a;outline-offset:2px}.primary{background:#14543f;color:white;border-color:#14543f}.primary:hover{background:#0c362b}.line,.buttons,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#fff;border-bottom:1px solid #dde3d9}.wrap{max-width:1300px;margin:auto;padding:0 4vw}header .wrap{padding-top:14px;padding-bottom:14px}.logo{font-size:21px;font-weight:800;letter-spacing:3px}.logo:before{content:'◩';display:inline-block;line-height:30px;text-align:center;background:#114835;color:#dbfa95;font-size:22px;letter-spacing:0;width:32px;height:32px;border-radius:9px;margin-right:9px}.badge{color:#146346;background:#e2f0df;padding:4px 9px;font-size:12px;border-radius:20px}.warn{background:#fcebd7;color:#96451d}.sub,small,.note{color:#61746a}.note{font-size:13px}small{font-size:12px}.kicker{font-weight:700;letter-spacing:2px;font-size:11px;color:#63806c}.title{margin:24px 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,33px);line-height:1.5}h2{font-size:18px}h3{font-size:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split{display:grid;grid-template-columns:minmax(280px,30%) minmax(0,1fr);gap:16px;align-items:start}.card{background:white;border:1px solid #dfe5dc;border-radius:18px;padding:20px;margin-bottom:16px;min-width:0;box-shadow:0 2px 4px #11361f03;overflow-wrap:anywhere}.card>*+*{margin-top:12px}.hero{color:#fff;background:radial-gradient(ellipse at 90% 110%,#25654e,transparent 56%),#103f33;padding:22px 25px;border-radius:17px;margin-bottom:17px}.hero b{display:block;font-size:clamp(23px,2.5vw,32px);color:#dbf7a0;line-height:1.35}.hero small{color:#d0e4d9}.hero .stat{min-width:80px}.fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}label{display:block;font-size:13px}label input,label select,label textarea{margin-top:4px}summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{border-bottom:1px solid #e7ece4;text-align:left;padding:11px 8px}th{font-weight:500;color:#617469;background:#f6f8f4}td input{min-width:84px;padding:6px 8px}footer{margin:16px 0 30px;color:#5e7669;font-size:12px}img,svg{display:block;max-width:100%}a{color:inherit;text-decoration:none}textarea{resize:vertical}hr{border:0;border-top:1px solid #e4e9e1}form>*+*{margin-top:12px}.section{margin-bottom:12px}.inline{padding:6px 10px;font-size:13px}.bad{color:#a73e16}.hidden,[hidden]{display:none!important}
 @media(max-width:900px){.wrap{padding-left:16px;padding-right:16px}.split{grid-template-columns:1fr}.card{padding:16px}.hero{padding:18px}.title{margin:18px 0 14px}}@media(max-width:630px){.grid{grid-template-columns:1fr}.hero{gap:12px}.card{padding:14px}.buttons{gap:6px}.buttons>*{font-size:13px;padding:8px 10px}.line{gap:9px}.logo{font-size:18px}.note{font-size:12px}.title .buttons{width:100%}input,textarea,select{font-size:16px}.hero .stat{min-width:64px}}
@@ -468,6 +515,9 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 #projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
 [data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
 @media print{#projectStorage{display:none!important}}
+
+#revisionBanner:not([hidden]){display:block;background:#fff1d9;color:#753b04;font-weight:650;font-size:14px;padding:10px 5%;overflow-wrap:anywhere}
+@media print{#revisionBanner{display:none!important}}
 </style><script data-cf-appearance>/* A single local preference for the lobby, cached tool frames and standalone pages.
    Keep the in-memory selection if browser storage is unavailable. */
 (() => {
@@ -514,26 +564,42 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
   }, { once: true });
 })();
 </script></head>
-<body data-job="29"><script>// One current project per workflow, shared by all local browser profiles.
+<body data-job="29"><script>// Project scope travels with each operation, including file reads and AI permissions.
 // Save requests are queued per page. A stale revision can never overwrite a newer one.
 (() => {
  const source=location.protocol==='about:'?parent:window;
  const enabled=source.location.hostname==='127.0.0.1'&&source.location.protocol==='http:'&&source.location.pathname!=='/single';
  const job=document.body.dataset.job;
  const url='/api/work/'+job;
+ const project=new URLSearchParams(source.location.search).get('project')??'CF-0001';
+ const valid=/^CF-[0-9]{4,10}$/.test(project);
+ if(enabled){
+   const send=window.fetch.bind(window);
+   window.fetch=(path,opts={})=>{
+     if(['/saig','/api/inspect28','/api/status28','/photo-options'].includes(path)){
+       const headers=new Headers(opts.headers);headers.set('X-CF-Project',valid?project:'invalid');
+       return send(path,{...opts,headers})
+     }
+     return send(path,opts)
+   }
+ }
+ const banner=document.createElement('div');banner.id='revisionBanner';banner.className='noPrint';banner.hidden=true;
+ banner.setAttribute('role','alert');document.body.prepend(banner);
+ function notice(message){banner.textContent=message;banner.hidden=!message}
  const indicator=document.createElement('div');
  indicator.id='projectStorage';
  indicator.setAttribute('role','status');
  indicator.className='noPrint';
  document.body.prepend(indicator);
  function status(message,error=false) {
-   indicator.textContent=message;
+   indicator.textContent=(enabled&&valid?project+' · ':'')+message;
    indicator.classList.toggle('error',error);
  }
  const refresh='项目库连接中断，请先导出修改，检查工作台服务后重新打开。';
- async function request(msg,files=[]) {
-   const body=new Blob([JSON.stringify(msg),'\n',...files],{type:'application/octet-stream'});
-   const res=await fetch(url,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
+ async function request(msg,files=[],path=url) {
+   if(!valid)throw Error('项目编号无效，请回到工作台选择项目。');
+   const body=new Blob([JSON.stringify({...msg,project}),'\n',...files],{type:'application/octet-stream'});
+   const res=await fetch(path,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
    if(!res.ok) {
      const data=await res.json().catch(()=>({}));
      const err=Error(data.error||refresh);err.status=res.status;throw err
@@ -550,7 +616,45 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
    if(!active&&!lastError)status('本机项目库 · 已保存')
  }
  const api=window.cfDB={
-   enabled,
+   enabled,project,
+   async projectName(){
+     if(!enabled)return '';
+     try{return (await request({op:'check'},[],'/api/work/projects')).project.name}catch{return ''}
+   },
+   async checkExternal(){
+     if(!enabled)return true;
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(!data.project.private&&!data.project.archived)return true;
+       alert('当前项目禁止外发。获得授权后，在工作台的「项目设置」中关闭仅本机处理。')
+     }catch(e){alert(e.message)}
+     return false
+   },
+   async checkSource(rev){
+     if(!enabled)return true;
+     if(blocked||lastError){notice(blocked||lastError);return false}
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(data.project.archived)notice('项目已归档。请先在工作台恢复项目。');
+       else if(rev&&data.linked&&rev!==data.sourceRev)notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+       else {notice('');return true}
+     }catch(e){notice(e.message)}
+     banner.scrollIntoView({block:'nearest'});return false
+   },
+   async inspectSource(){
+     if(!enabled)return;
+     try{
+       await chain;
+       const data=await request({op:'check'},[],'/api/work/projects');
+       const item=data.jobs[job];
+       if(data.project.archived)return notice('项目已归档。请先在工作台恢复项目。');
+       if(item?.outdated){
+         notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+         if(job==='29')window.printSourceChanged?.(data.sourceRev)
+       }else if(item&&version&&item.version!==version&&!active)notice('其他窗口已修改本页，请先导出未保存的内容再刷新。');
+       else notice('')
+     }catch(e){notice(e.message)}
+   },
    get version(){return version},
    get dirty(){return !!active||!!lastError},
    get pending(){return chain},
@@ -575,7 +679,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
        if(blocked)throw Error(blocked);
        const result=await request({op:'save',value:snapshot,version,
          files:parts.map(({asset,file})=>({asset,size:file.size}))},parts.map(f=>f.file));
-       version=result.version;lastError=''
+       version=result.version;lastError='';source.cfJobSaved?.(document.body.dataset.job)
      };
      const job=chain.then(action);
      chain=job.catch(fail).finally(()=>{active--;idle()});
@@ -589,13 +693,14 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
      blocked=e.message||refresh;
      fail(e);return null
    }).finally(()=>{document.body.inert=false});
+   window.addEventListener('load',()=>api.ready.then(api.inspectSource));
    window.addEventListener('beforeunload',e=>{if(api.dirty){e.preventDefault();e.returnValue=true}})
  }else{
    status('离线处理 · 项目库未连接，请导出文件备份');
    api.ready=Promise.resolve(null)
  }
 })();
-</script><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"><span id="orderCount">我的订单</span><button id="newOrder" disabled>清空订单</button></div></div></header>
+</script><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"><span id="orderCount">我的订单</span><button id="add29">添加物料</button><button id="newOrder" disabled>清空订单</button></div></div></header>
 <main class="wrap">
 <div class="line title" id="head29"><h1 id="docTitle">设计稿转印刷 PDF</h1><button id="all" class="primary">批量下载 PDF　↓</button>
 <p id="description">用已有设计稿和尺寸表，按编号自动配图、预留出血、加裁切线和材质标注。每张图生成一份同编号 PDF。</p></div>
@@ -607,8 +712,18 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <div><h3><b>02</b>选择设计稿</h3><p class="note" id="artNote">文件名要对应表中编号，例如 A01.jpg。</p>
 <input type="file" id="art" aria-label="选择同编号设计稿" accept="image/jpeg,image/png,image/webp" multiple>
 <p class="note">可多选 JPG、PNG、WebP。同编号可换稿。</p></div>
-<div id="orderHelp"><h3><b>03</b>核对后下载</h3><p class="note" id="nextStep">配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。</p><p class="note">本机服务自动保存当前订单与配图，导入新表会替换。</p></div>
+<div id="orderHelp"><h3><b>03</b>核对后下载</h3><p class="note" id="nextStep">配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。</p><p class="note">尺寸表默认每项 1 件，可在明细修改。仅保存当前订单，换单前请导出记录。</p></div>
 </section>
+<section class="card" id="production29" hidden>
+ <div class="line"><label>生产订单<input id="batchTitle" maxlength="80" placeholder="订单名称"></label>
+ <div class="buttons"><button id="exportPanels29" hidden>导出分幅拼版表</button><button id="exportSpec29">导出尺寸表</button><button id="exportLog29">导出出片记录</button></div></div>
+ <div class="line"><b id="prodStats"></b><button id="pending29" hidden>确认收件</button></div>
+ <p id="productionWarning" role="alert" hidden></p>
+ <p id="panelTip29" class="note" hidden>已按实尺分幅，宽高与出血锁定。请下载拼版表，以原画左上角为原点，向右、向下量取各幅，分别上传含出血的 300 ppi 稿件。内缝出血延用相邻画面，外沿延展出血。裁净后对边拼接，无搭接。系统只拆尺寸，不切整图。交印前请与印厂确认接缝。</p>
+ <details><summary id="logToggle">出片记录</summary><div id="history29"></div></details>
+ <p class="note">按设计稿、尺寸、出血与材质识别版本。文件收到后确认计入件数，补印需登记数量和原因。出片记录不代表印厂已生产。</p>
+</section>
+
 <section class="card" id="emptyOrder">
 <h2>尺寸表须包含以下五列</h2>
 <dl>
@@ -632,7 +747,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
   <div class="buttons"><button id="originalHD29">查看高清原稿</button><button id="sheetHD29">含出血大图</button><button id="expand">放大对比</button><button class="primary" id="getOne">下载这份 PDF</button></div></div>
 </section>
 <section id="collection" hidden><div class="line"><strong id="galleryName"></strong><small id="galleryInfo"></small></div><div id="rack"></div></section>
-<section class="card" id="printList"><div class="line" id="meta29"><div><h2>制作明细 <span id="count"></span></h2><small id="origin"></small></div><p class="note">尺寸可修改，单位为 mm。出血按每侧计算。</p></div><div id="checks" role="status"></div><div id="list"></div>
+<section class="card" id="printList"><div class="line" id="meta29"><div><h2>制作明细 <span id="count"></span></h2><small id="origin"></small></div><p class="note">单幅尺寸可修改，单位为 mm。出血按每侧计算。</p></div><div id="checks" role="status"></div><div id="list"></div>
 <div id="bottomBar" class="line"><span id="summary29"></span><button class="primary" id="allBottom">下载整批 ZIP　↓</button></div>
 </section>
 <details id="requirements" class="mobileFold"><summary>如何准备图片和尺寸表？</summary>
@@ -649,6 +764,30 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
  <p class="note" id="proofSpec"></p>
  <div class="line proofActions"><label id="trimLabel"><input type="checkbox" id="trim" checked>显示净裁红线与出血区，仅供预览</label><button id="inspect29">放大含出血校样</button><button id="printPDF29">打开印刷 PDF</button><button class="primary" id="saveProof">下载 PDF</button></div>
  <p class="printTip29">大图用来校样。打印请打开 PDF，按实际大小输出，纸张须放得下整页和裁切线。</p>
+</dialog>
+<dialog class="modal29" id="tiles29" aria-labelledby="tilesTitle29">
+ <h2 id="tilesTitle29">选择本批物料</h2>
+ <p class="note">按原尺寸和 300 ppi 拆分后超过 50 幅。可勾选多项，大件按从左到右、从上到下的顺序分批。完成一批后请再次转入，选择下一段。</p>
+ <div id="tileOptions29"></div>
+ <p id="tileCount29" role="status"></p>
+ <div class="buttons"><button id="cancelTiles29">取消</button><button id="acceptTiles29" class="primary">转入本批</button></div>
+</dialog>
+<dialog class="modal29" id="receipt29" aria-labelledby="receiptTitle">
+ <h2 id="receiptTitle">核对出片结果</h2>
+ <p id="receiptText"></p><p class="note">下载失败可作废并重新生成。暂不确认时，订单将保留待确认状态。</p>
+ <div class="buttons"><button id="receiptLater">稍后核对</button><button id="receiptVoid">未收到，作废</button><button id="receiptOK" class="primary">已收到，登记出片</button></div>
+</dialog>
+<dialog class="modal29" id="release29" aria-labelledby="releaseTitle">
+ <h2 id="releaseTitle">确认出片</h2>
+ <p id="releaseText"></p><div id="repeat29" hidden><label>补印数量（件）<input id="extraCount" inputmode="numeric" maxlength="6" placeholder="输入正整数"></label><label>补印原因<input id="extraReason" maxlength="120" placeholder="例如客户追加用量"></label></div>
+ <div class="buttons"><button id="releaseCancel">取消</button><button id="releaseConfirm" class="primary">确认</button></div>
+</dialog>
+<dialog class="modal29" id="new29" aria-labelledby="newTitle29">
+ <h2 id="newTitle29">新建物料</h2>
+ <label>编号<input id="newCode" maxlength="24" placeholder="如 P01，须与稿件文件名一致"></label>
+ <label>物料名称<input id="newName" maxlength="70" placeholder="如签到台立牌"></label>
+ <p class="note">创建后可编辑成品宽高、出血、材质和数量。默认 A4，单边出血 3 mm，250g 铜版纸。</p>
+ <div class="buttons"><button id="cancelNew29">取消</button><button id="saveNew29" class="primary">添加物料</button></div>
 </dialog>
 <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -1155,17 +1294,366 @@ function jpeg29(a,w,h,source=false){
  }
  return false
 }
+// The artwork and print specification together identify a production revision.
+// Quantity is recorded per issue; changing it never authorizes a second first run.
+function printKey29(d){
+ return JSON.stringify([d.id.toLowerCase(),d.artHash||'',+d.w,+d.h,+d.b,d.m.trim(),...(d.panel?[d.panel]:[])])
+}
+// Work in hundredths of a millimetre. Cumulative cuts keep the outer size exact,
+// even when a width cannot be divided into equal hundredths.
+function px29(length,b){return Math.ceil((+length+2*b)*300/25.4-1e-8)}
+function planTiles29(d){
+ const w=Math.round(+d.w*100),h=Math.round(+d.h*100),b=+d.b;
+ const single={d,rows:1,cols:1,count:1};
+ if(issues(d).b||![d.w,d.h].every(v=>/^\d{1,7}(\.\d{1,2})?$/.test(v)&&+v>=40))return single;
+ if(w<=100000&&h<=100000&&px29(d.w,b)*px29(d.h,b)<=36000000)return single;
+ // Leave pixel headroom for the rounding of the artwork at each seam.
+ let plan;
+ const first=Math.ceil(w/100000),end=Math.min(first*6,Math.floor(w/4000));
+ for(let cols=first;cols<=end;cols++){
+  const width=Math.ceil(w/cols)/100;
+  const maxHeight=Math.min(100000,Math.floor((Math.floor(35000000/px29(width,b))*25.4/300-2*b)*100));
+  const rows=Math.ceil(h/maxHeight),count=rows*cols;
+  if(maxHeight>=4000&&Math.floor(h/rows)>=4000&&(!plan||count<plan.count))plan={d,rows,cols,count}
+ }
+ if(!plan)throw Error(d.id+' 无法按当前规格分幅，请复核原尺寸。');
+ return plan
+}
+function panelRows29({d,rows,cols,count},start=0){
+ if(count===1)return [d];
+ const cut=(n,i,total)=>Math.round(Math.round(n*100)*i/total)/100;
+ const pad=i=>String(i).padStart(2,'0');
+ const output=[];
+ for(let n=start;n<Math.min(start+50,count);n++){
+  const row=Math.floor(n/cols)+1,col=n%cols+1;
+  const x=cut(d.w,col-1,cols),y=cut(d.h,row-1,rows);
+  const x2=cut(d.w,col,cols),y2=cut(d.h,row,rows);
+  const suffix='-R'+pad(row)+'C'+pad(col);
+  const panel={id:d.id,w:+d.w,h:+d.h,row,col,rows,cols,x,y,x2,y2};
+  output.push({...d,id:d.id.slice(0,24-suffix.length)+suffix,w:String(fmt(x2-x)),h:String(fmt(y2-y)),panel})
+ }
+ return output
+}
+function panelLabel29(p){
+ return p.id+' 原尺寸 '+p.w+' × '+p.h+' mm，'+p.rows+' 行 × '+p.cols+' 列，第 '+p.row+' 行 '+p.col+' 列。净裁左上 ('+p.x+', '+p.y+') 至右下 ('+p.x2+', '+p.y2+') mm'
+}
+function panelTable29(rows){
+ const table=[['原编号','原宽mm','原高mm','分幅稿编号','行','列','共行','共列','成品宽mm','成品高mm','净裁左X','净裁上Y','净裁右X','净裁下Y','含出血左X','含出血上Y','含出血右X','含出血下Y','单边出血mm','至少宽px','至少高px','数量','拼版要求']];
+ for(const {id,w,h,b,qty,panel:p} of rows){
+  if(!p)continue;
+  table.push([p.id,p.w,p.h,id,p.row,p.col,p.rows,p.cols,w,h,p.x,p.y,p.x2,p.y2,
+   fmt(p.x-b),fmt(p.y-b),fmt(p.x2+(+b)),fmt(p.y2+(+b)),b,px29(w,b),px29(h,b),qty,
+   '原图左上为原点，向右向下为正，单位 mm。内缝延用相邻画面，外沿延展出血。按净裁线对接，无搭接。'])
+ }
+ return '\uFEFF'+table.map(row=>row.map(x=>'"'+(/^[=+@-]/.test(x)&&typeof x==='string'?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+function printInfo29(d,history){
+ const records=history.filter(x=>x.id.toLowerCase()===d.id.toLowerCase()&&x.state!=='void');
+ const key=printKey29(d),last=records.at(-1);
+ const same=records.filter(x=>x.key===key);
+ const version=same[0]?.version||records.reduce((m,x)=>Math.max(m,x.version),0)+1;
+ const ok=same.filter(x=>x.state==='confirmed');
+ return {version,issued:!!ok.length,stale:!!last&&last.key!==key,
+   pending:records.some(x=>x.state==='pending'),previous:last?.version,
+   units:ok.reduce((n,x)=>n+x.qty,0),ppi:dpi(d)}
+}
+function unitCount29(v){return /^[1-9]\d{0,5}$/.test(String(v))}
+function printCSV29(title,log){
+ const cell=s=>{let t=String(s??'').replace(/[\r\n\t]/g,' ');if(/^\s*[=+\-@＝＋－＠]/u.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
+ const rows=[['订单','批次号','发起时间','物料编号','名称','版本','操作','数量','原因','状态','确认时间','宽mm','高mm','出血mm','材质','有效ppi','文件名','原稿 SHA-256','来源版本']];
+ for(const x of log)rows.push([x.title||title,x.batch,x.at,x.id,x.name,'V'+x.version,x.type,x.qty,x.reason,
+  ({pending:'待确认',confirmed:'已确认',void:'未收到，已作废'})[x.state],x.confirmedAt,x.w,x.h,x.b,x.m,x.ppi,x.file,x.artHash,x.sourceRev]);
+ return '\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')
+}
+
+
 if(typeof document!=='undefined'){
  let items=designs(),source='',busy=false,failure='',zoomed=null;
  let featured=null,showPdf=true,batchNumber=0;
  const MB=1024*1024;
  const say=(text,err=false)=>{$('feedback').textContent=text;$('feedback').className=err?'bad':''};
- const clear=d=>{delete d.asset;delete d.file;if(d.img)URL.revokeObjectURL(d.img.url);if(d.img?.raw)URL.revokeObjectURL(d.img.raw);delete d.img;delete d.failed;delete d.i;delete d.name};
- function store29(parts=[]){
-  if(!cfDB.enabled)return Promise.resolve();
-  const value=items.length?{source,failure,items:items.map(({img,...row})=>row)}:null;
-  return cfDB.save(value,parts).catch(e=>say(e.message,true))
+ const clear=d=>{delete d.asset;delete d.file;if(d.img)URL.revokeObjectURL(d.img.url);if(d.img?.raw)URL.revokeObjectURL(d.img.raw);delete d.img;delete d.failed;delete d.i;delete d.artHash};
+ let title='',sourceRev='',sourceBlocked=false,log29=[],activeIssue=null;
+ const digest29=async file=>{
+  if(!crypto.subtle)throw Error('请用本机工作台打开以核验原稿版本');
+  const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+ };
+ const info=d=>printInfo29(d,log29);
+ const pending29=()=>log29.filter(x=>x.state==='pending');
+ const productionProblem=d=>reason(d)||(!unitCount29(d.qty)?'数量须为 1–999999 的整数':!d.artHash?'请重新导入原稿':null);
+ function summary29(){
+  const state=items.map(info),confirmed=log29.filter(x=>x.state==='confirmed');
+  return {ready:items.filter(d=>!productionProblem(d)).length,total:items.length,
+   issued:state.filter(p=>p.issued).length,stale:state.filter(p=>p.stale).length,pending:pending29().length,
+   units:confirmed.reduce((n,x)=>n+x.qty,0),reprints:confirmed.filter(x=>x.type==='补印').length}
  }
+ function payload29(){
+  return items.length?{title,sourceRev,source,failure,log29,printSummary:summary29(),
+    items:items.map(({img,...row})=>({...row,...info({...row,img})}))}:null
+ }
+ async function commit29(parts=[]){
+  if(cfDB.enabled)await cfDB.save(payload29(),parts)
+ }
+ function store29(parts=[]){
+  return commit29(parts).then(()=>true).catch(e=>{say(e.message,true);return false})
+ }
+ const showAlert29=()=>{
+  const s=summary29(),warn=$('productionWarning');
+  warn.hidden=!sourceBlocked&&!s.stale&&!s.pending;
+  warn.textContent=sourceBlocked?'上游已更新，暂停出片。请从最新方案或报价重新转入并核对。':
+   s.pending?'有 '+s.pending+' 份文件待确认，请核实是否已收到，避免重复出片。':
+   s.stale+' 项已变更。旧版文件请停用，新版出片前须重新核对。'
+ };
+ function productionUI(){
+  const s=summary29();
+  $('production29').hidden=!items.length;
+  $('prodStats').textContent='当前版已确认 '+s.issued+' / '+s.total+' 项 · 累计确认 '+s.units+' 件 · 补印 '+s.reprints+' 项次';
+  $('pending29').hidden=!s.pending;
+  $('exportLog29').disabled=!log29.length;
+  $('exportSpec29').disabled=items.some(d=>!valid(d));
+  $('exportPanels29').hidden=$('panelTip29').hidden=!items.some(d=>d.panel);
+  $('exportPanels29').disabled=items.some(d=>d.panel&&!unitCount29(d.qty));
+  $('add29').disabled=items.length>=50||busy||!!s.pending;
+  $('batchTitle').value=title;
+  $('logToggle').textContent='出片记录 · '+log29.length;
+  showAlert29();
+  $('history29').replaceChildren();
+  for(const x of [...log29].reverse()){
+   const row=document.createElement('div'),item=items.find(d=>d.id.toLowerCase()===x.id.toLowerCase());
+   const old=!item||x.key!==printKey29(item);
+   row.className='log29';
+   const append=(tag,text)=>{const elm=document.createElement(tag);elm.textContent=text;row.append(elm)};
+   append('b',x.id+' · V'+x.version+'　'+x.type+' '+x.qty+' 件');
+   append('span',(old?'旧版 · ':'')+({pending:'待确认',confirmed:'已确认',void:'作废'})[x.state]);
+   append('small',new Date(x.at).toLocaleString('zh-CN',{hour12:false})+'　'+x.w+' × '+x.h+' mm · 出血 '+x.b+' mm · '+x.m+' · '+x.ppi+' ppi'+(x.reason?'　'+x.reason:''));
+   $('history29').append(row)
+  }
+  if(!log29.length)$('history29').textContent='尚未出片。只有确认收到的文件计入件数。'
+ }
+ function setSource29(rev){
+  sourceRev=rev??'';sourceBlocked=false
+ }
+ window.printSourceChanged=rev=>{
+  if(sourceRev!==''&&String(rev)!==String(sourceRev)){sourceBlocked=true;stats()}
+ };
+ async function canIssue29(){
+  if(cfDB.enabled){
+   await cfDB.pending;
+   if(cfDB.message)throw Error('本机项目库尚未保存，请先解决保存问题。'+cfDB.message)
+  }
+  if(sourceBlocked||(sourceRev!==''&&await cfDB.checkSource?.(sourceRev)===false)){
+   sourceBlocked=true;throw Error('上游版本已改变，请从最新方案重新转入。')
+  }
+ }
+ function actionFailed29(message){
+  say(message,true);if($('proof').open||$('release29').open||$('receipt29').open)alert(message)
+ }
+ // Reserve a batch in SQLite first. A file dialog cannot prove that a download
+ // completed. Only a subsequent receipt acknowledgement counts as issued.
+ async function issue29(rows,mode,extra=null){
+  if(!checkUnlocked()||!rows.length)return;
+  if(pending29().length)return receipt29();
+  if(sourceBlocked)return actionFailed29('上游版本已改变，请从最新项目重新转入。');
+  const bad=rows.find(d=>!items.includes(d)||productionProblem(d));
+  if(bad)return actionFailed29(bad.id+' '+(productionProblem(bad)||'已移除'));
+  const duplicate=rows.some(d=>info(d).issued),old=rows.some(d=>info(d).stale);
+  if(!extra&&(duplicate||old))return release29(rows,mode);
+  if(extra&&(extra.keys.some((k,i)=>k!==printKey29(rows[i]))||extra.ticket!==batchNumber))return actionFailed29('订单已变更，请重新核对。');
+  if(duplicate&&(!extra?.reason||!unitCount29(extra.qty)||rows.length!==1))return actionFailed29('同版本已出片，请单独填写补印原因和数量。');
+  lock(true);let staged=false,prepared=false;
+  const prior=log29;
+  try{
+   const parts=rows.map(d=>[d.id+'.pdf',pdf(d)]);
+   if(mode==='zip'&&rows.some(d=>d.panel))parts.push(['分幅拼版表.csv',utf(panelTable29(rows))]);
+   const data=mode==='zip'?zip(parts):parts[0][1];
+   const batch=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0');
+   const at=new Date().toISOString(),current=rows.map(d=>({
+    title,sourceRev,batch,at,id:d.id,name:d.name||'',key:printKey29(d),artHash:d.artHash,
+    version:info(d).version,w:d.w,h:d.h,b:d.b,m:d.m,ppi:dpi(d),file:d.file,
+    type:duplicate?'补印':'首印',qty:duplicate?Number(extra.qty):Number(d.qty),
+    reason:duplicate?extra.reason:'',state:'pending'
+   }));
+   await canIssue29();
+   log29=prior.concat(current);staged=true;
+   await commit29();
+   prepared=true;
+   if(sourceBlocked)throw Error('上游版本已改变，本次未发出。');
+   if(mode==='print'){
+    const url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
+    try{
+     const tab=window.open(url,'_blank');
+     if(tab){try{tab.opener=null}catch{}}
+     else saveFile(parts[0][0],data,'application/pdf')
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),180000)}
+   }else if(mode==='zip')saveFile('印刷文件.zip',data,'application/zip');
+   else saveFile(parts[0][0],data,'application/pdf');
+   say('已发起 '+rows.length+' 份 PDF 输出，请确认是否收到。');
+   if($('release29').open)$('release29').close();
+   receipt29()
+  }catch(e){
+   if(staged&&!prepared)log29=prior;
+   if(prepared){if($('release29').open)$('release29').close();receipt29()}
+   actionFailed29('未确认出片。'+(e.message||'请重试。'))
+  }finally{lock(false);draw()}
+ }
+ function receipt29(){
+  const pending=pending29();if(!pending.length)return;
+  $('receiptText').textContent='批次 '+pending[0].batch+'，共 '+pending.length+' 份 PDF，'+pending.reduce((n,r)=>n+r.qty,0)+' 件。请核对文件是否已下载或在新窗口打开。';
+  if(!$('receipt29').open)$('receipt29').showModal()
+ }
+ async function finish29(state){
+  if(busy||!pending29().length)return;
+  if(state==='void'&&!confirm('确认未收到文件？本批将作废、不计入生产量，并允许重新出片。'))return;
+  lock(true);const prev=log29;
+  try{
+   const confirmedAt=new Date().toISOString();
+   log29=log29.map(x=>x.state==='pending'?{...x,state,confirmedAt}:x);
+   await commit29();
+   $('receipt29').close();
+   say(state==='confirmed'?'已确认文件并登记出片。再次出片需要填写补印原因。':'已记录本批作废，可重新出片。')
+  }catch(e){
+   log29=prev;actionFailed29('未能登记，请勿重复出片。'+e.message)
+  }finally{draw();lock(false);if($('proof').open)switchView(showPdf)}
+ }
+ function release29(rows,mode){
+  const fresh=rows.filter(d=>!info(d).issued);
+  if(rows.length>1&&!fresh.length){
+   alert('本批当前版本均已出片。需要补印时，请在对应物料旁选择「补印」。');return
+  }
+  const stopDuplicate=rows.length>1&&fresh.length<rows.length;
+  if(stopDuplicate)rows=fresh;
+  const repeat=rows.length===1&&info(rows[0]).issued;
+  const warnings=rows.filter(d=>info(d).stale);
+  activeIssue={rows,mode,repeat,ticket:batchNumber,keys:rows.map(printKey29)};
+  $('releaseTitle').textContent=repeat?'同版补印':stopDuplicate?'跳过已出片物料':'确认新版规格';
+  $('releaseText').textContent=[
+   stopDuplicate?'只为未出片的 '+fresh.length+' 项生成 PDF。':'',
+   ...warnings.map(d=>d.id+' 由 V'+info(d).previous+' 切换至 V'+info(d).version+'，请停用先前文件并复核 '+d.w+' × '+d.h+' mm、出血 '+d.b+' mm 和 '+d.m+'。'),
+   repeat?rows[0].id+' · V'+info(rows[0]).version+' 已确认 '+info(rows[0]).units+' 件。若未收到请先核对下载记录。':''
+  ].filter(Boolean).join('\n');
+  $('repeat29').hidden=!repeat;
+  $('extraReason').value='';$('extraCount').value='';
+  $('releaseConfirm').textContent=repeat?'确认补印':'已核对，继续出片';
+  $('release29').showModal()
+ }
+ $('releaseConfirm').onclick=()=>{
+  const x=activeIssue;if(!x||busy)return;
+  const qty=$('extraCount').value,reason=$('extraReason').value.trim();
+  if(x.repeat&&(!unitCount29(qty)||!reason)){alert('请填写补印原因和 1–999999 的整数数量。');return}
+  issue29(x.rows,x.mode,{...x,qty,reason})
+ };
+ $('releaseCancel').onclick=()=>$('release29').close();
+ $('receiptLater').onclick=()=>$('receipt29').close();
+ $('receiptOK').onclick=()=>finish29('confirmed');
+ $('receiptVoid').onclick=()=>finish29('void');
+ $('pending29').onclick=receipt29;
+ $('exportLog29').onclick=()=>saveFile('出片记录.csv',printCSV29(title,log29),'text/csv;charset=utf-8');
+ $('exportPanels29').onclick=()=>saveFile('分幅拼版表.csv',panelTable29(items),'text/csv;charset=utf-8');
+ $('exportSpec29').onclick=()=>saveFile('尺寸表.csv',sheet(items),'text/csv;charset=utf-8');
+ $('batchTitle').onchange=()=>{title=$('batchTitle').value.trim()||source;$('batchTitle').value=title;store29()};
+ function replacementOK(message,keep=false){
+  if(pending29().length){receipt29();return false}
+  return !items.length||confirm(message+(!keep&&log29.length?' 出片记录也会更换，请先导出记录。':''))
+ }
+ async function chooseTiles29(list){
+  const plans=list.map(planTiles29),total=plans.reduce((n,p)=>n+p.count,0);
+  let rows;
+  if(total<=50)rows=plans.flatMap(p=>panelRows29(p));
+  else{
+   const modal=$('tiles29'),options=$('tileOptions29'),accept=$('acceptTiles29');
+   options.replaceChildren();
+   const picks=plans.map(p=>{
+    const {d,count,rows,cols}=p;
+    const group=document.createElement('div'),label=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';box.value=d.id;
+    label.append(box,d.id+' '+d.name+' · '+d.w+' × '+d.h+' mm · '+rows+' 行 × '+cols+' 列，共 '+count+' 幅');
+    group.append(label);
+    const page=document.createElement('select');
+    if(count>50){
+     const pages=Math.ceil(count/50);
+     page.setAttribute('aria-label',d.id+' 分幅批次');
+     if(pages>1000){
+      label.append('。单项超过 5 万幅，请检查计量单位或分单。');box.disabled=true
+     }else{
+      for(let i=0;i<count;i+=50)page.add(new Option('第 '+(i+1)+'–'+Math.min(count,i+50)+' 幅',String(i)));
+      group.append(page)
+     }
+    }
+    options.append(group);
+    return {box,p,page}
+   });
+   function chosen(){return picks.filter(x=>x.box.checked).map(x=>({plan:x.p,start:+x.page.value}))}
+   function countSelection(){
+    const n=chosen().reduce((sum,x)=>sum+Math.min(x.plan.count-x.start,50),0);
+    $('tileCount29').textContent='已选 '+n+' / 50 幅'+(n>50?'，请减少所选物料':'');
+    accept.disabled=n<1||n>50
+   }
+   options.onchange=countSelection;countSelection();
+   const selected=await new Promise(resolve=>{
+    modal.onclose=()=>resolve(modal.returnValue==='accept'?chosen():null);
+    modal.returnValue='';
+    $('cancelTiles29').onclick=()=>modal.close();
+    accept.onclick=()=>modal.close('accept');
+    modal.showModal()
+   });
+   if(!selected)return null;
+   rows=selected.flatMap(x=>panelRows29(x.plan,x.start))
+  }
+  if(new Set(rows.map(d=>d.id.toLowerCase())).size!==rows.length)throw Error('分幅编号重叠，请缩短或更改原物料编号。');
+  return rows
+ }
+ function validateBrief29(brief){
+  if(!Array.isArray(brief?.items)||!brief.items.length||brief.items.length>200)throw Error('需要 1–200 项印刷品，请检查转入清单。');
+  const seen=new Set();
+  return brief.items.map(x=>{
+   const d={id:String(x.id??'').trim(),name:String(x.name??'').trim().slice(0,70),
+    w:String(x.w??''),h:String(x.h??''),b:String(x.bleed??3),m:String(x.material??'').trim(),qty:x.qty??1};
+   const key=d.id.toLowerCase();
+   if(issues(d).id||seen.has(key))throw Error('编号不合规或重复，请核对「'+d.id+'」。');
+   seen.add(key);return d
+  })
+ }
+ window.loadPrintBrief=async brief=>{
+  await window.ready29;
+  if(busy||pending29().length){say('请先完成当前操作或确认出片记录。',true);return false}
+  try{
+   lock(true);
+   const next=await chooseTiles29(validateBrief29(brief));
+   if(!next)return false;
+   const label=String(brief.title||'印刷订单').trim().slice(0,80);
+   const reuse=!!items.length&&(title===label||source==='项目转入 · '+label||!!(sourceRev&&brief.sourceRev===sourceRev));
+   if(items.length&&!replacementOK(reuse?'更新印刷清单？本批以外的稿件将移除。保留相同编号且分幅位置不变的稿件及本订单的历史出片记录。':'替换当前订单和配图？',reuse))return false;
+   if(reuse){
+    for(const d of next){
+     const prior=items.find(q=>q.id.toLowerCase()===d.id.toLowerCase());
+     if(prior&&JSON.stringify(prior.panel)===JSON.stringify(d.panel)&&(!d.panel||+prior.b===+d.b))for(const key of ['file','asset','artHash','img'])if(prior[key]!=null)d[key]=prior[key]
+    }
+   }
+   const before={items,title,sourceRev,source,log29,failure,sourceBlocked};
+   items=next;source='项目转入 · '+label;title=label;setSource29(brief.sourceRev);failure='';
+   if(!reuse)log29=[];
+   try{await commit29()}catch(e){
+    ({items,title,sourceRev,source,log29,failure,sourceBlocked}=before);throw e
+   }
+   for(const old of before.items)if(old.img&&!items.some(d=>d.img===old.img))clear(old);
+   featured=null;batchNumber++;draw();say('已转入 '+items.length+' 项，请核对尺寸、数量和材质。');return true
+  }catch(e){say(e.message,true);return false}
+  finally{lock(false)}
+ };
+ $('add29').onclick=()=>{
+  if(busy||pending29().length||items.length>=50)return;
+  $('newCode').value='';$('newName').value='';$('new29').showModal()
+ };
+ $('cancelNew29').onclick=()=>$('new29').close();
+ $('saveNew29').onclick=()=>{
+  const d={id:$('newCode').value.trim(),name:$('newName').value.trim(),w:'210',h:'297',b:'3',m:'250g 铜版纸',qty:1};
+  if(issues(d).id||items.some(x=>x.id.toLowerCase()===d.id.toLowerCase())){alert('请输入有效且不重复的物料编号。');return}
+  if(!items.length){source='手工录入';title='印刷订单';setSource29('')}
+  items.push(d);$('new29').close();draw();store29();$('list').lastElementChild.scrollIntoView({block:'center'})
+ };
+
+
  async function restore29(){
   if(!cfDB.enabled)return;
   const value=await cfDB.ready;
@@ -1173,30 +1661,43 @@ if(typeof document!=='undefined'){
   lock(true);
   try{
    if(!Array.isArray(value.items)||value.items.length>50)throw Error('订单资料异常');
-   items=value.items;source=value.source;failure=value.failure;
+   items=value.items;source=value.source||'';failure=value.failure||'';
+   title=value.title||source;setSource29(value.sourceRev);log29=Array.isArray(value.log29)?value.log29:[];
+   for(const d of items)d.qty??=1;
    for(const d of items)if(d.asset){
     const blob=await cfDB.file(d.asset);
-    d.img=await readArt(new File([blob],d.file,{type:blob.type}))
+    d.img=await readArt(new File([blob],d.file,{type:blob.type}));
+    const actual=await digest29(blob);
+    if(d.artHash&&actual!==d.artHash)throw Error('稿件校验失败，请核对 '+d.id);
+    d.artHash=actual
    }
    say('已恢复上次订单及配图。')
   }catch(e){failure='未完整读取订单，请刷新核实。';say(failure+e.message,true)}
   finally{draw();lock(false)}
  }
  function switchBatch(list,label,err=''){
-  batchNumber++;items.forEach(clear);items=list;source=label;failure=err;featured=null;draw();
+  batchNumber++;items.forEach(clear);items=list;source=label;failure=err;featured=null;title=label;log29=[];setSource29('');
+  for(const d of items)d.qty??=1;
+  draw();
  }
  function stats(){
-  const ready=items.filter(d=>!reason(d)).length,n=items.length,blocked=!!failure||busy||ready<n||!n;
-  $('checks').textContent=busy?'正在处理文件，请稍候…':failure?'暂停出片 · '+failure:!n?'请先导入尺寸表':'可出片 '+ready+' / '+n+'　'+(ready===n?'规格检查已通过':'还有 '+(n-ready)+' 份需处理');
+  const ready=items.filter(d=>!productionProblem(d)).length,n=items.length,hold=!!pending29().length,blocked=sourceBlocked||hold||!!failure||busy||ready<n||!n;
+  productionUI();
+  $('list').inert=busy||hold;
+  $('batchTitle').disabled=busy||hold;
+  $('sheet').disabled=busy||hold;
+  $('pending29').disabled=busy;
+  for(const id of ['receiptOK','receiptVoid','releaseConfirm'])$(id).disabled=busy;
+  $('checks').textContent=busy?'正在处理文件，请稍候…':hold?'暂停出片 · 待确认收件':sourceBlocked?'暂停出片 · 上游方案有更新':failure?'暂停出片 · '+failure:!n?'请先导入尺寸表':'可出片 '+ready+' / '+n+'　'+(ready===n?'规格检查已通过':'还有 '+(n-ready)+' 份需处理');
   $('checks').classList.toggle('blocked',blocked);
   $('summary29').textContent=blocked?'整批暂不可下载，请检查上方提示':'共 '+n+' 份 PDF，按编号命名';
   $('bottomBar').hidden=!n;
   $('all').hidden=!n;
   $('printList').hidden=!n;
   $('all').disabled=busy;$('allBottom').disabled=blocked;
-  $('all').textContent=busy?'处理中…':blocked?'查看待处理项':'批量下载 PDF　↓';
-  $('art').disabled=busy||!n;
-  $('newOrder').disabled=busy||!n;
+  $('all').textContent=busy?'处理中…':hold?'核对收件':blocked?'查看待处理项':'批量下载 PDF　↓';
+  $('art').disabled=busy||hold||!n;
+  $('newOrder').disabled=busy||hold||!n;
   $('emptyOrder').hidden=!!n;
   $('orderCount').textContent=n?'我的订单 · '+ready+' / '+n+' 件可出片':'我的订单';
   for(const btn of $('list').querySelectorAll('.download')){
@@ -1205,7 +1706,7 @@ if(typeof document!=='undefined'){
   $('sheetNote').textContent=n?source+' · '+n+' 项。导入其他尺寸表可更换订单。':'请用 UTF-8 编码保存 CSV 或 TSV 文件。';
   $('artNote').textContent='按表内编号命名，例如 '+(n?items[0].id:'A01')+'.jpg。';
   $('nextStep').textContent=!n?'配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。':blocked?'已通过 '+ready+' / '+n+' 项，请检查下方提示。':'已通过 '+n+' 项。点缩略图核对裁切，再下载单份 PDF 或整批 ZIP。';
-  $('getOne').disabled=busy||!!failure||!featured||!!reason(featured);
+  $('getOne').disabled=busy||!!failure||!featured||!!productionProblem(featured);
  }
  function lock(value){
   busy=value;
@@ -1220,7 +1721,7 @@ if(typeof document!=='undefined'){
   return true
  }
  $('newOrder').onclick=()=>{
-  if(busy||!items.length||!confirm('清空当前订单、规格和设计稿？已下载的文件不受影响。'))return;
+  if(busy||!items.length||!replacementOK('清空当前订单、规格和设计稿？已下载的文件不受影响。'))return;
   switchBatch([],'');store29();say('');$('sheet').focus()
  };
  $('blankTable').onclick=()=>saveFile('尺寸表模板.csv',sheet([]),'text/csv;charset=utf-8');
@@ -1232,11 +1733,23 @@ if(typeof document!=='undefined'){
    if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error('请选择 CSV、TSV 或 TXT 尺寸表。');
    const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
    const next=parseSheet(text);
-   if(items.length&&!confirm('已读入 '+next.length+' 行。要替换当前订单和设计稿吗？请先保存需要的文件。')){
+   const update=items.length>0&&source===f.name;
+   if(!replacementOK(update?'重新导入同名尺寸表？保留同编号的设计稿、数量与历史记录。新订单请先清空。':'已读入 '+next.length+' 行。要替换当前订单和设计稿吗？请先保存需要的文件。',update)){
     say('已取消导入，当前订单保持不变。');return
    }
-   switchBatch(next,f.name);await store29();
-   say('已导入 '+items.length+' 行，请选择同编号图片。')
+   if(update){
+    const previous=items;
+    for(const d of next){
+     const old=previous.find(q=>q.id.toLowerCase()===d.id.toLowerCase());
+     d.qty=old?.qty??1;
+     if(old)for(const k of ['asset','file','img','name','artHash'])if(old[k]!=null)d[k]=old[k]
+    }
+    const prevFailure=failure;failure='';items=next;
+    try{await commit29()}catch(e){items=previous;failure=prevFailure;throw e}
+    for(const old of previous)if(old.img&&!next.some(d=>d.img===old.img))clear(old);
+    batchNumber++;featured=null;draw()
+   }else{switchBatch(next,f.name);if(!await store29())return}
+   say('已导入 '+items.length+' 行，'+(update?'请复核变更的版本和规格。':'请选择同编号图片。'))
   }catch(err){
    const message=err.name==='TypeError'?'无法识别编码，请另存为 UTF-8 CSV 或 TSV。':err.message;
    say(message+(items.length?' 新表未导入，当前订单仍为「'+source+'」。':' 请修改后重新导入。'),true)
@@ -1312,7 +1825,7 @@ if(typeof document!=='undefined'){
     say('正在处理 '+(progress.value+1)+' / '+matched.size+'　'+d.id);
     try{
      if(!f)throw Error('多张图对应同一编号，请只选一张');
-     d.img=await readArt(f);good++;
+     d.artHash=await digest29(f);d.img=await readArt(f);good++;
      d.file=f.name;d.asset=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
      parts.push({asset:d.asset,file:f})
     }catch(err){d.failed=err.message;errors.push(d.id+' '+err.message)}
@@ -1367,9 +1880,11 @@ if(typeof document!=='undefined'){
   }
   $('fromName').textContent='原稿 · '+d.img.file;
   $('toName').textContent='印刷 · '+d.id+'.pdf';
-  $('stageName').textContent='我的订单';
+  const meta=info(d);
+  $('stageName').textContent='V'+meta.version+' · '+(meta.pending?'待确认':meta.issued?'已确认 '+meta.units+' 件':meta.stale?'规格或稿件变更':'待出片');
+  $('getOne').textContent=meta.issued?'登记补印':'下载这份 PDF';
   $('focusName').textContent=d.id+(d.name?'　'+d.name:'');
-  $('focusSpec').textContent='成品 '+d.w+' × '+d.h+' mm，'+d.m+'。';
+  $('focusSpec').textContent='成品 '+d.w+' × '+d.h+' mm，'+d.m+'。'+(d.panel?panelLabel29(d.panel):'');
   $('pixel29').textContent=d.img.w+' × '+d.img.h+' px　/　有效 '+dpi(d)+' ppi';
   $('focusInfo').textContent='四边各留 '+d.b+' mm 出血，图面为 '+fmt(bw)+' × '+fmt(bh)+' mm。黑线指示裁切位置，白边注明规格。';
   $('focusWarn').hidden=!reason(d);
@@ -1377,26 +1892,10 @@ if(typeof document!=='undefined'){
   $('getOne').disabled=busy||!!failure||!!reason(d);
   fitStage()
  }
- function downloadOne(d){
-  if(!d||!checkUnlocked())return;
-  if(reason(d))return alert(d.id+' '+reason(d)+'。'+(dpi(d)<300&&d.img?'请换更清晰的图片，或减小成品尺寸。':'请检查尺寸表和设计稿。'));
-  try{saveFile(d.id+'.pdf',pdf(d),'application/pdf');say('已生成 '+d.id+'.pdf')}
-  catch(e){say('导出失败。'+e.message,true)}
- }
+ function downloadOne(d){if(d)return issue29([d],'single')}
  $('compare').onclick=$('expand').onclick=()=>{if(featured)proof(featured)};
  $('getOne').onclick=()=>downloadOne(featured);$('saveProof').onclick=()=>downloadOne(zoomed);
- function printPDF29(d){
-  if(!d||!checkUnlocked())return;
-  if(reason(d)){alert(d.id+' '+reason(d)+'，暂不能打印。请更换高清稿，或缩小成品尺寸。');return}
-  try{
-   const data=pdf(d),url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
-   // Give the browser's PDF viewer the exact file, never print a screen capture.
-   const tab=window.open(url,'_blank');
-   if(tab){try{tab.opener=null}catch{}}
-   else {saveFile(d.id+'.pdf',data,'application/pdf');say('已下载 '+d.id+'.pdf，请按实际大小打印。')}
-   setTimeout(()=>URL.revokeObjectURL(url),180000)
-  }catch(e){alert('无法预览印刷文件。'+e.message)}
- }
+ function printPDF29(d){if(d)return issue29([d],'print')}
  let rendering29=0;
  async function inspect29(d,printed,btn){
   if(!d||busy||!d.img||!valid(d))return;
@@ -1471,6 +1970,7 @@ if(typeof document!=='undefined'){
   decorate($('proof').querySelector('.sheet'),d,showPdf);
   const {bw,bh,W,H}=printGeometry(d);
   $('proofSpec').textContent=showPdf?'成品 '+d.w+' × '+d.h+' mm　单边出血 '+d.b+' mm　图面 '+fmt(bw)+' × '+fmt(bh)+' mm　整页 '+fmt(W)+' × '+fmt(H)+' mm　'+d.m+'　'+dpi(d)+' ppi':d.img.file+'　'+d.img.w+' × '+d.img.h+' px　原稿完整画面';
+  if(d.panel)$('proofSpec').textContent+=' · '+panelLabel29(d.panel);
   $('saveProof').disabled=!!reason(d)||!!failure;
   $('saveProof').textContent=reason(d)||failure?'暂不可下载 · '+(reason(d)||'请检查订单'):'下载 '+d.id+'.pdf';
   fitProof()
@@ -1518,13 +2018,22 @@ if(typeof document!=='undefined'){
   displayCollection();$('count').textContent=items.length+' 件';$('origin').textContent=source;$('list').replaceChildren();
   for(const d of items){
    const row=document.createElement('div');row.className='item';
-   row.innerHTML='<div class="thumb" role="button"></div><div><h3>'+esc(d.id)+(d.name?'　'+esc(d.name):'')+'<span class="badge"></span></h3><div class="spec">'+[['w','宽'],['h','高'],['b','出血'],['m','材质']].map(([k,l])=>'<label>'+l+'<input data-key="'+k+'" '+(k==='m'?'':'inputmode="decimal"')+' value="'+esc(d[k])+'"></label>').join('')+'</div><div class="hint"></div></div><button class="inline download">下载 PDF</button>';
+   row.innerHTML='<div class="thumb" role="button"></div><div><h3>'+esc(d.id)+(d.name?'　'+esc(d.name):'')+'<span class="badge"></span><span class="version29"></span></h3><div class="spec">'+[['w','宽'],['h','高'],['b','出血'],['m','材质'],['qty','数量（件）']].map(([k,l])=>'<label>'+l+'<input data-key="'+k+'" '+(k==='m'?'':'inputmode="decimal"')+' value="'+esc(d[k])+'"></label>').join('')+'</div><div class="hint"></div></div><div class="out29"><button class="inline download">下载 PDF</button><button class="remove29">移除物料</button></div>';
    const status=row.querySelector('.badge'),thumb=row.querySelector('.thumb'),hint=row.querySelector('.hint'),fields=[...row.querySelectorAll('input')];
+   if(d.panel){
+    for(const x of fields)if(['w','h','b'].includes(x.dataset.key))x.readOnly=true;
+    row.querySelector('.remove29').textContent='移除该组'
+   }
    const canPreview=()=>valid(d)&&!!d.img;
    thumb.onclick=()=>{if(canPreview())proof(d)};
    thumb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();thumb.click()}};
    function refresh(){
-    const error=reason(d),invalid=issues(d),w=+d.w+2*d.b,h=+d.h+2*d.b;
+    const error=productionProblem(d),invalid=issues(d),w=+d.w+2*d.b,h=+d.h+2*d.b;
+    const state=info(d),version=row.querySelector('.version29');
+    if(!unitCount29(d.qty))invalid.qty='数量须为 1–999999 的整数';
+    version.classList.toggle('old',state.stale);
+    version.textContent='V'+state.version+' · '+(state.pending?'待确认':state.stale?'旧版 V'+state.previous+' 请停用':state.issued?'已确认 '+state.units+' 件':'待出片');
+    row.querySelector('.download').textContent=state.issued?'补印':'下载 PDF';
     status.textContent=(error||'')+(d.img&&valid(d)?(error?' ':'')+dpi(d)+' ppi':'');
     status.className='badge'+(error?' warn':'');
     row.querySelector('.download').dataset.hold=error?'1':'0';
@@ -1541,12 +2050,20 @@ if(typeof document!=='undefined'){
     const required='含出血至少 '+Math.ceil(w*300/25.4-1e-8)+' × '+Math.ceil(h*300/25.4-1e-8)+' px';
     const crop=d.img&&valid(d)?100*(1-Math.min(w*d.img.h/(h*d.img.w),h*d.img.w/(w*d.img.h))):0;
     hint.className='hint'+(error||crop>5?' issue':'');
-    hint.textContent=!valid(d)?Object.values(invalid).join('，'):d.failed?d.failed+'，旧稿已移除':d.img?
+    hint.textContent=Object.keys(invalid).length?Object.values(invalid).join('，')+(+d.w>1000||+d.h>1000?'，大幅面请拆幅后再出片':''):d.failed?d.failed+'，旧稿已移除':d.img?
      d.img.file+' · '+d.img.w+' × '+d.img.h+' px'+(error?' · '+required:'')+(crop>1?' · 居中裁去约 '+Math.round(crop)+'%，请核对预览':''):
      error?required:'含出血 '+fmt(w)+' × '+fmt(h)+' mm'
+    if(d.panel)hint.textContent+=' · '+panelLabel29(d.panel)
    }
    for(const x of fields)x.oninput=()=>{d[x.dataset.key]=x.value;featured=d;refresh();displayCollection();stats();if(!failure)say('');store29()};
    row.querySelector('.download').onclick=()=>downloadOne(d);
+   row.querySelector('.remove29').onclick=()=>{
+    if(busy||pending29().length)return;
+    const group=d.panel?items.filter(x=>x.panel?.id===d.panel.id):[d];
+    if(items.length===group.length){$('newOrder').click();return}
+    if(!confirm('移除 '+(d.panel?d.panel.id+' 本批全部 '+group.length+' 幅':d.id)+' 和对应设计稿？已登记的出片记录将保留。'))return;
+    group.forEach(clear);items=items.filter(x=>!group.includes(x));batchNumber++;draw();store29()
+   };
    $('list').append(row);refresh()
   }
   stats()
@@ -1554,17 +2071,13 @@ if(typeof document!=='undefined'){
  // 单件检查未通过时禁止整批出片，并定位第一件待处理的物料。
  $('all').onclick=$('allBottom').onclick=()=>{
   if(!checkUnlocked())return;
-  const bad=items.filter(reason);
+  if(pending29().length)return receipt29();
+  const bad=items.filter(productionProblem);
   if(bad.length){
-   alert('请先修正 '+bad.slice(0,6).map(d=>d.id+' '+reason(d)).join('、')+(bad.length>6?' 等 '+bad.length+' 件':''));
+   alert('请先修正 '+bad.slice(0,6).map(d=>d.id+' '+productionProblem(d)).join('、')+(bad.length>6?' 等 '+bad.length+' 件':''));
    $('list').children[items.indexOf(bad[0])].scrollIntoView({block:'center'});return
   }
-  try{
-   const files=items.map(d=>[d.id+'.pdf',pdf(d)]);
-   saveFile('印刷文件.zip',zip(files),'application/zip');
-   say('已生成 '+items.length+' 份印刷文件 · 印刷文件.zip · 按编号命名')
-  }
-  catch(e){say('导出失败。'+e.message+' 请尝试分批输出。',true)}
+  return issue29(items.slice(),'zip')
  };draw();window.ready29=restore29()
 }
 
@@ -1593,6 +2106,18 @@ function guide(){
 }
 line.append(button('操作指南','hint',guide));
 const actions=document.querySelector('header .buttons:last-child');
+function scope(x){
+ const projectId=window.cfDB?.project;
+ if(x.projectId&&x.projectId!==projectId)throw Error('交接单属于其他项目，请切换到对应项目。');
+ if(x.sourceRev&&!/^[A-Za-z0-9_-]{1,80}$/.test(x.sourceRev))throw Error('提案版本无效。');
+ return {...x,projectId}
+}
+async function saved(x){
+ await cfDB.pending;
+ if(cfDB.message)throw Error(cfDB.message);
+ if(!await cfDB.checkSource(x.sourceRev))throw Error('提案版本已变更或项目已锁定。请刷新工作台后重新交接。');
+ return x
+}
 function validateSite(x){
  if(x?.format!=='CF-SITE-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||/[\r\n\x00]/.test(x.title)||!Array.isArray(x.points)||!x.points.length||x.points.length>10)throw Error('施工交接单无效。');
  const seen=new Set();
@@ -1600,37 +2125,45 @@ function validateSite(x){
   if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>40||/[\r\n\x00]/.test(r.name)||seen.has(r.name.trim())||typeof r.ref!=='string'||r.ref.length>250000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(r.ref))throw Error('缺少有效点位示意图，或点位名称重复。');
   const name=r.name.trim();seen.add(name);return {name,ref:r.ref}
  });
- return {format:'CF-SITE-1',title:x.title.trim(),points}
+ return scope({format:'CF-SITE-1',title:x.title.trim(),points,projectId:x.projectId,sourceRev:x.sourceRev||''})
 }
 function check(x){
- if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return x
+ if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return scope(x)
 }
 window.acceptCF=async x=>{
- try{await window.ready27;await window.ready28;
+ try{await window.ready27;await window.ready28;await cfDB.ready;
+ if(n===29)return await window.loadPrintBrief(await saved(scope(x)));
  const site=x?.format==='CF-SITE-1';
  if(n===27&&site)throw Error('施工交接单不含价格，请导入报价交接单。');
- x=site?validateSite(x):check(x);
+ x=await saved(site?validateSite(x):check(x));
  const quantity=site?x.points.length:x.lines.length;
  const msg=site?' 个点位和参考示意图':n===28?' 个点位（不带图，建议改用施工交接单）':' 个报价点位';
- if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'点位与照片，请先导出原进度。')))return false;
- await window.loadBrief(x);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
+ if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'清单。同名同图点位保留，变更或移除点位的原验收失效。更换项目会清空旧记录。')))return false;
+ if(await window.loadBrief(x)===false)return false;await cfDB.pending;if(cfDB.message)throw Error(cfDB.message);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
 };
 if(n===26){
  function siteButton(title,id,go){
   const b=button(title,id,async()=>{
    b.disabled=true;b.textContent='制作点位图…';
    try{
-    const x=validateSite(await window.siteData());
+    const x=await saved(validateSite(await window.siteData()));
     if(go){if(!window.frameElement?.hidden)parent.jump(28,x)}
     else saveFile('尺方-施工交接单.json',JSON.stringify(x),'application/json')
    }catch(e){alert(e.message)}finally{b.textContent=title;b.disabled=false}
   });
   b.title='包含各点位的独立设计示意，不含场地原图和报价';return b
  }
- if(suite)actions.append(button('转到报价 →','send27',()=>{try{parent.jump(27,check(window.briefData()))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
- actions.append(button('导出报价交接单','pass',()=>{try{const x=check(window.briefData());saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
+ if(suite)actions.append(button('转到报价 →','send27',async()=>{try{parent.jump(27,await saved(check(window.briefData())))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
+ actions.append(button('导出报价交接单','pass',async()=>{try{const x=await saved(check(window.briefData()));saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
  const shortcut=el('div','','direct');shortcut.className='buttons';for(let [id,name] of [['out','看效果 ↓'],['map26','点位图 ↓'],['bill26','物料报价 ↓']])shortcut.append(button(name,'',()=>by(id).scrollIntoView()));document.querySelector('.title .buttons').append(shortcut)
 }
+if(suite&&(n===26||n===27))actions.append(button('转到印刷 →','send29',async()=>{
+ try{
+  await cfDB.pending;
+  const x=await saved(scope(n===26?window.printData26():window.printData27()));
+  parent.jump(29,{...x,from:n})
+ }catch(e){alert(e.message)}
+}));
 if(n===27||n===28){
  const input=el('input','','importCF');input.type='file';input.accept='.json';input.hidden=true;actions.append(button('导入交接单','receive',()=>input.click()),input);
  input.onchange=async()=>{let f=input.files[0];if(!f)return;try{if(f.size>(n===28?2600000:20000))throw Error();await window.acceptCF(JSON.parse(await f.text()))}catch{alert('交接单损坏或格式不正确。')}input.value=''}
@@ -1640,7 +2173,7 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  if(n===28&&!by('tabs').children.length)return alert('请等点位加载完成。');const ctx=el('textarea','');ctx.rows=5;ctx.style.width='100%';ctx.value=n===26?['场地宽、深、高（米） '+['w','h','z'].map(k=>by(k).value).join(' × '),by('n').value+' 人',by('brief').value,window.seatBrief26?.()||'',by('theme').selectedOptions[0].text].join('\n'):[...by('tabs').children].map(b=>b.textContent).join('，');
  if(n===28)ctx.readOnly=true;
  const info=el('p','点击生成会把上框文字发送给外部模型。请先移除报价、个人信息及未经授权的内容。系统不会随文字附加现场照片。'),out=el('div','','assistOut');
- const run=async kind=>{if(!ctx.value.trim())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
+ const run=async kind=>{if(!ctx.value.trim()||!await cfDB.checkExternal())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
  try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
  if(data.pic){
  const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))

@@ -1,7 +1,7 @@
 // Full-size files live in their own IndexedDB store. No file/EXIF goes to AI.
 const originals28=new Map();
 function shotKey28(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-')}
-function references28(p){return (p?.rows||[]).flatMap(r=>[r?.liveFile,r?.refFile].filter(Boolean))}
+function references28(p){return (p?.rows||[]).flatMap(r=>[r?.liveFile,r?.refFile].filter(Boolean)).concat((p?.rectLog||[]).map(event=>event.liveFile).filter(Boolean))}
 async function large28(r,field,label){
  const key=r[field+'File'];let raw;
  try{
@@ -11,6 +11,7 @@ async function large28(r,field,label){
    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
   })
  }catch{}
+ if(!raw&&!r[field]){alert('此浏览器未保留该次原件，请核查打卡设备的本机存档。');return}
  const url=raw?URL.createObjectURL(raw):r[field];
  const ext=raw?({'image/png':'png','image/webp':'webp'}[raw.type]||'jpg'):'jpg';
  const name=r.name+' · '+label;
@@ -37,7 +38,7 @@ function summary28(){
   b.append(a,s);b.onclick=()=>{filter=v;draw28();$('tabs').scrollIntoView({block:'start'})};list.append(b)
  }
  if(!list.children.length)list.textContent='清单内全部点位已完成。';
- $('ai28State').textContent=armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
+ $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
  $('ai28Run').textContent=armed28?'再次核对清单':'AI 核对清单';
  $('ai28Off').hidden=!armed28;$('ai28Run').disabled=busy||active28;
 }
@@ -46,6 +47,7 @@ const localServer28=(()=>{try{return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)
 async function checkProvider28(){
  if(!localServer28)return;
  try{const res=await fetch('/api/status28',{cache:'no-store',signal:AbortSignal.timeout(4500)});const p=await res.json();if(res.ok&&p.ok)provider28=p;else provider28=null}catch{provider28=null}
+ if(provider28?.private&&armed28)disarm28();
  if(proj)summary28()
 }
 function disarm28(){
@@ -85,6 +87,7 @@ async function inspectBatch28(indices){
  const log=$('ai28Progress');
  try{
   await pendingNotes;if(noteError)throw Error('备注待保存，暂缓核对。');
+  if(await window.cfDB?.checkExternal?.()===false){disarm28();log.textContent='已停止外部核对，继续使用本机初筛。';return}
   for(const i of selected){
    if(run!==epoch28)break;
    const row=proj.rows[i],r={...row,ai:null,decision:null,aiError:''};
@@ -110,16 +113,23 @@ $('ai28Run').onclick=async()=>{
  const btn=$('ai28Run');btn.disabled=true;await checkProvider28();btn.disabled=false;
  if(busy)return;
  const go=!!provider28?.configured;
+ if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
+ if(busy)return;
  $('ai28Allow').hidden=!go;
  const amount=proj.rows.filter(r=>r.live&&!r.manual).length;
  $('ai28Desc').textContent=go?
   '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
+  provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
+ $('ai28Dialog').dataset.version=String(epoch28);
+ $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
  $('ai28Privacy').hidden=!go;$('ai28Dialog').showModal()
 };
+$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
 $('ai28Allow').onclick=()=>{
- $('ai28Dialog').close();if(busy||!provider28?.configured)return;
+ if(!$('ai28Consent').checked)return;
+ $('ai28Dialog').close();if(busy||!provider28?.configured||$('ai28Dialog').dataset.version!==String(epoch28))return;
  armed28=true;summary28();inspectBatch28(proj.rows.map((_,i)=>i))
 };
 $('csv28').onchange=async e=>{
@@ -145,7 +155,7 @@ $('csv28').onchange=async e=>{
 };
 $('print28').onclick=async()=>{
  await pendingNotes;if(noteError||busy)return;await updateFromDisk();if(!proj?.rows.length)return;
- const n=counts(proj.rows);$('sheet28').innerHTML='<h1>'+esc(proj.name)+'</h1><p>施工验收进度　·　项目内部　·　'+esc(time28())+'</p><h2>完成 '+n[1]+' / '+n[0]+'　缺项 '+n[2]+'　不符 '+n[3]+'　待复核 '+n[4]+'</h2><table><thead><tr><th>点位</th><th>状态</th><th>核对依据</th><th>人员及时间</th></tr></thead><tbody>'+proj.rows.map((r,i)=>'<tr><td>'+(i+1)+'　'+esc(r.name)+'</td><td>'+labels28[status(r)]+'</td><td>'+esc([result28(r),r.ai?.reason,r.reason,r.aiError,r.note,r.manual?r.reviewer+' · '+r.basis:''].filter(Boolean).join(' / '))+'</td><td>'+esc([r.by,r.time].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</tbody></table>';
+ const n=counts(proj.rows);$('sheet28').innerHTML='<h1>'+esc(proj.name)+'</h1><p>施工验收进度　·　项目内部　·　'+esc(time28())+'</p><h2>完成 '+n[1]+' / '+n[0]+'　缺项 '+n[2]+'　不符 '+n[3]+'　待复核 '+n[4]+'</h2><table><thead><tr><th>点位</th><th>状态</th><th>核对依据</th><th>人员及时间</th></tr></thead><tbody>'+proj.rows.map((r,i)=>'<tr><td>'+(i+1)+'　'+esc(r.name)+'</td><td>'+labels28[status(r)]+'</td><td>'+esc([result28(r),r.ai?.reason,r.reason,r.aiError,r.note,rectInfo28(r.ticket),r.manual?r.reviewer+' · '+r.basis:''].filter(Boolean).join(' / '))+'</td><td>'+esc([r.by,r.time].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</tbody></table>';
  document.body.classList.add('summaryPrint');window.print()
 };
 window.addEventListener('afterprint',()=>{document.body.classList.remove('summaryPrint');$('sheet28').replaceChildren()});

@@ -13,6 +13,9 @@
     & .primary:not(:disabled):hover,& .on:not(:disabled):hover {background:var(--hot)}
     & .danger {color:var(--red);border-color:#995450}
     & details,& figure img,& .pair figure:not(:has(img)),& #imagePort {background:var(--field);border-color:var(--line)}
+    & .workOrder {background:var(--tint);border-color:var(--violet)}
+    & .workOrder:not(.late) strong {color:var(--violet)}
+    & .workOrder.late {border-color:var(--red)}
     & #network,& #notice,& .state {background:var(--positive);color:var(--green)}
     & .s2 {background:var(--raised);color:var(--muted)}
     & .s4,& .point .waiting {background:var(--caution);color:var(--amber)}

@@ -83,6 +83,17 @@ dialog::backdrop{background:#241c40a3}
 #checkSummary button{background:transparent;min-height:36px;font-size:13px;padding:6px 10px;color:#605780;text-align:left}
 #checkSummary button.issue{background:#fff1ed;color:#9e351f;border-color:#eed4cc}
 #checkSummary button:hover{border-color:#9788cd}
+#tasks{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;gap:6px}
+#tasks button{font-size:13px;min-height:40px;padding:7px 12px}
+#tasks small{flex:1 1 190px}
+.workOrder{border-left:3px solid var(--purple);border-radius:2px 9px 9px 2px;padding:9px 12px;background:#f4f2fe;display:grid;gap:3px;font-size:14px}
+.workOrder strong{color:var(--purple)}
+.workOrder.late{border-color:var(--red)}
+.workOrder.late strong{color:var(--red)}
+.point details{margin:0;padding:0 10px}
+.point details p{padding:8px 0;border-top:1px solid var(--line)}
+.point details summary{font-size:13px}
+#deadline{min-width:0;max-width:100%}
 .point .observation{background:#fff3f0;color:#97372b;padding:8px 12px;border-left:3px solid #df6451;border-radius:3px 9px 9px 3px}
 .point .waiting{background:#fff8e9;color:#744702;padding:8px 12px;border-left:3px solid #cca450;border-radius:3px 9px 9px 3px}
 .point.busy{border-color:#a296e8}

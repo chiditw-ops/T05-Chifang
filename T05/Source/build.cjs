@@ -33,6 +33,8 @@ for (const n of [26, 27, 28, 29]) {
   write(n + '.html', pages[n]);
 }
 const lobby = get('lobby.html')
+  .replace('__PROJECTSTYLE__',()=>get('projects.css'))
+  .replace('__PROJECTS__',()=>get('projects.js'))
   .replace('__COVER__', () => asset('cover.jpg', 'jpeg'))
   .replace('__PAGES__', () => JSON.stringify(pages).replaceAll('<', '\\u003c'));
 write('T05.html', withTheme(lobby));

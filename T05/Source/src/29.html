@@ -212,9 +212,56 @@ header>.wrap{min-height:55px;padding:8px 14px}
 #list button.download:disabled{opacity:.56}
 @media(max-width:800px){#emptyOrder dl{grid-template-columns:1fr 1fr}#emptyOrder dl div:first-child{grid-column:1/-1}}
 @media(max-width:550px){#actions{flex-basis:100%;justify-content:space-between}#actions #newOrder{flex:none}#emptyOrder dl div{padding-inline:8px}}
+
+#production29{display:grid;gap:12px}
+#production29 label{width:min(100%,320px);display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600}
+#production29 label input{min-width:0;font-weight:400}
+#production29 summary{cursor:pointer;font-weight:600}
+#production29 .line,#production29 .buttons,.modal29 .buttons{flex-wrap:wrap;gap:8px}
+#prodStats{font-size:14px;color:var(--violet,#5235ac);line-height:1.65}
+#productionWarning{padding:9px 12px;border-left:3px solid #d68b2b;color:var(--ink,#704411);background:var(--caution,#fff3db);font-weight:600}
+#history29{max-height:280px;overflow:auto;margin-top:8px}
+#history29 .log29{border-top:1px solid var(--line,#ddd8ee);padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;overflow-wrap:anywhere}
+#history29 .log29 small{grid-column:1/-1;color:var(--muted,#665d78);font-size:13px}
+.modal29{margin:auto;max-height:88dvh;overflow:auto;width:min(92vw,480px);border-radius:16px;border:1px solid var(--line,#ddd8ee);padding:24px;background:var(--panel,#fff);color:var(--ink,#221a36);box-shadow:0 22px 76px #11072b42}
+.modal29::backdrop{background:#140f2d88}
+.modal29 p,.modal29 label{display:block;white-space:pre-line;overflow-wrap:anywhere;margin:14px 0}
+.modal29 .buttons{justify-content:flex-end;margin-top:18px}
+#list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,.9fr)}
+#list .item h3{overflow-wrap:anywhere}
+#list .item h3 .version29{font-weight:600;font-size:13px;color:var(--violet,#573eba)}
+#list .item h3 .version29.old{color:#af4a13}
+[data-cf-theme=dark] #list .item h3 .version29.old{color:#ffc190}
+#list .item .out29{display:grid;gap:6px;min-width:95px}
+#list .item .out29 button{font-size:13px;padding:7px 10px}
+#list .item .out29 .remove29{color:var(--muted,#645e76);background:none;border-color:transparent;box-shadow:none}
+#tiles29:not([open]),#panelTip29[hidden],#exportPanels29[hidden]{display:none}
+#tiles29{width:min(94vw,580px)}
+#tileOptions29{max-height:40dvh;overflow:auto}
+#tileOptions29>div{padding:12px 4px;border-bottom:1px solid var(--line,#ddd8ee)}
+#tileOptions29 label{cursor:pointer;margin:0;line-height:1.7}
+#tileOptions29 input{display:inline-block;margin:0 10px 0 0;width:17px;height:17px;vertical-align:middle}
+#tileOptions29 select{display:block;margin:6px 0 0 27px;min-width:140px;max-width:90%;padding:5px;border:1px solid var(--line,#ddd8ee);border-radius:8px;font:inherit;background:var(--panel,#fff);color:inherit}
+#list input[readonly]{opacity:.8}
+#production29[hidden],#receipt29:not([open]),#release29:not([open]),#new29:not([open]){display:none}
+@media(max-width:800px){
+ #list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #list .item .spec label:nth-child(4){grid-column:1/3}
+ #list .item .spec label:nth-child(3),#list .item .spec label:last-child{grid-column:auto}
+}
+@media(max-width:650px){
+ #list .item .out29{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-direction:row-reverse}
+ #list .item .out29 .download{flex:1}
+ .modal29{padding:17px}
+ .modal29 .buttons button{font-size:13px;flex:1 0 auto}
+ #production29 .buttons button{font-size:12px}
+ #production29 .line{justify-content:flex-start}
+ #production29 .line label{width:100%}
+}
+
 </style>
 </head>
-<body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"><span id="orderCount">我的订单</span><button id="newOrder" disabled>清空订单</button></div></div></header>
+<body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"><span id="orderCount">我的订单</span><button id="add29">添加物料</button><button id="newOrder" disabled>清空订单</button></div></div></header>
 <main class="wrap">
 <div class="line title" id="head29"><h1 id="docTitle">设计稿转印刷 PDF</h1><button id="all" class="primary">批量下载 PDF　↓</button>
 <p id="description">用已有设计稿和尺寸表，按编号自动配图、预留出血、加裁切线和材质标注。每张图生成一份同编号 PDF。</p></div>
@@ -226,8 +273,18 @@ header>.wrap{min-height:55px;padding:8px 14px}
 <div><h3><b>02</b>选择设计稿</h3><p class="note" id="artNote">文件名要对应表中编号，例如 A01.jpg。</p>
 <input type="file" id="art" aria-label="选择同编号设计稿" accept="image/jpeg,image/png,image/webp" multiple>
 <p class="note">可多选 JPG、PNG、WebP。同编号可换稿。</p></div>
-<div id="orderHelp"><h3><b>03</b>核对后下载</h3><p class="note" id="nextStep">配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。</p><p class="note">本机服务自动保存当前订单与配图，导入新表会替换。</p></div>
+<div id="orderHelp"><h3><b>03</b>核对后下载</h3><p class="note" id="nextStep">配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。</p><p class="note">尺寸表默认每项 1 件，可在明细修改。仅保存当前订单，换单前请导出记录。</p></div>
 </section>
+<section class="card" id="production29" hidden>
+ <div class="line"><label>生产订单<input id="batchTitle" maxlength="80" placeholder="订单名称"></label>
+ <div class="buttons"><button id="exportPanels29" hidden>导出分幅拼版表</button><button id="exportSpec29">导出尺寸表</button><button id="exportLog29">导出出片记录</button></div></div>
+ <div class="line"><b id="prodStats"></b><button id="pending29" hidden>确认收件</button></div>
+ <p id="productionWarning" role="alert" hidden></p>
+ <p id="panelTip29" class="note" hidden>已按实尺分幅，宽高与出血锁定。请下载拼版表，以原画左上角为原点，向右、向下量取各幅，分别上传含出血的 300 ppi 稿件。内缝出血延用相邻画面，外沿延展出血。裁净后对边拼接，无搭接。系统只拆尺寸，不切整图。交印前请与印厂确认接缝。</p>
+ <details><summary id="logToggle">出片记录</summary><div id="history29"></div></details>
+ <p class="note">按设计稿、尺寸、出血与材质识别版本。文件收到后确认计入件数，补印需登记数量和原因。出片记录不代表印厂已生产。</p>
+</section>
+
 <section class="card" id="emptyOrder">
 <h2>尺寸表须包含以下五列</h2>
 <dl>
@@ -251,7 +308,7 @@ header>.wrap{min-height:55px;padding:8px 14px}
   <div class="buttons"><button id="originalHD29">查看高清原稿</button><button id="sheetHD29">含出血大图</button><button id="expand">放大对比</button><button class="primary" id="getOne">下载这份 PDF</button></div></div>
 </section>
 <section id="collection" hidden><div class="line"><strong id="galleryName"></strong><small id="galleryInfo"></small></div><div id="rack"></div></section>
-<section class="card" id="printList"><div class="line" id="meta29"><div><h2>制作明细 <span id="count"></span></h2><small id="origin"></small></div><p class="note">尺寸可修改，单位为 mm。出血按每侧计算。</p></div><div id="checks" role="status"></div><div id="list"></div>
+<section class="card" id="printList"><div class="line" id="meta29"><div><h2>制作明细 <span id="count"></span></h2><small id="origin"></small></div><p class="note">单幅尺寸可修改，单位为 mm。出血按每侧计算。</p></div><div id="checks" role="status"></div><div id="list"></div>
 <div id="bottomBar" class="line"><span id="summary29"></span><button class="primary" id="allBottom">下载整批 ZIP　↓</button></div>
 </section>
 <details id="requirements" class="mobileFold"><summary>如何准备图片和尺寸表？</summary>
@@ -268,5 +325,29 @@ header>.wrap{min-height:55px;padding:8px 14px}
  <p class="note" id="proofSpec"></p>
  <div class="line proofActions"><label id="trimLabel"><input type="checkbox" id="trim" checked>显示净裁红线与出血区，仅供预览</label><button id="inspect29">放大含出血校样</button><button id="printPDF29">打开印刷 PDF</button><button class="primary" id="saveProof">下载 PDF</button></div>
  <p class="printTip29">大图用来校样。打印请打开 PDF，按实际大小输出，纸张须放得下整页和裁切线。</p>
+</dialog>
+<dialog class="modal29" id="tiles29" aria-labelledby="tilesTitle29">
+ <h2 id="tilesTitle29">选择本批物料</h2>
+ <p class="note">按原尺寸和 300 ppi 拆分后超过 50 幅。可勾选多项，大件按从左到右、从上到下的顺序分批。完成一批后请再次转入，选择下一段。</p>
+ <div id="tileOptions29"></div>
+ <p id="tileCount29" role="status"></p>
+ <div class="buttons"><button id="cancelTiles29">取消</button><button id="acceptTiles29" class="primary">转入本批</button></div>
+</dialog>
+<dialog class="modal29" id="receipt29" aria-labelledby="receiptTitle">
+ <h2 id="receiptTitle">核对出片结果</h2>
+ <p id="receiptText"></p><p class="note">下载失败可作废并重新生成。暂不确认时，订单将保留待确认状态。</p>
+ <div class="buttons"><button id="receiptLater">稍后核对</button><button id="receiptVoid">未收到，作废</button><button id="receiptOK" class="primary">已收到，登记出片</button></div>
+</dialog>
+<dialog class="modal29" id="release29" aria-labelledby="releaseTitle">
+ <h2 id="releaseTitle">确认出片</h2>
+ <p id="releaseText"></p><div id="repeat29" hidden><label>补印数量（件）<input id="extraCount" inputmode="numeric" maxlength="6" placeholder="输入正整数"></label><label>补印原因<input id="extraReason" maxlength="120" placeholder="例如客户追加用量"></label></div>
+ <div class="buttons"><button id="releaseCancel">取消</button><button id="releaseConfirm" class="primary">确认</button></div>
+</dialog>
+<dialog class="modal29" id="new29" aria-labelledby="newTitle29">
+ <h2 id="newTitle29">新建物料</h2>
+ <label>编号<input id="newCode" maxlength="24" placeholder="如 P01，须与稿件文件名一致"></label>
+ <label>物料名称<input id="newName" maxlength="70" placeholder="如签到台立牌"></label>
+ <p class="note">创建后可编辑成品宽高、出血、材质和数量。默认 A4，单边出血 3 mm，250g 铜版纸。</p>
+ <div class="buttons"><button id="cancelNew29">取消</button><button id="saveNew29" class="primary">添加物料</button></div>
 </dialog>
 </body></html>

@@ -12,19 +12,84 @@ function compare(a,b){
  }
  return Math.min(100,Math.round((color+.42*edge)/(a.length/4*3*255)*100))
 }
-function status(r){return !r.live?2:r.manual||r.decision||(!r.ref||r.diff==null?4:r.auto||(r.diff>27?3:1))}
+function status(r){return !r.live?2:r.ticket?.state==='open'?3:r.ticket?.state==='review'?4:r.manual||r.decision||(!r.ref||r.diff==null?4:r.auto||(r.diff>27?3:1))}
 function counts(rows){const a=[rows.length,0,0,0,0];rows.forEach(r=>a[status(r)]++);return a}
 function safeCell(x){const s=String(x).replace(/[\r\n\t\0]/g,' ');return '"'+(/^\s*[+=@＝＋－＠-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'}
 function report(project){
- const n=counts(project.rows),head=['项目','点位','状态','打卡时间','施工人员','差异指数','判定来源','备注','初筛结论','复核人（自填）','复核时间','复核依据','AI 结论','AI 依据','建议点位','模型','核对时间'];
- const data=project.rows.map(r=>[project.name,r.name,labels28[status(r)],r.time||'',r.by||'',r.diff==null?'':r.diff,r.manual?'人工':r.ai?'AI 视觉与本机核对':r.live?'本机初筛':'未提交',r.note||'',r.reason||'',r.reviewer||'',r.checked||'',r.basis||'',({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai?.status]||'',r.ai?.reason||r.aiError||'',r.ai?.matchedPoint||'',r.ai?.model||'',r.ai?.at||'']);
- const total=['汇总',n[0]+' 个点位',...n.slice(1).map((v,i)=>labels28[i+1]+' '+v),'完成率 '+Math.round(100*n[1]/n[0])+'%'];
+ const n=counts(project.rows),head=['项目','点位','状态','打卡时间','施工人员','差异指数','判定来源','备注','初筛结论','复核人（自填）','复核时间','复核依据','AI 结论','AI 依据','建议点位','模型','核对时间','工单','整改状态','负责人','截止时间','超期情况','整改要求','累计复拍'];
+ const data=project.rows.map(r=>[project.name,r.name,labels28[status(r)],r.time||'',r.by||'',r.diff==null?'':r.diff,r.manual?'人工':r.ai?'AI 视觉与本机核对':r.live?'本机初筛':'未提交',r.note||'',r.reason||'',r.reviewer||'',r.checked||'',r.basis||'',({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai?.status]||'',r.ai?.reason||r.aiError||'',r.ai?.matchedPoint||'',r.ai?.model||'',r.ai?.at||'',r.ticket?.id||'',ticketName28(r.ticket),r.ticket?.owner||'',stamp28(r.ticket?.due),late28(r.ticket)?'已超期':'',r.ticket?.reason||'',r.ticket?.round??'']);
+ const total=['汇总',n[0]+' 个点位',...n.slice(1).map((v,i)=>labels28[i+1]+' '+v),'完成率 '+Math.round(100*n[1]/(n[0]||1))+'%'];
  while(total.length<head.length)total.push('');
  return '\uFEFF'+[head,...data,total].map(line=>line.map(safeCell).join(',')).join('\r\n')
 }
+function activeTicket28(r){return ['open','review'].includes(r.ticket?.state)}
+function late28(t,now=Date.now()){return t&&t.state!=='closed'&&Date.parse(t.due)<now}
+function ticketName28(t){return ({open:'待复拍',review:'待签收',closed:'已签收'})[t?.state]||''}
+function stamp28(s){return s?new Date(s).toLocaleString('zh-CN',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
+function evidence28(p,row,action,actor,detail,now=new Date().toISOString()){
+ const t=row.ticket||{};
+ return {id:t.id||'',point:row.name,action,at:now,owner:t.owner||'',due:t.due||'',reason:t.reason||'',actor,detail,round:t.round||0,version:p.sourceRev||'',state:['清单变更','移出清单','参考变更'].includes(action)?'已失效':ticketName28(t),liveFile:t.id?row.liveFile||'':'',fingerprint:row.liveHash||''}
+}
+function withLog28(p,event){return {...p,rectLog:[...(p.rectLog||[]),event]}}
+function ticketReport28(p){
+ const header=['项目','工单','点位','动作','发生时间','经办人（自填）','整改负责人','整改期限','派工要求','操作依据','复拍次数','操作后状态','超期情况','方案版本'];
+ const rows=(p.rectLog||[]).map(e=>[p.name,e.id,e.point,e.action,stamp28(e.at),e.actor,e.owner,stamp28(e.due),e.reason,e.detail,e.round,e.state,e.due&&Date.parse(e.at)>Date.parse(e.due)?'超期操作':late28(p.rows.find(r=>r.ticket?.id===e.id)?.ticket)?'当前已超期':'',e.version]);
+ return '\uFEFF'+[header,...rows].map(line=>line.map(safeCell).join(',')).join('\r\n')
+}
+function assignTicket28(p,r,{owner,due,reason},now=new Date().toISOString()){
+ if(activeTicket28(r))throw Error('已有未结束的整改工单。');
+ if(!owner.trim()||!reason.trim()||!Number.isFinite(Date.parse(due))||Date.parse(due)<=Date.parse(now))throw Error('请填写负责人、未来的截止时间和整改要求。');
+ const id='ZG-'+String(1+(p.rectLog||[]).filter(e=>e.action==='派工').length).padStart(3,'0');
+ const ticket={id,state:'open',owner:owner.trim(),due:new Date(due).toISOString(),reason:reason.trim(),openedAt:now,round:0};
+ return {...r,ticket,manual:0,basis:'',checked:'',reviewer:''}
+}
+function captureTicket28(p,r,hash,now=new Date().toISOString()){
+ if(!r.ticket)return null;
+ if(r.ticket.state!=='open')throw Error('请先对当前复拍作出签收或退回决定。');
+ if(!r.ref)throw Error('请先补齐参考图再复拍。');
+ if(!hash||hash===r.liveHash||(p.rectLog||[]).some(e=>e.fingerprint===hash)||p.rows.some(q=>q.liveHash===hash))throw Error('这张现场照已经使用过，请按整改要求重新拍摄。');
+ return {...r.ticket,state:'review',round:r.ticket.round+1,capturedAt:now,submittedHash:hash}
+}
+function checkTicket28(r,ok,reviewer,basis,now=new Date().toISOString()){
+ if(r.ticket?.state!=='review'||!r.ticket.round||!r.live||!r.liveHash||r.ticket.submittedHash!==r.liveHash)throw Error('须上传新的整改照片后再复核。');
+ if(!reviewer.trim()||!basis.trim())throw Error('请填写复核人和复核依据。');
+ if(ok&&!r.ref)throw Error('缺少效果图，不能签收。请先补充点位参考图。');
+ const ticket={...r.ticket,state:ok?'closed':'open',lastReview:now,feedback:basis.trim(),lastReviewer:reviewer.trim()};
+ return {...r,ticket,manual:ok?1:3,reviewer:reviewer.trim(),checked:stamp28(now),basis:basis.trim()}
+}
+function mergeSite28(p,title,incoming,sourceRev){
+ const same=p.name===title;
+ const next={name:title,worker:same?p.worker:'现场一组',sourceRev:sourceRev||'',rows:incoming,rectLog:same?[...(p.rectLog||[])]:[]};
+ let kept=0,reset=0,removed=0;
+ if(same){
+  const old=new Map(p.rows.map(r=>[r.name,r]));
+  next.rows=incoming.map(r=>{
+   const prev=old.get(r.name);if(!prev)return r;
+   old.delete(r.name);
+   if(r.ref&&prev.ref===r.ref){kept++;return prev}
+   reset++;
+   next.rectLog.push(evidence28(p,prev,'清单变更',p.worker,'参考变更，旧签收和工单失效，需重新验收。'));
+   return r
+  });
+  for(const prev of old.values()){
+   removed++;next.rectLog.push(evidence28(p,prev,'移出清单',p.worker,'原点位已移除，旧验收记录停止生效。'))
+  }
+ }
+ return {next,kept,reset,removed,same}
+}
+// Fingerprint the stored local JPEG rather than the filename or EXIF metadata.
+// A matching copy can be rejected; an edited photo still needs human review.
+async function photoHash28(src){
+ if(!src)return '';
+ if(!globalThis.crypto?.subtle)throw Error('当前页面无法核验复拍资料，请用本机启动器打开工作台。');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src));
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+}
+
 if(typeof document!=='undefined'){
-const key28='cfT05-field-project-28-v1';
-function emptyProject28(){return {name:'',worker:'',rows:[]}}
+const scope28=window.cfDB?.project||'CF-0001';
+const key28='cfT05-field-project-28-v1'+(scope28==='CF-0001'?'':'-'+scope28);
+function emptyProject28(){return {name:'',worker:'',rows:[],sourceRev:'',rectLog:[]}}
 const SIDE=96;
 async function pixels(src){
  const im=new Image();im.src=src;await im.decode();const c=document.createElement('canvas');c.width=c.height=SIDE;
@@ -131,7 +196,7 @@ function readProject(){
   const tx=db.transaction(['project','points'],'readonly'),meta=tx.objectStore('project').get(1),rows=tx.objectStore('points').getAll();
   tx.oncomplete=()=>{
    const p=meta.result;if(!p)return resolve(null);
-   try{const index=new Map(rows.result.map(r=>[r.name,r]));resolve({name:p.name,worker:p.worker,ver:p.ver,rows:p.keys.map(key=>index.get(key))})}catch{reject(Error('本机记录无法解析'))}
+   try{const index=new Map(rows.result.map(r=>[r.name,r]));resolve({name:p.name,worker:p.worker,rectLog:p.rectLog||[],sourceRev:p.sourceRev||'',ver:p.ver,rows:p.keys.map(key=>index.get(key))})}catch{reject(Error('本机记录无法解析'))}
   };
   tx.onabort=()=>reject(tx.error||Error('读取失败'))
  })
@@ -167,7 +232,7 @@ async function writeProject(next){
    const keys=next.rows.map(x=>x.name),existing=new Set(proj?.rows||[]);
    for(const name of request.result?.keys||[])if(!keys.includes(name))points.delete(name);
    for(const r of next.rows)if(!existing.has(r))points.put(r,r.name);
-   meta.put({name:next.name,worker:next.worker,keys,ver:rev+1},1)
+   meta.put({name:next.name,worker:next.worker,rectLog:next.rectLog||[],sourceRev:next.sourceRev||'',keys,ver:rev+1},1)
   };
   tx.oncomplete=resolve;tx.onabort=()=>reject(Error(changed?conflict:'本机写入失败，请检查空间和浏览器存储权限。'))
  });
@@ -194,7 +259,7 @@ async function updateFromDisk(){
 }
 function lock(flag){
  busy=flag;$('ai28Run').disabled=flag||active28;
- for(const id of ['actions','editor','cards','settings','tabs','export','print28','taskList28'])$(id).inert=flag;
+ for(const id of ['actions','editor','cards','settings','tabs','export','print28','taskList28','rectBoard28'])$(id).inert=flag;
  if(!flag&&syncPending){syncPending=false;updateFromDisk()}
 }
 let pendingNotes=Promise.resolve(),noteError=false;
@@ -232,7 +297,9 @@ function requestChange(...args){
  return change(...args).catch(e=>{say('更改未保存。'+e.message,true);alert('更改未保存。'+e.message)})
 }
 function replaceRow(i,row){return {...proj,rows:proj.rows.map((r,j)=>i===j?row:r)}}
-window.loadBrief=p=>change(async()=>{
+window.loadBrief=p=>{
+ let message='';
+ return change(async()=>{
  disarm28();const site=p.format==='CF-SITE-1';
  const rows=site?p.points.map(r=>({name:r.name,ref:r.ref,diagram:true})):p.lines.map(r=>({name:r[0].slice(3).trim()}));
  if(site)for(const r of rows){
@@ -240,10 +307,119 @@ window.loadBrief=p=>change(async()=>{
   try{await im.decode()}catch{throw Error('点位图片损坏，保留原项目。')}
   if(Math.min(im.width,im.height)<96||Math.max(im.width,im.height)>1200)throw Error('点位图片尺寸异常，保留原项目。')
  }
- return {name:p.title.trim(),worker:'现场一组',rows}
-},p.format==='CF-SITE-1'?'已导入 '+p.points.length+' 个点位及对应设计示意图。尽量按图取景，签认图有变化时请替换参考。':'已导入无图清单，可从 #26 导出施工交接单自动配图。');
+ const merged=mergeSite28(proj,p.title.trim(),rows,p.sourceRev);
+ message=merged.same?'清单已同步 · 保留 '+merged.kept+' 处，新增或需重新验收 '+(rows.length-merged.kept)+' 处，移除 '+merged.removed+' 处。':
+  site?'已导入 '+rows.length+' 个点位及对应设计示意图。尽量按图取景，签认图有变化时请替换参考。':'已导入无图清单，可从 #26 导出施工交接单自动配图。';
+ return merged.next
+ },()=>message)
+};
 function time28(){return new Date().toLocaleString('zh-CN',{hour12:false})}
 const clearReview={manual:0,reviewer:'',checked:'',basis:''};
+async function verifySource28(){
+ if(await window.cfDB?.checkSource?.(proj.sourceRev)===false)throw Error($('revisionBanner')?.textContent||'场地方案已更新，请从 #26 重新转入验收，核对变更后再签收。')
+}
+function rectInfo28(t){
+ return t?[t.id,ticketName28(t),t.owner,'截止 '+stamp28(t.due),late28(t)?'已超期':'',t.reason,t.round?'复拍 '+t.round+' 次':'',t.feedback?'最近复核 · '+t.lastReviewer+' · '+t.feedback:''].filter(Boolean).join(' / '):''
+}
+function rectSummary28(){
+ if(!proj?.rows.length)return;
+ const active=proj.rows.filter(activeTicket28),late=active.filter(r=>late28(r.ticket));
+ const review=active.filter(r=>r.ticket.state==='review').length;
+ const done=proj.rows.filter(r=>r.ticket?.state==='closed').length;
+ $('rectSummary28').textContent='待复拍 '+(active.length-review)+' · 待签收 '+review+' · 已签收 '+done;
+ $('rectLate28').textContent='已超期 '+late.length;
+ $('rectAlert28').hidden=!late.length;
+ if(late.length)$('rectAlert28').textContent='逾期未签收　'+late.map(r=>r.name+'（'+r.ticket.owner+'）').join('、');
+ for(const [id,n,v] of [['rectActive28',active.length,5],['rectLate28',late.length,6]]){
+  const b=$(id);b.disabled=!n&&filter!==v;b.classList.toggle('primary',filter===v);b.setAttribute('aria-pressed',filter===v)
+ }
+ $('rectExport28').disabled=!proj.rectLog?.length;
+ for(const b of document.querySelectorAll('.rectDue28'))b.hidden=!late28(proj.rows[b.dataset.index]?.ticket)
+}
+function rectLogView28(){
+ const list=$('rectLog28');list.replaceChildren();
+ const events=proj.rectLog||[];list.parentNode.hidden=!events.length;
+ $('rectEventCount28').textContent='查看操作记录 · '+events.length;
+ for(const e of [...events].reverse()){
+  const item=document.createElement('li');
+  item.textContent=[stamp28(e.at),e.id,e.point,e.action,e.actor,e.detail,e.state].filter(Boolean).join(' · ');
+  if(e.liveFile&&['派工','提交复拍'].includes(e.action)){
+   const b=document.createElement('button');b.textContent=e.action==='派工'?'整改前原图':'第 '+e.round+' 次复拍';
+   b.onclick=()=>large28({name:e.point,liveFile:e.liveFile},'live',b.textContent);
+   item.append(b)
+  }
+  list.append(item)
+ }
+}
+function rectDialog28(i,mode){
+ const r=proj.rows[i],assign=mode==='assign',ok=mode==='accept',action=assign?'派工':ok?'签收':'退回';
+ const dialog=$('rectDialog28'),form=$('rectForm28'),who=$('rectPerson28'),due=$('rectDueInput28'),reason=$('rectReason28');
+ form.reset();$('rectError28').textContent='';
+ $('rectTitle28').textContent=(assign?'派发整改':ok?'复核签收':'退回复拍')+' · '+r.name;
+ $('rectHint28').textContent=assign?[labels28[status(r)],r.reason,r.basis].filter(Boolean).join(' · '):rectInfo28(r.ticket);
+ $('rectPersonLabel28').textContent=assign?'整改负责人或班组':'复核人（自填，非身份验证）';
+ $('rectDueLabel28').hidden=due.disabled=!assign;
+ if(assign){
+  const d=new Date(Date.now()+4*3600000);
+  due.value=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ }
+ $('rectReasonLabel28').textContent=assign?'整改要求':ok?'复核通过依据':'退回原因及补拍要求';
+ reason.placeholder=assign?'例　按点位图调整指引朝向，复拍含周边参照物的全景':'记录实地核查结果';
+ $('rectSubmit28').textContent='确认'+action;
+ const source=proj.sourceRev;
+ form.onsubmit=async ev=>{
+  ev.preventDefault();$('rectSubmit28').disabled=true;$('rectError28').textContent='';
+  try{
+   await change(async()=>{
+    const current=proj.rows[i];
+    if(!current||current.name!==r.name||current.ticket!==r.ticket||current.live!==r.live||current.ref!==r.ref||source!==proj.sourceRev)throw Error(conflict);
+    if(!assign&&ok){
+     await verifySource28();
+     if((current.auto!==1||current.decision&&current.decision!==1)&&!confirm('自动核对仍有疑点，确定已经实地核验并签收？'))throw Error('已取消，请继续核实或退回。')
+    }
+    const row=assign?assignTicket28(proj,current,{owner:who.value,due:due.value,reason:reason.value}):checkTicket28(current,ok,who.value,reason.value);
+    if(assign&&row.live&&!row.liveHash)row.liveHash=await photoHash28(row.live);
+    return withLog28(replaceRow(i,row),evidence28(proj,row,action,assign?proj.worker:row.reviewer,reason.value.trim()))
+   },r.name+' · 已'+action+(assign||!ok?'，须提交新的现场照。':'。'),{index:i});
+   dialog.close()
+  }catch(e){$('rectError28').textContent=e.message}
+  finally{$('rectSubmit28').disabled=false}
+ };
+ dialog.showModal();who.focus()
+}
+function rectCard28(card,r,i){
+ const box=document.createElement('div');box.className='rectCard28';
+ const buttons=document.createElement('div');buttons.className='buttons';
+ function button(label,mode,primary=false){
+  const b=document.createElement('button');b.textContent=label;
+  if(primary)b.className='primary';b.onclick=()=>rectDialog28(i,mode);buttons.append(b)
+ }
+ if(r.ticket){
+  const t=r.ticket,s=document.createElement('strong');s.textContent=t.id+' · '+ticketName28(t)+' · '+t.owner;
+  const deadline=document.createElement('p');deadline.textContent='截止 '+stamp28(t.due)+' · 已复拍 '+t.round+' 次';
+  const tag=document.createElement('b');tag.className='rectDue28';tag.dataset.index=i;tag.textContent='已超期';tag.hidden=!late28(t);
+  const reason=document.createElement('p');reason.textContent='要求　'+t.reason;
+  box.append(s,tag,deadline,reason);
+  if(t.feedback){
+   const p=document.createElement('p');p.textContent=(t.state==='closed'?'签收依据':'上次退回')+'　'+t.lastReviewer+' · '+t.feedback;box.append(p)
+  }
+  if(t.state==='review'){button('退回复拍','reject');button('复核签收','accept',true)}
+  if(t.state==='open'){
+   const p=document.createElement('p');p.textContent=r.ref?'请上传新现场照。自动核对后仍须人工签收。':'请先补充效果图，再上传新现场照。';box.append(p)
+  }
+ }
+ if(!activeTicket28(r))button(r.ticket?'再次派工':'派发整改','assign');
+ if(buttons.children.length)box.append(buttons);
+ card.querySelector('.upload').before(box)
+}
+$('rectCancel28').onclick=()=>$('rectDialog28').close();
+for(const [id,v] of [['rectActive28',5],['rectLate28',6]])$(id).onclick=()=>{filter=filter===v?0:v;draw28();$('rectBoard28').scrollIntoView({block:'start'})};
+$('rectExport28').onclick=async()=>{
+ await pendingNotes;await updateFromDisk();if(!proj?.rectLog?.length)return;
+ saveFile('内部整改台账.csv',ticketReport28(proj),'text/csv;charset=utf-8')
+};
+setInterval(()=>{if(!document.hidden)rectSummary28()},30000);
+
 function draw28(){
  $('zoom').close();$('photo').removeAttribute('src');$('caption').textContent='';
  const empty=proj.rows.length===0;
@@ -254,21 +430,21 @@ function draw28(){
  if(empty){
   $('editor').hidden=false;$('event').value='';$('worker').value='';$('points').value='';
   $('csv28Msg').textContent='支持 UTF-8 表格，自动提取点位名称并合并重复项。';
-  for(const id of ['tabs','cards','counts','taskList28','checkSummary','saved','ai28Progress'])$(id).replaceChildren();
+  for(const id of ['tabs','cards','counts','taskList28','checkSummary','saved','ai28Progress','rectLog28'])$(id).replaceChildren();
   if(backend==='memory')say('当前为临时模式，关闭页面后记录将丢失。请在操作后导出进度。',true);
   return
  }
  saved();
- summary28();const c=counts(proj.rows),pct=Math.round(100*c[1]/c[0]);
+ summary28();rectLogView28();rectSummary28();const c=counts(proj.rows),pct=Math.round(100*c[1]/c[0]);
  $('counts').innerHTML=['完成率','已完成','缺项','不符','待复核'].map((n,i)=>'<div class="stat"><small>'+n+'</small><b>'+(i?c[i]:pct+'%')+'</b></div>').join('');
  $('bar').style.width=pct+'%';$('tabs').replaceChildren();$('cards').replaceChildren();
  labels28.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s+' '+c[i];b.className=i===filter?'primary':'';b.setAttribute('aria-pressed',filter===i);b.onclick=()=>{filter=i;draw28()};$('tabs').append(b)});
  proj.rows.forEach((r,i)=>{
-  let st=status(r);if(filter&&filter!==st)return;
+  let st=status(r);if(filter===5?!activeTicket28(r):filter===6?!late28(r.ticket):filter&&filter!==st)return;
   let card=document.createElement('article');card.className='card site state'+st;
   let summary=r.live?[r.time,r.by,r.diff==null?'':'全图差异指数 '+r.diff+'/100'].filter(Boolean).join(' · '):'尚未提交，选择现场照片即打卡。';
   if(r.live)summary+=' · '+result28(r);
-  card.innerHTML='<div class="line"><h2><small>'+String(i+1).padStart(2,'0')+' / </small>'+esc(r.name)+'</h2><span class="badge '+(st===1?'':'warn')+'">'+labels28[st]+'</span></div><div class="pair"></div><div class="meta"><p class="note">'+esc(summary)+'</p>'+(r.live?'<p class="reason">'+(r.manual?'原初筛　':'')+esc(r.reason)+'</p>':'')+(r.manual?'<p class="note">'+esc(r.reviewer+' · '+r.checked+' · '+r.basis)+'</p>':'')+'</div><div class="buttons upload"></div><details><summary>人工复核与备注'+(r.note?'　• 已备注':'')+'</summary><label>现场备注（换图时重置）<input maxlength="100" aria-label="复核备注" placeholder="记录复核依据或返工原因" value="'+esc(r.note||'')+'"></label><div class="review"></div></details>';
+  card.innerHTML='<div class="line"><h2><small>'+String(i+1).padStart(2,'0')+' / </small>'+esc(r.name)+'</h2><span class="badge '+(st===1?'':'warn')+'">'+labels28[st]+'</span></div><div class="pair"></div><div class="meta"><p class="note">'+esc(summary)+'</p>'+(r.live?'<p class="reason">'+(r.manual?'原初筛　':'')+esc(r.reason)+'</p>':'')+(r.manual&&!r.ticket?'<p class="note">'+esc(r.reviewer+' · '+r.checked+' · '+r.basis)+'</p>':'')+'</div><div class="buttons upload"></div><details><summary>人工复核与备注'+(r.note?'　• 已备注':'')+'</summary><label>现场备注（换图时重置）<input maxlength="100" aria-label="复核备注" placeholder="记录复核依据或返工原因" value="'+esc(r.note||'')+'"></label><div class="review"></div></details>';
   if(r.ai||r.aiError){
    const box=document.createElement('div');box.className='ai28Answer';
    const key=document.createElement('b');key.textContent=r.ai?'AI '+({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai.status]+' · '+r.ai.model+(r.ai.usage?' · '+r.ai.usage+' tokens':''):'AI 核对未完成';
@@ -284,9 +460,12 @@ function draw28(){
    }else box.innerHTML+='<div class="placeholder">暂无'+label+'</div>';
    card.querySelector('.pair').append(box)
   }
+  rectCard28(card,r,i);
   for(const field of ['live','ref']){
+   if(r.ticket&&field==='live'&&(r.ticket.state!=='open'||!r.ref))continue;
+   if(activeTicket28(r)&&field==='ref'&&r.ref)continue;
    const button=document.createElement('button'),f=document.createElement('input');f.type='file';f.accept='image/jpeg,image/png,image/webp';
-   button.textContent=field==='live'?(r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
+   button.textContent=field==='live'?(r.ticket?'整改复拍':r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
    if(field==='live')button.className='primary';
    button.onclick=()=>{if(field==='live')f.setAttribute('capture','environment');f.click()};
    f.onchange=async()=>{
@@ -297,8 +476,29 @@ function draw28(){
       const c=await imageFrom(file,1536),next={...proj.rows[i],...clearReview,note:'',ai:null,decision:null,aiError:'',wrongPoint:'',duplicate:''};
       originals28.set(fileKey,file);next[field+'File']=fileKey;
       next[field]=c.toDataURL('image/jpeg',.91);if(next[field].length>4000000)next[field]=c.toDataURL('image/jpeg',.78);
-      if(field==='live'){next.time=time28();next.by=proj.worker}else next.diagram=false
-      await examine(next);if(next.live)await matchChecklist28(next,proj.rows,i);return replaceRow(i,next)
+      if(field==='live'){
+       next.time=time28();next.by=proj.worker;
+       const hash=await photoHash28(next.live);
+       if(next.ticket){
+        if(next.live===next.ref)throw Error('请上传实际现场照，不能直接使用参考图。');
+        next.ticket=captureTicket28(proj,proj.rows[i],hash)
+       }
+       next.liveHash=hash
+      }else{
+       next.diagram=false;
+       if(r.ticket?.state==='closed'){
+        if(r.ref===next.ref)throw Error('参考图未变，保留原签收。');
+        if(!confirm('更换参考图将使当前签收失效，须重新打卡。旧工单仍保留在整改台账。继续？'))throw Error('已取消，保留原签收。');
+        const reset={name:r.name,ref:next.ref,refFile:fileKey,diagram:false};
+        return withLog28(replaceRow(i,reset),evidence28(proj,r,'参考变更',proj.worker,'已更换签收依据，需重新打卡。'))
+       }
+      }
+      await examine(next);if(next.live)await matchChecklist28(next,proj.rows,i);
+      if(field==='live'&&next.ticket){
+       if(next.duplicate)throw Error('与其他点位打卡照重复，请重新拍摄。');
+       return withLog28(replaceRow(i,next),evidence28(proj,next,'提交复拍',proj.worker,next.reason))
+      }
+      return replaceRow(i,next)
      },()=>r.name+' · '+(field==='live'?'已打卡':'效果图已更新')+'　'+labels28[status(proj.rows[i])],{index:i})
     if(proj.rows[i]?.[field+'File']===fileKey&&armed28&&proj.rows[i].live)await inspectBatch28([i]);
     }finally{if(proj.rows[i]?.[field+'File']!==fileKey)originals28.delete(fileKey);button.textContent=text}
@@ -307,9 +507,10 @@ function draw28(){
     let gallery=button.cloneNode();gallery.textContent='从相册选';gallery.className='';gallery.onclick=()=>{f.removeAttribute('capture');f.click()};card.querySelector('.upload').append(gallery)
    }
   }
+  if(r.ticket)card.querySelector('details summary').textContent='现场备注'+(r.note?'　• 已备注':'');
   let note=card.querySelector('details input');note.oninput=()=>editNote(i,note.value);
   const controls=card.querySelector('.review');
-  if(r.live){
+  if(r.live&&!r.ticket){
    controls.innerHTML='<label>复核人（自填，非身份验证）<input class="reviewer" maxlength="20" placeholder="判定通过或不符时填写"></label>';
    for(const [title,v] of [['验收通过',1],['标记不符',3],['恢复自动',0],['撤回照片',2]]){
     let b=document.createElement('button');b.className='inline';b.textContent=title;
@@ -321,9 +522,10 @@ function draw28(){
       if(!reviewer){alert('请填写复核人。');who.focus();return}
       if(v===1&&r.auto!==1&&!confirm('现场照片未通过自动初筛。已现场核对并确认通过？'))return
      }else if(!confirm(v===2?'撤回现场照及该次复核记录？':'恢复自动判定并移除人工复核记录？'))return;
-     requestChange(()=>{
+     requestChange(async()=>{
+      if(v===1)await verifySource28();
       const next={...proj.rows[i],...clearReview};
-      if(v===2)Object.assign(next,{live:'',liveFile:null,ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
+      if(v===2)Object.assign(next,{live:'',liveFile:null,liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
       if(v===1||v===3)Object.assign(next,{manual:v,reviewer,basis,checked:time28()});
       return replaceRow(i,next)
      },r.name+' · '+title,{index:i})
@@ -345,16 +547,20 @@ $('cancel').onclick=()=>{$('editor').hidden=true};
 $('apply').onclick=()=>{
  const names=$('points').value.split('\n').map(n=>n.trim()).filter(Boolean),name=$('event').value.trim(),worker=$('worker').value.trim();
  if(!name||!worker||!names.length||names.length>80||new Set(names).size!==names.length||names.some(x=>x.length>40))return alert('请填写项目、施工人员及 1–80 个不重复点位，每个不超过 40 字。');
- if(name!==proj.name&&proj.rows.some(r=>r.live||r.ref||r.note)){if(!confirm('更换项目将清空原有图像与记录，请先导出。继续？'))return}
- else if(proj.rows.some(r=>!names.includes(r.name)&&(r.live||r.ref||r.note))&&!confirm('移除或改名的点位将失去照片及记录，继续？'))return;
- requestChange(()=>({name,worker,rows:names.map(n=>(name===proj.name&&proj.rows.find(r=>r.name===n))||{name:n})}),'已更新 '+names.length+' 个点位。')
+ if(name!==proj.name&&(proj.rectLog?.length||proj.rows.some(r=>r.live||r.ref||r.note||r.ticket))){if(!confirm('更换项目将清空原有图像与记录，请先导出。继续？'))return}
+ else if(proj.rows.some(r=>!names.includes(r.name)&&(r.live||r.ref||r.note||r.ticket))&&!confirm('移除或改名的点位将失去照片及记录，继续？'))return;
+ requestChange(()=>{
+  const same=name===proj.name,p=same?{...proj,rectLog:[...(proj.rectLog||[])]}:emptyProject28();
+  if(same)for(const r of proj.rows)if(!names.includes(r.name)&&r.ticket)p.rectLog.push(evidence28(proj,r,'移出清单',proj.worker,'移除点位，旧工单停止生效。'));
+  return {...p,name,worker,rows:names.map(n=>p.rows.find(r=>r.name===n)||{name:n})}
+ },'已更新 '+names.length+' 个点位。')
 };
 $('export').onclick=async()=>{
  await pendingNotes;if(noteError)return alert('备注尚未保存，请确认后重试。');
  await updateFromDisk();if(!proj?.rows.length)return;
  saveFile('内部验收进度.csv',report(proj),'text/csv;charset=utf-8')
 };
-$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
+$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录、整改台账及留存原图？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
 window.ready28=(async()=>{
  lock(true);$('saved').textContent='正在读取本机点位…';
  try{

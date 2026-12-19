@@ -211,6 +211,7 @@ function photoStudio26(onChange,apply,abandon){
   }
  }
  async function api(payload,signal){
+  if(await window.cfDB?.checkExternal?.()===false)throw Error('项目限制外发，已暂停 AI 处理。');
   const timer=AbortSignal.timeout(170000);
   const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:26,...payload}),signal:AbortSignal.any([signal,timer])});
   const r=await res.json();if(!res.ok)throw Error(r.error||'服务未就绪');if(signal.aborted)throw Error('已取消');return r

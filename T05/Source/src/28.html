@@ -55,6 +55,31 @@
 #sheet28{display:none}#title{overflow-wrap:anywhere}#csv28{display:none}
 @media(max-width:650px){#check28{padding:12px}#check28 .buttons{width:100%}#check28 .buttons button{flex:auto;font-size:12px;padding:7px 6px}#taskList28 .list28{font-size:12px}#ai28State{display:block}#check28 h2{font-size:14px}}
 @media print{body.summaryPrint>*:not(#sheet28){display:none!important}body.summaryPrint #sheet28{display:block!important}#sheet28 h2{font-size:15px;margin:8mm 0 3mm}#sheet28 table{white-space:normal;width:100%;table-layout:fixed;overflow-wrap:anywhere}#sheet28 th:nth-child(1),#sheet28 th:nth-child(4){width:20%}#sheet28 th:nth-child(2){width:14%}#sheet28 tr{break-inside:avoid}#sheet28 td{vertical-align:top}}
+#rectBoard28{padding:14px 18px;margin:12px 0;scroll-margin-top:72px}
+#rectBoard28 h2,#rectDialog28 h2{font-size:16px}
+#rectBoard28 details{margin-top:8px}
+#rectLog28{max-height:235px;overflow:auto;padding-left:22px;font-size:13px}
+#rectLog28 li{margin:6px 0}
+#rectLog28 button{font-size:12px;padding:4px 8px;margin-left:6px}
+#cards .rectCard28{font-size:13px}
+#cards .rectCard28:has(strong){padding:11px 13px;border-left:3px solid var(--violet,#6340c0);background:var(--tint,#f4f1ff);border-radius:6px}
+#cards .rectCard28 p{margin-top:4px}
+#cards .rectCard28 p+.buttons{margin-top:8px}
+#cards .rectCard28 button{min-height:42px}
+#cards .upload:empty{display:none}
+#cards .rectDue28,#rectAlert28,#rectError28{background:var(--negative,#ffebe5);color:var(--red,#962a1c);font-weight:600;padding:3px 7px;border-radius:5px}
+#rectError28:empty{display:none}
+#cards .rectDue28{margin-left:8px}
+#rectDialog28{width:min(93vw,475px);background:var(--panel,#fff);color:var(--ink,#26213e);padding:22px;overflow-wrap:anywhere}
+#rectForm28{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#rectForm28 .buttons{justify-content:flex-end}
+#rectForm28 label{font-weight:600}
+#rectForm28 input,#rectForm28 textarea{font-weight:400;margin-top:4px;font-size:16px}
+#rectForm28 label[hidden],#rectBoard28 [hidden]{display:none}
+#ai28Privacy,#ai28Warning{font-size:13px;line-height:1.65;background:var(--caution,#fff4e2);color:var(--amber,#7c4311);padding:8px 12px;border-radius:8px;margin-top:10px}
+#ai28Privacy label{display:flex;align-items:flex-start;gap:9px;margin-top:10px;font-weight:600}
+#ai28Consent{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--violet,#5b38b9)}
+@media(max-width:650px){#rectBoard28{padding:12px}#rectBoard28 .buttons{width:100%}#rectBoard28 .buttons button{flex:auto;padding:6px 5px;font-size:12px;min-height:40px}}
 </style></head>
 <body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
 <main class="wrap">
@@ -69,6 +94,13 @@
 <div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
 <div id="taskList28"></div>
 <div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
+<p id="ai28Warning"><b>照片外发提醒</b>　真实项目请使用本机核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
+</section>
+<section id="rectBoard28" class="card noPrint">
+<div class="line"><div><h2>整改台账</h2><small id="rectSummary28"></small></div>
+<div class="buttons"><button id="rectActive28">未签收</button><button id="rectLate28">已超期 0</button><button id="rectExport28">导出台账</button></div></div>
+<p id="rectAlert28" role="status" hidden></p>
+<details hidden><summary id="rectEventCount28">查看操作记录</summary><ol id="rectLog28"></ol></details>
 </section>
 <div class="line section"><nav id="tabs" aria-label="按验收结果筛选"></nav><small id="saved" role="status"></small></div>
 <p class="note section">照片仅限项目内部。请对齐取景，打卡后自动核对。进度表不含图，尺寸与最终验收须现场确认。</p>
@@ -76,6 +108,17 @@
 <footer>本机单用户 · 点图查看原件 · 未授权时不向模型发送照片 · 完成率按已完成点位计算</footer>
 <dialog id="zoom"><div class="line"><b id="caption"></b><button id="close">关闭</button></div><img alt="点位照片" id="photo"></dialog>
 </main>
-<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><p id="ai28Privacy" class="note">请先确认已获准使用外部模型处理此项目的照片和点位名称。请先移除可识别的人员与敏感信息。开启后，本项目新打卡和换图也会自动核对。可随时停止，刷新或更换清单后需重新授权。</p><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<dialog id="rectDialog28" aria-labelledby="rectTitle28">
+<form id="rectForm28">
+<h2 id="rectTitle28"></h2>
+<p class="note" id="rectHint28"></p>
+<label><span id="rectPersonLabel28"></span><input id="rectPerson28" required maxlength="20" autocomplete="off"></label>
+<label id="rectDueLabel28">整改截止时间（本地时间）<input id="rectDueInput28" type="datetime-local" required></label>
+<label><span id="rectReasonLabel28"></span><textarea id="rectReason28" required rows="3" maxlength="180"></textarea></label>
+<p class="note">操作和相关原图保留在本机整改台账。姓名由经办人填写，未做身份验证。派工后请自行通知负责人。</p>
+<p id="rectError28" role="alert"></p>
+<div class="buttons"><button id="rectCancel28" type="button">取消</button><button type="submit" id="rectSubmit28" class="primary">确认</button></div>
+</form></dialog>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 真实项目请使用本机核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
 <div id="sheet28"></div>
 </body></html>

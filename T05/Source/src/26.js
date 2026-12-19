@@ -5,7 +5,8 @@ function blank26(){return {...defaults26(),title:'',w:'',h:'',z:'',n:'',brief:''
 const round=v=>Math.round((v+1e-9)*100)/100,coin=v=>'¥'+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 const seatSettings26={seatSpacing:'wide',rowPitch:1.5,chairGap:.32,aisleWidth:2};
-const defaults26=()=>({entry:'auto',obstacle:'auto',choices:stock.map(()=> 'auto'),comment:'',bounds:[0,0,1,1],seatMode:'auto',seatCount:0,...seatSettings26});
+const seatBudget26={rounds:1,chairSource:'own',chairPrice:0};
+const defaults26=()=>({entry:'auto',obstacle:'auto',choices:stock.map(()=> 'auto'),comment:'',bounds:[0,0,1,1],seatMode:'auto',seatCount:0,...seatSettings26,...seatBudget26});
 function attached26(s){return {plan:s.plan,photo:s.photo,after:s.shot}}
 function wishes26(s){
  const brief=s.brief.replace(/\s/g,''),chunks=brief.split(/[，。；！,;!。\n]/);
@@ -63,8 +64,9 @@ function requested26(s){
  return /站立|站席|立席|全站|站票|站式|酒会|仅走动/.test(text)?0:s.n
 }
 function seatPlan26(s,items,blocks,door,entry){
- const target=requested26(s),positions=[];
- if(!Number.isInteger(target)||target<0||target>5000)throw Error('座位数应在 1 至 5000 之间。如不需要座椅，请选「仅站席」。');
+ const totalSeats=requested26(s),positions=[];
+ if(!Number.isInteger(totalSeats)||totalSeats<0||totalSeats>5000)throw Error('座位数应在 1 至 5000 之间。如不需要座椅，请选「仅站席」。');
+ const target=Math.ceil(totalSeats/(s.rounds??1));
  if(!target)return {positions,target,rows:0,left:0,right:0};
  const camera=s.photo&&s.view?camera26(s):null;
  const avoid=[...items,...blocks,door];
@@ -91,9 +93,9 @@ function seatPlan26(s,items,blocks,door,entry){
  if(depth<0)return empty;
  // Lay out a grid over the usable depth, not from the stage until the
  // headcount is reached. A transverse passage separates long sections.
- function candidate(aim,clearance){
+ function candidate(aim,clearance,full=false){
   const cross=n=>Math.floor(Math.max(0,n-1)/10)*1.05;
-  const maxRows=Math.max(1,Math.floor(target/4));
+  const maxRows=full?Math.max(1,Math.ceil(depth/aim)+1):Math.max(1,Math.floor(target/4));
   let count=1;
   while(count<maxRows&&count*aim+cross(count+1)<=depth+1e-7)count++;
   if(!custom&&count<maxRows&&(depth-cross(count+1))/count>=Math.max(1.04,aim*.91))count++;
@@ -142,6 +144,16 @@ function seatPlan26(s,items,blocks,door,entry){
    if(!chosen||total>chosen.total||total===chosen.total&&(rank<chosen.rank||rank===chosen.rank&&uniform&&!chosen.uniform))chosen={rows,actual,clearance,total,rank,uniform};
   }
   if(chosen.rank===0&&chosen.total===target&&chosen.uniform)break;
+ }
+ // A partly blocked hall may need narrower banks and more rows than the
+ // aesthetic four-seats-per-row heuristic allows. Check full depth first.
+ if(chosen.total<target)for(const trial of trials){
+  const {groups,actual,clearance}=candidate(...trial,true);
+  for(const [rank,rows] of groups.entries()){
+   const total=Math.min(target,rows.reduce((n,r)=>n+r.length,0));
+   if(total>chosen.total||total===chosen.total&&rank<chosen.rank)chosen={rows,actual,clearance,total,rank}
+  }
+  if(chosen.total===target&&chosen.rank===0)break
  }
  const {rows,actual,clearance,total}=chosen;
  if(!total)return empty;
@@ -210,7 +222,8 @@ function generate(s){
  const x=round((w-sw)/2),a=[],reserved=[...blocks,door];
  const conflict=blocks.find(r=>overlaps26(r,door));
  if(conflict)throw Error('入口与禁布区相交（'+conflict.name+'）。请核对底图和禁布范围，或在「点位、入口与避让」调整主入口。');
- if(/立柱|承重柱|隔断|障碍物/.test(brief)&&!blocks.length)warnings.push('需求提到障碍物，请在「点位、入口与避让」指定禁布区后复核。');
+ const structural=brief.replace(/(?:没有|无|不设|已移除|取消)(?:任何|固定|额外|中央|可移动|明显|的)*(?:立柱|承重柱|隔断|障碍物)/g,'');
+ if(/立柱|承重柱|隔断|障碍物/.test(structural)&&!blocks.length&&s.obstacle!=='none')warnings.push('需求提到障碍物，请在「点位、入口与避让」指定禁布区。现场复核确认无额外障碍时，可选「不额外添加」。');
  if(/入口.{0,4}(北|上)|[北上]侧.{0,4}入口/.test(brief)&&s.entry==='auto')warnings.push('请将上侧入口的底图旋转 180° 后再核对点位。');
  function put(k,X,Y,W,D,H){
   if(!flags[k])return;
@@ -226,10 +239,18 @@ function generate(s){
  const groups=[a.filter(r=>r.k<2),...a.filter(r=>r.k>=2).map(r=>[r])].filter(g=>g.length);
  for(const group of groups)if(!place26(s,group,reserved))throw Error(group.map(r=>r.name).join('与')+'没有可用空间，请缩小禁布区或取消该点位。');
  if(s.photo&&s.view)warnings.push(...clearView26(s,a,reserved));
- const net=a.reduce((n,r)=>n+r.cents,0),tax=Math.round(net*Math.round(s.tax*100)/10000);
+ const rounds=s.rounds??1;
+ if(!Number.isInteger(rounds)||rounds<1||rounds>s.n)throw Error('轮换场次必须为正整数，且不能多于总人数。');
+ if(!['own','rent'].includes(s.chairSource??'own'))throw Error('请核对座椅来源。');
  const occupied=excludedArea26(blocks),capacity=Math.max(0,Math.floor(((w-3)*(h-(flags[1]?sd:0)-3)-occupied)/1.5));
  const seats=seatPlan26(s,a,blocks,door,entry);
- return {style,exhibition,items:a,net,tax,total:net+tax,area:round(w*h),crowded:s.n>capacity,capacity,entry,blocks,warnings,door,seats}
+ const count=seats.positions.length,rented=s.chairSource==='rent'&&seats.target>0;
+ const unit=rented?Math.round(s.chairPrice*100):0;
+ if(rented&&(!Number.isFinite(unit)||unit<1||unit>99999900||Math.abs(unit-s.chairPrice*100)>1e-6))throw Error('请填写每把座椅的未税租金，最多两位小数。');
+ const rental={count,unit,cents:unit*count,rented};
+ const net=a.reduce((n,r)=>n+r.cents,rental.cents),tax=Math.round(net*Math.round(s.tax*100)/10000);
+ const peak=Math.ceil(s.n/rounds);
+ return {style,exhibition,items:a,net,tax,total:net+tax,area:round(w*h),crowded:peak>capacity,capacity,entry,blocks,warnings,door,seats,rounds,peak,rental}
 }
 
 function floor26(s,g){
@@ -291,8 +312,94 @@ function front26(s,g){
 }
 function handoff(s){
  const g=generate(s);
- return {format:'CF-1',title:s.title, tax:String(s.tax),cents:String(g.total),
- lines:g.items.map((r,i)=>[String(i+1).padStart(2,'0')+' '+r.name,r.material+(r.unit==='件'?'（件）':'（㎡）'),String(r.unit==='件'?1:r.k===4?r.d:r.w),String(r.unit==='件'?1:r.k===1?r.d:r.h),'1',String(s.prices[r.k])])};
+ const lines=g.items.map((r,i)=>[String(i+1).padStart(2,'0')+' '+r.name,r.material+(r.unit==='件'?'（件）':'（㎡）'),String(r.unit==='件'?1:r.k===4?r.d:r.w),String(r.unit==='件'?1:r.k===1?r.d:r.h),'1',String(s.prices[r.k])]);
+ if(g.rental.cents)lines.push([String(lines.length+1).padStart(2,'0')+' 座椅','座椅租赁（件）','1','1',String(g.rental.count),(g.rental.unit/100).toFixed(2)]);
+ return {format:'CF-1',title:s.title,sourceRev:s.sourceRev,tax:String(s.tax),cents:String(g.total),lines,printItems:printItems26(g)};
+}
+function printItems26(g){
+ return g.items.flatMap((r,i)=>[0,3,4].includes(r.k)?[{
+  id:'P'+String(i+1).padStart(2,'0'),name:r.name,w:Math.round((r.k===4?r.d:r.w)*1000),h:Math.round(r.h*1000),
+  bleed:3,material:r.material,qty:r.k===3?2:1
+ }]:[])
+}
+function seatIssue26(g){
+ const issues=[];
+ if(g.crowded)issues.push('单场 '+g.peak+' 人，超过舒适度估算 '+(g.peak-g.capacity)+' 人');
+ if(g.seats.target>g.seats.positions.length)issues.push('单场缺 '+(g.seats.target-g.seats.positions.length)+' 席');
+ return issues.join('，')
+}
+function block26(g){
+ const issue=seatIssue26(g);
+ if(issue)return issue+'。请更换排座或分场后再交接。';
+ if(!g.items.length)return '请至少保留一个布置点位。';
+ if(g.warnings.length)return '请先解决场地及遮挡提示后再交接。';
+ return ''
+}
+function roundText26(s,g){
+ if(g.rounds===1)return '单场 '+s.n+' 人';
+ const n=Math.floor(s.n/g.rounds),extra=s.n%g.rounds;
+ return '共 '+s.n+' 人，分 '+g.rounds+' 场，'+(extra?'前 '+extra+' 场各 '+(n+1)+' 人，其余每场 '+n+' 人':'每场 '+n+' 人')+'。逐场清场后再入场'
+}
+function chairText26(g){
+ return !g.seats.target?'按站席规划，未计座椅。':g.rental.rented?'座椅按实排 '+g.rental.count+' 把计租，同场地同租期轮换复用，仅计一次。':'座椅由场地自备，不计入报价。'
+}
+// Per-venue trial layouts retain every planned obstruction and the calibrated camera.
+// Fewer visitors per round can change the chair grid. Validate each candidate anew.
+function options26(s,g){
+ if(!g.capacity)return [];
+ const choices=[],total=requested26(s);
+ const modes=total?[...new Set([s.seatSpacing,'standard','wide'])]:[s.seatSpacing];
+ for(const mode of modes){
+  let rounds=Math.max(1,Math.ceil(s.n/g.capacity));
+  const draft={...s,seatSpacing:mode};
+  if(mode!=='manual')Object.assign(draft,seatSettings26,{seatSpacing:mode});
+  for(let i=0;i<9&&rounds<=s.n;i++){
+   const next={...draft,rounds},test=generate(next),fitted=test.seats.positions.length;
+   if(!seatIssue26(test)){
+    if(mode!==s.seatSpacing||rounds!==g.rounds)choices.push({next,g:test});
+    break
+   }
+   if(!fitted)break;
+   rounds=Math.max(rounds+1,Math.ceil(total/fitted))
+  }
+ }
+ if(!seatIssue26(g)&&g.rounds===1&&s.n>=2&&total>1){
+  const next={...s,rounds:2},test=generate(next);
+  if(!seatIssue26(test))choices.push({next,g:test})
+ }
+ return choices.sort((a,b)=>a.g.rounds-b.g.rounds||b.g.seats.gap-a.g.seats.gap).slice(0,3)
+}
+function stamp26(s,stored,g){
+ // Compare material fields directly. Large image strings need no second encoded copy.
+ const same=stored&&/^[A-Za-z0-9_-]{1,80}$/.test(stored.sourceRev||'')&&
+  ['title','brief','comment','w','h','z','n','theme','tax','entry','obstacle','seatMode','seatCount',
+   'seatSpacing','rowPitch','chairGap','aisleWidth','rounds','chairSource','chairPrice','plan','photo','shot','edited',
+   'bounds','choices','prices','red','view'].every(k=>stored[k]===s[k]||
+    (typeof s[k]==='object'&&JSON.stringify(stored[k])===JSON.stringify(s[k])));
+ const summary={requested:g.seats.target,placed:g.seats.positions.length,capacity:g.capacity,
+  shortage:g.seats.target-g.seats.positions.length,net:g.net,total:g.total,batches:g.rounds,points:g.items.length,
+  visitors:s.n,peak:g.peak,excess:Math.max(0,g.peak-g.capacity),pointNames:g.items.map(r=>r.name),
+  scope:g.items.map(r=>({name:r.name,x:r.x,y:r.y,w:r.w,d:r.d,h:r.h,m:r.material})),
+  rental:g.rental.cents,chairs:g.rental.count,unit:g.rental.unit};
+ s.sourceRev=same?stored.sourceRev:'CF26_'+crypto.randomUUID().replaceAll('-','');
+ s.planSummary=summary;
+ return !same||JSON.stringify(summary)!==JSON.stringify(stored.planSummary)
+}
+function miniPlan26(s,g){
+ const path=(list,color)=>'<path fill="'+color+'" d="'+list.map(({x,y,w,d})=>'M'+x+' '+y+'h'+w+'v'+d+'h-'+w+'z').join('')+'"/>';
+ const label='排座示意 · '+g.rounds+' 场，单场 '+g.seats.positions.length+' 把椅子';
+ return '<svg viewBox="0 0 '+s.w+' '+s.h+'" role="img" aria-label="'+label+'">'+
+  '<rect width="'+s.w+'" height="'+s.h+'" fill="#fff" stroke="#bcb6cf" stroke-width=".15"/>'+
+  path(g.blocks,'#da6851')+path(g.items,'#553b99')+path(g.seats.positions,'#19785b')+path([g.door],'#e5a720')+
+  '</svg><figcaption>排座示意</figcaption>'
+}
+function geometry26(s,candidates){
+ const venue=[s.w,s.h,s.z].join('×')+' 米，预计 '+s.n+' 人。';
+ const options=candidates.map(({g},i)=>{
+  const q=g.seats;
+  return String.fromCharCode(65+i)+' 案：'+g.rounds+' 场，单场最高 '+g.peak+' 人，实排 '+q.positions.length+' 席，'+(q.target?spacingText26(q):'仅站席')+'，禁布区 '+g.blocks.length+' 处，入口在'+({left:'左侧',right:'右侧',bottom:'下侧'}[g.entry])
+ }).join('\n');
+ return '从已计算的备选布局中推荐一个编号，按轮换次数、主通道和座椅间距解释取舍，提示一项现场复核内容。不要变更数值、估价或声称满足安全规范。限 150 字。\n'+venue+'\n'+options
 }
 function axon26(s,g){
  const [a,b,c]=themes[g.style],V=Math.min(774/(s.w+.55*s.h),345/(s.w*.24+s.h*.55+5));
@@ -349,7 +456,7 @@ function scene26(s,g){
 function render26(s){
  let g=generate(s),files=attached26(s);
  const seats=g.seats,n=seats.positions.length,deficit=seats.target-n;
- const seating=seatText26(seats);
+ const seating=seatText26(seats),hold=block26(g);
  const sourcePlan=!!(files.plan&&(!s.plan||s.planSample));
  const used=k=>g.items.find(r=>r.k===k),entry={left:'左侧',right:'右侧',bottom:'下侧中央'}[g.entry];
  const route=[entry+'入口',used(2)?.name,used(5)?.name,used(1)?'舞台区':used(0)?'主背景':'活动区',used(4)?.name,'离场'].filter(Boolean);
@@ -359,14 +466,15 @@ function render26(s){
  @media print{.scene .after26 img{max-height:99mm;object-fit:contain}.scene .photo26 .photo{max-height:30mm}.scene .route26{font-size:11px}.scene .after26{background:#161822}.scene .extra26{display:none!important}.scene .legend{grid-template-columns:repeat(3,minmax(0,1fr))}.scene .legend small{font-size:10px}#map26>svg{max-height:130mm}#out #map26>svg{max-height:130mm}.scene .photo26{break-inside:avoid}.scene{break-after:page;break-inside:auto}.scene:last-of-type{break-after:auto}}
  </style>`;
  return `${style}<section class="card scene"><div class="line"><h2>${esc(s.title)}</h2><span class="badge">${themes[g.style][3]}</span></div>
- <div class="hero line"><div><small>含税预算</small><b>${coin(g.total)}</b></div><div><small>场地面积</small><b>${g.area} ㎡</b></div><div><small>布置点位</small><b>${g.items.length} 处</b></div><div><small>实排 / 需求</small><b class="seatCount26${deficit?' few':''}">${seats.target?n+' / '+seats.target+' 席':'仅站席'}</b></div></div>
- ${deficit?'<p class="bad review26 seatDeficit26" role="alert">座位不足，还差 '+deficit+' 席。请复核'+(s.photo?'照片边界、保护区、':'')+'禁布区与可用面积。可选择标准间距或调整排距，再点「重新排座」。</p>':''}
- ${scene26(s,g)}<p class="note">${s.shot?(s.edited?'AI 精修图，建筑、座位和文字须与原照及点位图复核。':'按输入尺寸投影到场地原图。灯光、台面摆件及座椅仅示意，未计入报价。'):'按输入尺寸绘制的空间示意，未使用现场照片。'}实际位置及尺寸以点位图和物料表为准。</p>
+ <div class="hero line"><div><small>含税预算</small><b>${coin(g.total)}</b></div><div><small>场地面积</small><b>${g.area} ㎡</b></div><div><small>布置点位</small><b>${g.items.length} 处</b></div><div><small>单场实排 / 需求</small><b class="seatCount26${deficit?' few':''}">${seats.target?n+' / '+seats.target+' 席':'仅站席'}</b></div></div>
+ ${hold?'<p class="bad review26 seatDeficit26" role="alert"><b>草案 · 暂停交接</b>　'+esc(hold)+'</p>':''}
+ <p class="note run26">${roundText26(s,g)}　·　${chairText26(g)}</p>
+ ${scene26(s,g)}<p class="note">${s.shot?(s.edited?'AI 精修图，建筑、座位和文字须与原照及点位图复核。':'按输入尺寸投影到场地原图。灯光和台面摆件仅示意，未计入报价。'):'按输入尺寸绘制的空间示意，未使用现场照片。'}实际位置及尺寸以点位图和物料表为准。</p>
  ${files.after||used(0)&&used(1)?`<details class="extra26 noPrint"><summary>${files.after?'展开等比例空间示意':'查看舞台正面氛围示意'}</summary>${files.after?axon26(s,g):front26(s,g)}</details>`:''}
  <h3>01　空间策略 · ${s.n} 人</h3><p>需求　${esc(s.brief)}</p>
  <p>以${entry}为来宾入口。${used(2)?'优先安排接待登记，预留排队缓冲。':''}${used(0)?'主背景宽 '+used(0).w+' m，承担活动视觉识别。':''}${used(1)?'地台进深 '+used(1).d+' m，预留台前空间。':'采用平地动线。'}${used(5)?'设置产品或作品展示，按展品体量复核台面。':''}${used(4)?'活动结束后利用打卡墙分流合影。':''}${used(3)?'导视牌指明下一站。':''}</p>
- <div class="route26"><b>座位安排</b>　${seating}<br><b>来宾路线</b>　${route.join(' → ')}<br><b>执行建议</b>　${s.n>80?'建议将 '+s.n+' 名来宾分成 '+Math.ceil(s.n/60)+' 批入场。':'入口与活动区分开安排引导人员。'}${/直播|视频|拍摄/.test(s.brief)?'另行复核后排机位、收音与供电。':''}${/轮椅|无障碍/.test(s.brief)?'优先现场确认无障碍通行路线与观礼位置。':''}施工前复核疏散、承载及净高。</div>
- ${g.crowded?'<p class="bad review26">人数超过方案舒适度粗估值（'+g.capacity+' 人），建议分批入场或扩大场地。此估算不可用作核定容量。</p>':''}
+ <div class="route26"><b>座位安排</b>　${seating}<br><b>来宾路线</b>　${route.join(' → ')}<br><b>执行建议</b>　${g.rounds>1?'按轮换场次分发入场时间，前场清场后再开放后场。':s.n>80?'入场请分批引导，按现场条件核对通道。':'入口与活动区分开安排引导人员。'}${/直播|视频|拍摄/.test(s.brief)?'另行复核后排机位、收音与供电。':''}${/轮椅|无障碍/.test(s.brief)?'优先现场确认无障碍通行路线与观礼位置。':''}施工前复核疏散、承载及净高。</div>
+ ${g.crowded?'<p class="bad review26">单场人数超过舒适度粗估值（'+g.capacity+' 人），建议分批入场或扩大场地。此估算不可用作核定容量。</p>':''}
  ${s.comment?'<p><b>设计说明</b>　'+esc(s.comment)+'</p>':''}
  ${[...g.warnings,...(g.items.length?[]:['未选中可计价物料，请核对需求和点位选择。'])].map(t=>'<p class="bad review26">'+t+'</p>').join('')}
  </section>
@@ -376,8 +484,8 @@ function render26(s){
  ${sourcePlan?'<details class="extra26 noPrint"><summary>查看原始底图</summary><p class="note">原底图上的图标仅供比较，实际座位以上方点位图为准。</p><svg role="img" aria-label="原始场地平面图" style="max-height:75vh;margin:auto" viewBox="0 0 720 510"><image width="720" height="510" href="'+esc(files.plan)+'"/></svg></details>':''}
  <div class="legend">${g.items.map((r,i)=>`<div><b>${i+1}　${r.name}</b><small>左上 (${r.x}, ${r.y}) m</small><small>占地 ${r.w} × ${r.d} m</small></div>`).join('')}</div>
  ${g.blocks.map(r=>`<p class="note review26">斜线区域为${r.name}，左上 (${r.x}, ${r.y}) m，宽深 ${r.w} × ${r.d} m。请按现场复核边界及绕行路线。</p>`).join('')}
- <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="现场参考" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?'场地原图供对照。':''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}座椅按场地自备处理，不计入报价。施工前请按实际边界、设备和障碍物复核。</p></div></section>
- <section class="card scene" id="bill26"><h2>03　物料清单与报价</h2><div class="scroll"><table><thead><tr><th>点位</th><th>材质</th><th>宽 × 深 × 高 m</th><th>数量</th><th>计费量</th><th>单价</th><th>金额</th></tr></thead><tbody>${g.items.map((r,i)=>`<tr><td>${i+1} ${r.name}</td><td>${r.material}</td><td data-unit="宽 × 深 × 高（m）">${r.w} × ${r.d} × ${r.h}</td><td data-unit="数量">1 件</td><td data-unit="计费量">${r.qty} ${r.unit}</td><td data-unit="单价">${coin(Math.round(s.prices[r.k]*100))}</td><td data-unit="金额">${coin(r.cents)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="现场参考" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?'场地原图供对照。':''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}${chairText26(g)}施工前请按实际边界、设备和障碍物复核。</p></div></section>
+ <section class="card scene" id="bill26"><h2>03　物料清单与报价</h2><p class="note">${hold?'草案 · 不可作正式交接。 ':''}${roundText26(s,g)}。${chairText26(g)}</p><div class="scroll"><table><thead><tr><th>点位</th><th>材质</th><th>宽 × 深 × 高 m</th><th>数量</th><th>计费量</th><th>单价</th><th>金额</th></tr></thead><tbody>${g.items.map((r,i)=>`<tr><td>${i+1} ${r.name}</td><td>${r.material}</td><td data-unit="宽 × 深 × 高（m）">${r.w} × ${r.d} × ${r.h}</td><td data-unit="数量">1 件</td><td data-unit="计费量">${r.qty} ${r.unit}</td><td data-unit="单价">${coin(Math.round(s.prices[r.k]*100))}</td><td data-unit="金额">${coin(r.cents)}</td></tr>`).join('')}${g.rental.cents?`<tr><td>${g.items.length+1} 座椅</td><td>座椅租赁</td><td data-unit="宽 × 深 × 高（m）">0.52 × 0.52 × 0.92</td><td data-unit="数量">${n} 把</td><td data-unit="计费量">${n} 件</td><td data-unit="单价">${coin(g.rental.unit)}</td><td data-unit="金额">${coin(g.rental.cents)}</td></tr>`:''}</tbody></table></div>
  <p class="note">主背景按宽 × 高、舞台按宽 × 深、打卡墙按深 × 高计费，面积保留两位小数。其余按件计价。费用未含场租、人工、运输和设备。</p>
  <p class="metrics">未税 ${coin(g.net)}　税额 ${s.tax}%　${coin(g.tax)}<br>含税合计　${coin(g.total)}</p><div class="appendix26"><h3>空间与点位对照 · 示意</h3>${axon26(s,g).replace(/(id="|href="#|url\(#)(room|platform|tile|seatAxonSymbol)/g,"$1print-$2")}<p class="note">以点位图及本页规格为准。进场前请复测尺寸，确认出入口、设备及现场障碍物。</p></div></section>`
 }
@@ -392,6 +500,7 @@ function valid26(s){
  if(!Array.isArray(s.choices)||s.choices.length!==6||s.choices.some(t=>!['auto','yes','no'].includes(t)))return false;
  if(!['wide','standard','manual'].includes(s.seatSpacing)||!num(s.rowPitch,1,3)||!num(s.chairGap,.08,1.2)||!num(s.aisleWidth,1.2,4))return false;
  if(!['auto','fixed','none'].includes(s.seatMode)||!num(s.seatCount,s.seatMode==='fixed'?1:0,5000,1))return false;
+ if(!num(s.chairPrice??0,0,999999))return false;
  if(!['auto','left','right','bottom'].includes(s.entry)||!['auto','manual','center','none'].includes(s.obstacle))return false;
  if(!Array.isArray(s.bounds)||s.bounds.length!==4||!s.bounds.every((t,i)=>num(t,i<2?0:.1,60)))return false;
  if(typeof s.comment!=='string'||s.comment.length>300)return false;
@@ -441,9 +550,9 @@ async function init26(){
  let stored=cfDB.enabled?null:load(key,null);
  if(stored&&typeof stored==='object'&&!('seatSpacing' in stored))Object.assign(stored,seatSettings26);
  if(stored&&typeof stored==='object'&&!('seatMode' in stored)){stored.seatMode='auto';stored.seatCount=0}
- let current=blank26(),dirty=true,busy=false,rev=0;
+ let current=blank26(),dirty=true,busy=false,rev=0,savedRev='',aiCompare;
  function ready26(ok){
-  for (const id of ['print','download','send27','send28','pass','sitePass']){
+  for (const id of ['print','download','send27','send28','send29','pass','sitePass']){
    if($(id))$(id).disabled=!ok
   }
   document.querySelectorAll('#direct button').forEach(b=>b.disabled=!ok)
@@ -475,10 +584,15 @@ async function init26(){
  function seatHint(){
   spacingHint26();
   const {seatMode:mode,...other}=readSeats(),target=requested26({...other,seatMode:mode});
+  const count=Math.max(1,+$('rounds').value),people=+$('n').value;
+  $('chairSource').disabled=target===0;
+  const rent=target!==0&&$('chairSource').value==='rent';
+  $('rentField26').hidden=!rent;$('chairPrice').disabled=!rent;$('chairPrice').required=rent;
+  $('roundHint26').textContent=(count>1&&people>0?'单场最多 '+Math.ceil(people/count)+' 人，目标 '+Math.ceil((target||0)/count)+' 席。':'')+(rent?'同场地轮换复用，按实排把数计一次租金。':target===0&&people>0?'仅站席，无需租椅。多场须分时入场。':'场地自备免租。多场须分时入场。');
   seatCount.disabled=mode==='none';seatCount.required=mode==='fixed';
   seatCount.placeholder=mode==='none'?'0 席':mode==='fixed'?'输入席数':target?target+' 席':'跟随人数';
   $('seatHint').textContent=mode==='none'?'仅预留活动空间，不布置座椅。':
-    mode==='fixed'?'以填写的座位数为准，座椅按场地自备处理。':
+    mode==='fixed'?'按全程指定席数均分场次，向上取整。':
     !$('n').value?'填写人数后自动排座，或单独指定席数。':target===0?'需求为站席。要加座椅，请选「指定排座」。':
     '默认每人一席，按需求文字调整。可直接输入席数。'
  }
@@ -487,10 +601,11 @@ async function init26(){
   seatHint()
  };
  seatCount.oninput=()=>{seatMode.value=seatCount.value?'fixed':'auto';seatHint()};
+ $('rounds').oninput=seatHint;$('chairSource').oninput=seatHint;
  $('n').addEventListener('input',seatHint);$('brief').addEventListener('input',seatHint);
  window.seatBrief26=()=>{
   if(!dirty&&!busy)return seatInstruction26(generate(current).seats);
-  const target=requested26(readSeats());
+  const target=Math.ceil(requested26(readSeats())/Math.max(1,+$('rounds').value));
   return Number.isInteger(target)&&target>0?'朝前布置 '+target+' 把座椅，保留中央通道。':target===0?'仅站席，不放置座椅。':'请先核实座位数。'
  };
 
@@ -499,7 +614,7 @@ async function init26(){
   $('screen26').textContent=msg;$('screen26').hidden=!msg
  }
  function change(photo=false){
-  rev++;dirty=true;ready26(false);$('out').classList.add('obsolete');
+  aiCompare?.abort();rev++;dirty=true;ready26(false);$('out').classList.add('obsolete');
   if(photo){
    if(mode!=='recalibrate'){mode='upload';clearPlan=true}
    $('out').classList.add('unrelated');$('usePhoto').hidden=true;
@@ -548,23 +663,110 @@ async function init26(){
   }
   fig.after(tools)
  }
+ function offer26(g){
+  aiCompare?.abort();
+  const token=rev,s=current,choices=options26(s,g);
+  if(!choices.length&&!seatIssue26(g))return;
+  const panel=document.createElement('details');panel.className='layoutCompare26 noPrint';
+  panel.open=!!seatIssue26(g);
+  const title=document.createElement('summary');
+  title.textContent=choices.length?'比较排座与分场方案 · '+choices.length+' 个可选布局':'当前位置无法满足容量或席数';
+  panel.append(title);
+  $('out').querySelector('.run26').after(panel);
+  function add(tag,txt,root=panel,cls=''){
+   const el=document.createElement(tag);el.textContent=txt;el.className=cls;
+   if(tag==='button')el.type='button';root.append(el);return el
+  }
+  if(!choices.length){
+   add('p','现有入口、障碍或可用面积限制了排座。请核对实测尺寸与照片校准，调整点位、人数或更换场地。',panel,'note');return
+  }
+  add('p','按同一场地、同一租期重排，保留入口和禁布区。差额对比当前含税估算，分场增加的人工与场租另计。',panel,'note');
+  const stack=add('div','',panel,'options26');
+  const label={wide:'宽松排座',standard:'标准排座',manual:'自定间距'};
+  choices.forEach(({next,g:test},i)=>{
+   const id=String.fromCharCode(65+i),q=test.seats,diff=test.total-g.total;
+   const row=add('section','',stack,'variant26'),head=add('div','',row,'variantMain26');
+   const preview=add('figure','',head,'variantPreview26');preview.innerHTML=miniPlan26(next,test);
+   const left=add('div','',head);
+   add('strong',id+' · '+(q.target?label[next.seatSpacing]:'站席轮换')+'　'+test.rounds+' 场',left);
+   add('div','每场至多 '+test.peak+' 人　'+(q.target?'实排 '+q.positions.length+' 席':'全站席'),left);
+   if(q.target)add('small',spacingText26(q),left);
+   const price=add('div','',row,'variantCost26');
+   add('strong',coin(test.total),price);
+   add('small',diff?(diff<0?'节省 ':'增加 ')+coin(Math.abs(diff)):'总价不变',price);
+   const use=add('button','采用 '+id,row);
+   use.onclick=()=>{
+    if(dirty||busy||token!==rev)return;
+    $('rounds').value=next.rounds;$('seatSpacing').value=next.seatSpacing;seatHint();
+    change();$('form').requestSubmit()
+   }
+  });
+  add('small','紫色为物料，绿色为座椅，橙色为入口，红色为禁布区。按面积估算舒适度，场地核定容量及通行条件需另行复核。');
+  if(!cfDB.enabled)return;
+  const command=add('div','',panel,'decide26'),ask=add('button','AI 比较并推荐',command);
+  add('small','仅发送场地尺寸、人数、席位、过道、入口方位、禁布区数量及分场数据。',command);
+  const answer=add('p','',panel,'answer26');answer.hidden=true;answer.setAttribute('role','status');
+  ask.onclick=async()=>{
+   if(dirty||busy||rev!==token||ask.disabled)return;
+   ask.disabled=true;
+   try{if(await window.cfDB?.checkExternal?.()===false)return}
+   catch{answer.hidden=false;answer.textContent='未能核对项目隐私设置，已暂停请求。';return}
+   finally{ask.disabled=false}
+   if(dirty||busy||rev!==token)return;
+   const prompt=geometry26(s,choices);
+   if(!confirm('是否将以下布局数据发至已配置的 AI 服务？可能消耗模型额度。不会附加项目名、照片、需求原文或价格。\n\n'+prompt))return;
+   ask.disabled=true;answer.hidden=false;answer.textContent='正在比较现场条件与分场安排…';
+   const ctl=aiCompare=new AbortController();
+   const timer=setTimeout(()=>ctl.abort(),95000);
+   try{
+    const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},
+     body:JSON.stringify({id:26,kind:'text',text:prompt}),signal:ctl.signal});
+    const data=await res.json();
+    if(!res.ok||!String(data.text||'').trim())throw Error(data.error||'AI 未返回建议');
+    if(rev===token)answer.textContent='AI 建议 · 采用前请核对实际布局\n'+data.text
+   }catch(e){
+    if(rev===token)answer.textContent=(e.name==='AbortError'?'比较超时':e.message)+'。可直接按上方实算结果选择。'
+   }finally{clearTimeout(timer);ask.disabled=false}
+  }
+ }
  function draw26(note='',restoring=false){
   studio.cancel();$('empty26').hidden=true;ready26(true);dirty=false;rev++;mode='keep';clearPlan=false;
   $('plan').value='';$('out').classList.remove('obsolete','unrelated');notify('');
-  window.briefData=()=>{if(dirty||busy)throw Error('请先更新提案，再交给其他工具。');const g=generate(current);if(!g.items.length||g.warnings.length)throw Error('请先解决点位图中的提示后再交接。');return handoff(current)};
+  for(const [k,v] of Object.entries(seatBudget26))current[k]??=v;
+  const computed=generate(current),hold=block26(computed);
+  const mustSave=stamp26(current,stored,computed);
+  if(restoring&&!mustSave&&!cfDB.dirty)savedRev=current.sourceRev;
+  const gate=()=>{
+   if(dirty||busy)throw Error('请先更新提案，再交给其他工具。');
+   if(hold)throw Error(hold);
+   if(cfDB.enabled&&(savedRev!==current.sourceRev||cfDB.dirty))throw Error('请等待方案保存成功再交接。');
+   return computed
+  };
+  window.briefData=()=>{gate();return handoff(current)};
+  window.printData26=()=>{
+   const items=printItems26(gate());
+   if(!items.length)throw Error('本次方案没有主背景、打卡墙或导视牌，请先添加可印制点位。');
+   return {title:current.title,sourceRev:current.sourceRev,items}
+  };
   window.siteData=async()=>{
    window.briefData();
    const version=rev,s=current,g=generate(s);
    const pics=await pointRefs26(s,g);
    if(dirty||busy||current!==s||version!==rev)throw Error('提案已变化，请重新生成施工交接单。');
    if(!Array.isArray(pics)||pics.length!==g.items.length)throw Error('点位参考图生成不完整，已暂停交接。');
-   return {format:'CF-SITE-1',title:s.title,points:g.items.map((it,i)=>({name:it.name,ref:pics[i]}))}
+   return {format:'CF-SITE-1',title:s.title,sourceRev:s.sourceRev,points:g.items.map((it,i)=>({name:it.name,ref:pics[i]}))}
   };
   fields.forEach(k=>$(k).value=current[k]);current.prices.forEach((v,i)=>$('p'+i).value=v);
   for(const k of Object.keys(seatSettings26))$(k).value=current[k];
+  $('rounds').value=current.rounds;$('chairSource').value=current.chairSource;$('chairPrice').value=current.chairPrice||'';
   seatMode.value=current.seatMode;seatCount.value=current.seatMode==='fixed'?current.seatCount:'';seatHint();
   box.forEach((k,i)=>$(k).value=current.bounds[i]);bounds();current.choices.forEach((v,i)=>$('include'+i).value=v);
-  $('out').innerHTML=render26(current);thumb();compare();
+  $('out').innerHTML=render26(current);thumb();compare();offer26(computed);
+  $('print').textContent=hold?'打印草案':'打印 / PDF';
+  $('download').textContent=hold?'导出草案':'导出提案';
+  for(const id of ['send27','send28','send29','pass','sitePass']){
+   const b=$(id);if(b){b.dataset.normalTitle??=b.title;b.disabled=!!hold;b.title=hold||b.dataset.normalTitle}
+  }
   const updated=rev;
   drawingTools26(current,()=>!busy&&!dirty&&updated===rev);
   let state='仅保留在当前页面，请及时导出。';
@@ -572,10 +774,10 @@ async function init26(){
    const {original,...snapshot}=current;
    stored=structuredClone(snapshot);$('erase26').hidden=false;
    state='正在保存本机方案…';
-   if(restoring)state='已恢复本机方案。';
-   else cfDB.save(snapshot).then(()=>{if(updated===rev)$('msg').textContent=note+'方案已保存至本机项目库。'}).catch(e=>{if(updated===rev)notify(e.message,true)})
+   if(restoring&&!mustSave&&!cfDB.dirty)state='已恢复本机方案。';
+   else cfDB.save(snapshot).then(()=>{savedRev=snapshot.sourceRev;if(updated===rev)$('msg').textContent=note+'方案已保存至本机项目库。'}).catch(e=>{if(updated===rev)notify(e.message,true)})
   }else if(current.photo||current.plan){}
-  else if(persist(key,current)){stored=current;state='尺寸方案已保存在本机。'}$('resume26').hidden=true;
+  else if(persist(key,current)){stored=structuredClone(current);state='尺寸方案已保存在本机。'}$('resume26').hidden=true;
   $('msg').textContent=note+state
  }
  function discard(obj){for(const field of ['plan','planSample','photo','demo','red','shot','edited','view','local','original'])delete obj[field]}
@@ -599,6 +801,9 @@ async function init26(){
  $('form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   let next={...current},note='';
+  next.rounds=$('rounds').valueAsNumber;
+  next.chairSource=$('chairSource').disabled?'own':$('chairSource').value;
+  next.chairPrice=next.chairSource==='rent'?$('chairPrice').valueAsNumber:0;
   for(let k of fields)next[k]=$(k).type==='number'?+$(k).value:$(k).value.trim();
   next.seatSpacing=$('seatSpacing').value;
   for(const k of seatDims)next[k]=next.seatSpacing==='manual'&&!$(k).disabled?$(k).valueAsNumber:seatSettings26[k];
@@ -637,7 +842,7 @@ async function init26(){
    if(next.photo){
     if(!pose26(next))throw Error('请先校正场地照片。');
     if(!g.items.length&&!g.seats.positions.length)throw Error('没有可显示的物料或座椅，请保留一个点位或指定排座。');
-    const unchanged=!file&&!pending&&!clearPlan&&['title','brief','theme','n','seatMode','seatCount',...Object.keys(seatSettings26),'entry','obstacle','w','h','z','choices','bounds'].every(k=>JSON.stringify(next[k])===JSON.stringify(current[k]));
+    const unchanged=!file&&!pending&&!clearPlan&&['title','brief','theme','n','rounds','seatMode','seatCount',...Object.keys(seatSettings26),'entry','obstacle','w','h','z','choices','bounds'].every(k=>JSON.stringify(next[k])===JSON.stringify(current[k]));
     if(!unchanged||!next.shot){
      notify('正在按场地原图合成灯光、材质与阴影…');delete next.local;
      await studio.create(next,g);if(token!==rev)return;
@@ -649,7 +854,7 @@ async function init26(){
   }catch(err){if(token!==rev)return;const msg=err.name==='EncodingError'?'图片损坏或格式不支持，请更换图片。':err.message;notify(msg,true);alert(msg)}finally{busy=false}
  };
  function reset26(){
-  rev++;studio.cancel();current=blank26();mode='keep';clearPlan=false;dirty=true;
+  aiCompare?.abort();rev++;studio.cancel();current=blank26();mode='keep';clearPlan=false;dirty=true;
   $('form').reset();$('out').replaceChildren();$('out').classList.remove('obsolete','unrelated');
   $('empty26').hidden=false;$('current26').replaceChildren();$('usePhoto').hidden=true;
   $('assets').querySelector('summary').textContent='平面图与禁布区';
@@ -658,7 +863,7 @@ async function init26(){
   stock.forEach((x,i)=>$('p'+i).value=x[2]);$('tax').value=6;
   seatDims.forEach(k=>$(k).value=seatSettings26[k]);
   box.forEach((k,i)=>$(k).value=current.bounds[i]);bounds();seatHint();
-  window.briefData=window.siteData=()=>{throw Error('请先生成方案。')};
+  window.printData26=window.briefData=window.siteData=()=>{throw Error('请先生成方案。')};
   window.scrollTo(0,0)
  }
  $('new26').onclick=()=>{if(!busy&&confirm('新建方案会清空本页内容，请先导出需要保留的资料。'))reset26()};
@@ -672,10 +877,14 @@ async function init26(){
  $('download').onclick=()=>{
   if(dirty||busy)return alert('请先更新提案。');
   const css=Array.from(document.styleSheets).filter(sheet=>!sheet.ownerNode?.hasAttribute('data-cf-appearance')&&!$('out').contains(sheet.ownerNode)).flatMap(sheet=>{try{return Array.from(sheet.cssRules,x=>x.cssText)}catch{return []}}).join('\n');
-  saveFile('活动布置提案.html',export26(current,css),'text/html')
+  saveFile(block26(generate(current))?'活动布置草案.html':'活动布置提案.html',export26(current,css),'text/html')
  };
  if(cfDB.enabled)stored=await cfDB.ready;
- reset26();if(cfDB.enabled&&valid26(stored)){current=structuredClone(stored);draw26('',true)}else queueMicrotask(()=>ready26(false));
+ reset26();if(cfDB.enabled&&valid26(stored)){current=structuredClone(stored);draw26('',true)}else {
+   const name=await cfDB.projectName?.();
+   if(name&&name!=='首个项目'&&!$('title').value)$('title').value=name.slice(0,34);
+   queueMicrotask(()=>ready26(false))
+ }
 }
 if(typeof document!=='undefined')init26();
 

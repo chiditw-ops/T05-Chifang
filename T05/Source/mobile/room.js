@@ -2,7 +2,7 @@
 (()=>{
  const owner=!!ADMIN,key=ADMIN||location.hash.slice(1);
  const pending=new Map(),localPics=new Map(),busy=new Set();
- let state=null,filter=0,dead=false,online=false,candidate=null,review=null,saving=false,importRev=0;
+ let state=null,filter=0,dead=false,online=false,candidate=null,review=null,assignment=null,saving=false,importRev=0;
  const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
  const note=(msg,alert=false)=>{$('notice').textContent=msg;$('notice').className=alert?'alert':''};
  const el=(k,t,cls)=>{const x=document.createElement(k);if(t)x.textContent=t;if(cls)x.className=cls;return x};
@@ -11,11 +11,11 @@
  function connected(ok){
   online=ok;$('network').textContent=dead?'已停用':!ok?'离线 · 自动重连中':pending.size?'等待同步 '+pending.size:'已连接';
   $('network').classList.toggle('offline',!ok||!!pending.size);
-  for(const id of ['publish','rotate','end','export'])$(id).disabled=!ok||saving
+  for(const id of ['publish','rotate','end','export','handoff'])$(id).disabled=!ok||saving
  }
  function expire(){
   dead=true;state=null;pending.clear();localPics.clear();indexRows=[];projectID='';connected(false);
-  $('photoZoom').close();$('manual').close();$('cards').replaceChildren();$('checkSummary').replaceChildren();$('room').hidden=$('setup').hidden=true;$('project').textContent='项目已关闭';
+  $('photoZoom').close();$('manual').close();$('dispatch').close();$('cards').replaceChildren();$('checkSummary').replaceChildren();$('room').hidden=$('setup').hidden=true;$('project').textContent='项目已关闭';
   note('协作已结束或二维码已失效。请向负责人确认后重新扫码。',true)
  }
  async function api(route,payload){
@@ -170,7 +170,8 @@
   try{
    if(file.size>3450000)throw Error('交接单过大，请使用场地布置提案导出的施工交接单。');
    const src=JSON.parse(await file.text());if(src?.format!=='CF-SITE-1')throw Error('请选择场地布置提案导出的施工交接单，报价文件不含参考图。');
-   const p={format:src.format,title:src.title,points:src.points.map(v=>({name:v.name,ref:v.ref||''}))};validate(p);
+   const p={format:src.format,title:src.title,projectId:src.projectId??'',sourceRev:src.sourceRev??'',points:src.points.map(v=>({name:v.name,ref:v.ref||''}))};validate(p);
+   if(![p.projectId,p.sourceRev].every(s=>typeof s==='string'&&/^[A-Za-z0-9_-]{0,80}$/.test(s)))throw Error('项目标识或修订号无效，请从 26 重新导出。');
    for(const r of p.points)if(r.ref){const im=new Image();im.src=r.ref;await im.decode();if(im.naturalHeight*im.naturalWidth>6000000)throw Error('参考图分辨率过高，请使用场地布置提案原始交接单。')}
    if(token===importRev)preview(p)
   }catch(e){if(token===importRev)note(e.name==='Error'?e.message:'无法读取交接单。请重新从场地布置提案导出。',true)}
@@ -203,6 +204,46 @@
    box.append(jump)
   }
  }
+ // Publishing, review and dispatch all advance the row version. Only a
+ // successful capture sets "by". An unshot assignment must stay missing.
+ function present(r){return {...r,live:!!r.by}}
+ const when=s=>new Date(s).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+ const mine=t=>t&&(owner||t.owner===$('worker').value.trim());
+ const late=t=>late28(t);
+ function hits(r,f){
+  const t=r.ticket;
+  if(f==='todo')return mine(t)&&t.state==='open';
+  if(f==='confirm')return mine(t)&&t.state==='review';
+  if(f==='late')return mine(t)&&late(t);
+  return !f||status(r)===f
+ }
+ function taskBar(rows){
+  const bar=$('tasks');
+  bar.replaceChildren();bar.hidden=!rows.some(r=>r.ticket);
+  if(bar.hidden)return;
+  for(const [f,label] of [['todo',owner?'待整改':'我的待办'],['confirm','待签认'],['late','已逾期']]){
+   const n=rows.filter(r=>hits(r,f)).length;
+   const b=button(label+' '+n,()=>{filter=filter===f?0:f;draw()},filter===f?'on':f==='late'&&n?'danger':'');
+   b.setAttribute('aria-pressed',String(filter===f));bar.append(b)
+  }
+  bar.append(el('small',owner?'按期限从近到远排列。重拍后须现场签认。':'填写与派工单相同的班组名查看本组工单。'))
+ }
+ function taskCard(card,r){
+  const t=r.ticket;
+  if(t){
+   const block=el('div','','workOrder'+(late(t)?' late':''));
+   const stage=t.state==='closed'?'已签认':t.state==='review'?(late(t)?'待签认 · 逾期':'待现场签认'):late(t)?'整改逾期':'待整改';
+   block.append(el('strong',stage+' · '+t.owner),el('span',t.reason),el('small',t.by+' 派工 · 截止 '+when(t.due)),el('small',t.id+' · 已提交 '+t.round+' 次'));
+   card.append(block)
+  }
+  if(r.taskLog?.length){
+   const details=el('details');
+   details.append(el('summary','处理记录 · '+r.taskLog.length));
+   for(const a of [...r.taskLog].reverse())details.append(el('p',a.time+'　'+a.by+' '+a.action+(a.owner?' → '+a.owner+'，截止 '+when(a.due):'')+'\n'+a.reason));
+   card.append(details)
+  }
+ }
+ $('worker').oninput=()=>{if(state)draw()};
  function draw(){
   if(dead)return;
   $('room').hidden=!state;$('setup').hidden=!owner||!!state;
@@ -211,51 +252,87 @@
   if(!state){$('qrs').replaceChildren();$('localLink').removeAttribute('href');return}
   const rows=state.points,n=counts(rows),pct=Math.round(n[1]*100/n[0]);
   $('pct').textContent=pct+'%';$('counts').textContent=n[1]+' / '+n[0]+' 个点位已完成';document.querySelector('progress').value=pct;
-  checklist(rows);
+  checklist(rows);taskBar(rows);
   $('tabs').replaceChildren(...labels28.map((s,i)=>{
    const b=button(i===3?'不符':s,()=>{filter=i;draw()},i===filter?'on':'');
    b.append(el('span',' '+n[i]));b.setAttribute('aria-pressed',String(i===filter));return b
   }));
-  rows.forEach((r,i)=>{
-   const st=status(r);if(filter&&st!==filter)return;
+  const visible=rows.map((r,i)=>({r,i})).filter(({r})=>hits(r,filter));
+  if(typeof filter==='string')visible.sort((a,b)=>Date.parse(a.r.ticket.due)-Date.parse(b.r.ticket.due));
+  visible.forEach(({r,i})=>{
+   const st=status(r),t=r.ticket;
    const card=el('article','','point'),head=el('div','','flex');
    head.append(el('h3',String(i+1).padStart(2,'0')+'　'+r.name),el('span',labels28[st],'state s'+st));card.append(head);
+   taskCard(card,r);
    const pair=el('div','','pair'),photo=localPics.get(i),ctx={name:r.name,ref:r.ref,file:photo?.file,index:i};
    pair.append(picture(r.ref,r.ref?'参考效果 · 示意':'无参考图',ctx));
-   if(!owner)pair.append(picture(photo?.src,photo?photo.tip:r.ver?'其他设备已打卡':'本机未拍照',ctx,true));
+   if(!owner)pair.append(picture(photo?.src,photo?photo.tip:r.live?'已提交 · 本机无预览':'本机未拍照',ctx,true));
    card.append(pair);
    if(busy.has(i)){
     card.classList.add('busy');card.append(el('p','正在核对 '+rows.length+' 个点位…','syncing'))
    }
-   if(r.ver){
+   if(r.live){
     card.append(el('p',r.by+' · '+r.time));
     card.append(el('p',(r.manual?'原初筛　':'')+r.reason+(r.diff!=null?' · 差异指数 '+r.diff:''),st===3?'observation':st===4?'waiting':''));
     if(r.manual)card.append(el('p',r.reviewer+' 复核 · '+r.basis+' · '+r.checked))
    }else if(!busy.has(i)&&!pending.has(i))card.append(el('p',r.ref?'尚未打卡':'尚未打卡。缺少参考图，打卡后需负责人复核。'));
-   if(owner&&r.ver){
-    card.append(button('人工复核',()=>{review={id:state.id,index:i,ver:r.ver};$('reviewTip').textContent='请到场核实「'+r.name+'」。协作端不会上传现场照片。';$('basis').value='';$('manual').showModal()}))
+   if(owner){
+    const controls=el('div','','flex');
+    if(r.live&&(!t||t.state==='review'))controls.append(button(t?'复核签认':'人工复核',()=>{review={id:state.id,index:i,ver:r.ver};$('reviewTip').textContent='请到场核实「'+r.name+'」。协作端不会上传现场照片。';$('basis').value='';$('manual').showModal()},t?'primary':''));
+    controls.append(button(t?.state==='open'?'调整派工':r.live?'退回复拍':'派工',()=>dispatch(i,r)));
+    card.append(controls)
    }
-   if(!owner){
+   if(!owner&&(!t||t.state==='open')){
     const group=el('div','','flex');
     for(const camera of [true,false]){
      const input=el('input','',camera?'camera':'gallery');input.type='file';input.hidden=true;input.accept='image/jpeg,image/png,image/webp';
      if(camera)input.setAttribute('capture','environment');
      input.onchange=()=>{const f=input.files[0];input.value='';if(f)shoot(i,r,f)};
-     const choose=button(camera?(r.ver?'重新打卡':'拍照打卡'):'从相册选',()=>{
+     const choose=button(camera?(r.live?'重新打卡':'拍照打卡'):'从相册选',()=>{
       if(!$('worker').value.trim()){note('请先填写施工人员或班组。',true);$('worker').focus();return}
+      if(t&&!mine(t)){note('当前点位已派给 '+t.owner+'，请核对班组名。',true);$('worker').focus();return}
       input.click()
      },camera?'primary':'');
-     choose.disabled=busy.has(i)||pending.has(i);
+     choose.disabled=busy.has(i)||pending.has(i)||!!(t&&$('worker').value.trim()&&!mine(t));
      group.append(input,choose)
     }
     card.append(group);
-    if(pending.has(i))card.append(el('p','待同步，暂未计入进度。请保持页面开启。'))
+    if(pending.has(i))card.append(el('p','待同步，暂未计入进度。联网后自动重试。'))
    }
    cards.append(card)
   });
-  if(!cards.children.length)cards.append(el('p','当前筛选下没有点位。'))
+  if(!cards.children.length)cards.append(el('p',!owner&&typeof filter==='string'&&!$('worker').value.trim()?'请先填写派工单上的班组名。':'当前筛选下没有点位。'))
  }
- let refreshing=false,again=false;
+ // Keep only the small text submission until acknowledged. No image, URL,
+ // invite or reference enters local storage. Retry under a renewed invite
+ // only after the server confirms the exact same room.
+ const queuePrefix='cf28.outbox.v1.';
+ const storageKey=v=>queuePrefix+v.id+'.'+v.nonce;
+ function retain(v){
+  try{localStorage.setItem(storageKey(v),JSON.stringify({saved:Date.now(),v}));return true}catch{return false}
+ }
+ function acknowledge(v){
+  pending.delete(v.index);
+  try{localStorage.removeItem(storageKey(v))}catch{}
+ }
+ function restoreQueue(){
+  if(owner)return;
+  try{
+   for(const k of Object.keys(localStorage).filter(k=>k.startsWith(queuePrefix))){
+    try{
+     const {v,saved}=JSON.parse(localStorage.getItem(k));
+     if(!Number.isFinite(saved)||Date.now()-saved>7*86400000){localStorage.removeItem(k);continue}
+     if(v.id!==state.id||k!==storageKey(v)||!Number.isInteger(v.index)||!state.points[v.index]||pending.has(v.index))continue;
+     if(!usable(v.by,20)||!usable(v.reason,100)||!/^[0-9a-f]{32}$/.test(v.nonce)||!Number.isInteger(v.ver)||![1,3,4].includes(v.auto)||!(v.diff===null||Number.isInteger(v.diff)))continue;
+     const {id,index,ver,nonce,by,auto,reason,diff}=v;
+     pending.set(index,{id,index,ver,nonce,by,auto,reason,diff});
+     if(!$('worker').value)$('worker').value=by
+    }catch{}
+   }
+  }catch{}
+  connected(online)
+ }
+ let refreshing=false,again=false,lateCount=0;
  async function refresh(){
   if(dead)return;
   if(refreshing){again=true;return}
@@ -271,11 +348,14 @@
     const update=!same||state.invite!==q.invite;
     q.points.forEach((r,i)=>{
      if(same)r.ref=state.points[i].ref;
-     r.live=r.ver>0;
+     q.points[i]=present(r);
      if(localPics.get(i)?.version<(r.shotVer||r.ver))dropPicture(i)
     });
-    state=q;if(update)makeLink();draw()
+    state=q;if(!same)restoreQueue();if(update)makeLink();draw()
    }
+   const expired=state?.points.filter(r=>late(r.ticket)).length||0;
+   if(q.same&&lateCount!==expired)draw();
+   lateCount=expired;
    for(const i of pending.keys())send(i)
   }catch(e){if(!dead)connected(false)}
   finally{refreshing=false;if(again){again=false;refresh()}}
@@ -286,12 +366,12 @@
   sending.add(i);
   try{
    await api('result',v);if(dead||pending.get(i)!==v)return;
-   pending.delete(i);if(localPics.has(i))localPics.get(i).tip='本机原图 · 已同步结果';
-   note(state.points[i].name+' 已同步，照片仅在本机显示。');connected(true);filter=0;draw();refresh()
+   acknowledge(v);if(localPics.has(i))localPics.get(i).tip='本机原图 · 已同步结果';
+   note(state.points[i].name+' 已同步'+(state.points[i].ticket?'，请等负责人现场签认。':'，照片仅在本机显示。'));connected(true);if(filter!=='todo')filter=0;draw();refresh()
   }catch(e){
    if(dead||pending.get(i)!==v)return;
-   if(e.code){
-    pending.delete(i);dropPicture(i);note(e.message,true);draw();refresh()
+   if(e.code&&e.code<500){
+    acknowledge(v);dropPicture(i);note(e.message,true);draw();refresh()
    }else{connected(false);note('提交结果尚未确认，网络恢复后会自动重试。',true)}
   }finally{sending.delete(i)}
  }
@@ -314,6 +394,7 @@
  async function shoot(i,r,file){
   const by=$('worker').value.trim();
   if(!usable(by,20)){note('请填写 1–20 字的班组名称。',true);return}
+  if(r.ticket&&(r.ticket.state!=='open'||r.ticket.owner!==by)){note('请检查整改人和派工状态。',true);return}
   if(pending.has(i)||busy.has(i)||dead)return;
   const project=state.id;
   busy.add(i);draw();
@@ -327,6 +408,7 @@
    }
    const c=await imageFrom(file,limit),photo=c.toDataURL('image/jpeg',.9);
    c.width=c.height=1;
+   if(r.ticket&&photo===localPics.get(i)?.src)throw Error('本机已使用该照片，请整改后重新拍摄。');
    const test={name:r.name,ref:r.ref,live:photo};await examine(test);
    if(dead||project!==state?.id)return;
    await matchChecklist28(test,lookupRows(),i);
@@ -334,6 +416,7 @@
    if(project!==state?.id||state.points[i].ver!==r.ver)throw Error('该点位刚被更新，请核对后重拍。');
    dropPicture(i);localPics.set(i,{src:photo,file,version:r.ver+1,tip:'本机原图 · 待同步'});
    pending.set(i,{id:state.id,index:i,ver:r.ver,nonce:nonce(),by,auto:test.auto,reason:test.reason.slice(0,100),diff:test.diff});
+   if(!retain(pending.get(i)))note('此浏览器无法保留待传记录，请在同步前保持页面开启。',true);
    connected(online);send(i)
   }catch(e){if(!dead)note(e.name==='Error'?e.message:'无法读取照片，请改用 JPG、PNG 或 WebP。',true)}
   finally{busy.delete(i);draw()}
@@ -342,9 +425,14 @@
   if(saving||!owner||dead)return;
   saving=true;connected(online);
   try{
-   await api(route,body);if(route==='publish')preview(null);if(route==='review')$('manual').close();
+   await api(route,body);if(route==='publish')preview(null);if(route==='review')$('manual').close();if(route==='dispatch')$('dispatch').close();
    note(msg)
-  }catch(e){if(!dead)note(e.code?e.message:'未确认更改，请联网后核对最新状态。',true)}
+  }catch(e){if(!dead){
+   const msg=e.code?e.message:'未确认更改，请联网后核对最新状态。';
+   if(e.code===409){$('manual').close();$('dispatch').close()}
+   if($('manual').open||$('dispatch').open)alert(msg);
+   note(msg,true)
+  }}
   finally{saving=false;connected(online);refresh()}
  }
  $('publish').onclick=()=>{if(candidate&&confirm('已确认参考图允许向本项目人员发布？原始现场照片不会同步。'))adminWrite('publish',{id:state?.id||'',rev:state?.rev||0,data:candidate},'已发布。请核对班组加入方式，再开始打卡。')};
@@ -356,14 +444,49 @@
   if(!usable(by,20)||!usable(basis,100))return alert('请填写复核人及现场依据。');
   adminWrite('review',{...review,by,basis,manual,nonce:nonce()},'已保存复核结果。')
  }
- $('passSite').onclick=()=>approve(1);$('rejectSite').onclick=()=>approve(3);
- $('export').onclick=async()=>{
+ function dispatch(i,r,fromReview=false){
+  const t=r.ticket,d=new Date(Date.now()+2*3600000);
+  assignment={id:state.id,index:i,ver:r.ver};
+  $('taskTitle').textContent=(t?.state==='open'?'调整派工':r.live?'退回复拍':'派工')+' · '+r.name;
+  $('taskTip').textContent='指定班组打卡后，需负责人到场核实并签认。所有成员均可见下列内容。';
+  if(fromReview)$('issuer').value=$('reviewer').value;
+  $('assignee').value=t?.owner||r.by||'';
+  $('deadline').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  $('request').value=fromReview?$('basis').value:t?.reason||'';
+  $('dispatch').showModal()
+ }
+ $('cancelTask').onclick=()=>$('dispatch').close();
+ $('assign').onclick=()=>{
+  const by=$('issuer').value.trim(),person=$('assignee').value.trim(),due=new Date($('deadline').value),reason=$('request').value.trim().replace(/[\r\n]+/g,' ');
+  if(!usable(by,20)||!usable(person,20)||!usable(reason,100)||!(due.getTime()>Date.now()))return alert('请填写派工人、整改人、整改要求和未来的截止时间。');
+  adminWrite('dispatch',{...assignment,nonce:nonce(),by,owner:person,reason,due:due.toISOString()},'已派给 '+person+'，打卡后需现场签认。')
+ };
+ $('passSite').onclick=()=>approve(1);
+ $('rejectSite').onclick=()=>{
+  $('manual').close();
+  if(state?.id!==review.id||state.points[review.index].ver!==review.ver)return note('该点位已更新，请重新核对。',true);
+  dispatch(review.index,state.points[review.index],true)
+ };
+ // Explicit export allowlist: no room credentials, preview, reference,
+ // local shot, external quotation or arbitrary imported field.
+ function receipt(latest,rows){
+  const {projectId,sourceRev,roomId,title,rev}=latest;
+  return {format:'CF-FIELD-1',projectId,sourceRev,roomId,title,rev,exportedAt:new Date().toISOString(),points:rows.map(r=>{
+   const {name,by,time,reason,reviewer,basis,checked,ticket:t}=r;
+   const ticket=t?{state:t.state,owner:t.owner,by:t.by,reason:t.reason,due:t.due}:null;
+   return {name,status:status(r),by,time,reason,reviewer,basis,checked,ticket}
+  })}
+ }
+ async function exportProgress(json){
   if(!state)return;
   try{
    const latest=await api('state',{});if(state?.id!==latest.id)throw Error('项目已变更');
-   saveFile('施工协作进度.csv',report({name:latest.title,rows:latest.points.map(r=>({...r,live:!!r.ver}))}),'text/csv;charset=utf-8')
+   const rows=latest.points.map(present);
+   if(json)saveFile('28-施工协作进度.json',JSON.stringify(receipt(latest,rows),null,2),'application/json');
+   else saveFile('施工协作进度.csv',report({name:latest.title,rows}),'text/csv;charset=utf-8')
   }catch(e){if(!dead)note('无法核实最新进度，请重连后再导出。',true)}
- };
+ }
+ $('export').onclick=()=>exportProgress(false);$('handoff').onclick=()=>exportProgress(true);
  window.addEventListener('beforeunload',e=>{if(pending.size||busy.size){e.preventDefault();e.returnValue=''}});
  window.addEventListener('online',refresh);
  window.addEventListener('offline',()=>connected(false));

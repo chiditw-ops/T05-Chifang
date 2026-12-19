@@ -71,6 +71,40 @@ button,input{border-color:#d9e1e8}button{font-size:13px;border-radius:8px;box-sh
 #export[data-pending=true]:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ed9e38;margin-right:6px;vertical-align:2px}
 @media(max-width:520px){#topTools{width:100%;gap:8px;justify-content:space-between}#topTools #jump{width:100%;justify-content:center}#topTools .rate input{width:52px;margin:0 3px}#name{font-size:21px}}
 }
+@media screen {
+#impact27{font-variant-numeric:tabular-nums;padding:16px 21px;overflow-wrap:anywhere}
+#impact27 h2{margin:0;display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:16px}
+#impact27 summary{cursor:pointer;color:var(--violet,#5634bd);font-weight:600;padding:7px 0;outline-offset:3px}
+#impact27 summary:focus-visible{outline:2px solid var(--violet,#5634bd)}
+#impact27 .money27{font-size:clamp(19px,2vw,24px);line-height:1.2;letter-spacing:-.4px}
+#impact27 .inc27{color:var(--amber,#99470e)}
+#impact27 .dec27{color:var(--violet,#5135b9)}
+#impact27 .flat27{color:var(--green,#126346)}
+#impact27 .sum27{display:flex;flex-wrap:wrap;column-gap:18px;row-gap:3px;font-size:13px;margin:7px 0}
+#impact27 small{display:block;line-height:1.6}
+#impact27 details{border-top:1px solid var(--line,#e4e2ea);margin-top:8px}
+#impact27 .sheet27{display:grid;max-height:360px;overflow:auto;scrollbar-gutter:stable}
+#impact27 .entry27{display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(0,1fr));gap:8px;padding:9px 5px;border-top:1px solid var(--line,#e4e2ea);align-items:center;font-size:13px}
+#impact27 .entry27>span{text-align:right;min-width:0}
+#impact27 .entry27>span small{display:none}
+#impact27 .legend27{border:none;font-size:12px;font-weight:600;color:var(--muted,#655f78);position:sticky;top:0;background:var(--panel,#fff)}
+#impact27 .entry27>div>small{margin-top:3px}
+#impact27 .trail27{padding:8px 4px;border-top:1px solid var(--line,#e4e2ea);display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto);gap:4px 14px;font-size:13px}
+#impact27 .trail27 small{grid-column:1/-1}
+#impact27 .guide{margin:4px 0 10px}
+#impact27 #diffCsv27{padding:6px 11px}
+@media(max-width:760px){
+#impact27{padding:13px}
+#impact27 .entry27,#impact27 .trail27{grid-template-columns:repeat(2,minmax(0,1fr))}
+#impact27 .trail27>*{grid-column:1/-1}
+#impact27 .entry27>div{grid-column:1/-1}
+#impact27 .entry27>span{text-align:left}
+#impact27 .entry27>span small{display:block}
+#impact27 .legend27{display:none}
+#impact27 .sheet27{max-height:54vh;scrollbar-gutter:auto}
+#impact27 #diffCsv27{min-height:36px}
+}
+}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><style>@media screen{
 :root{--violet:#5836c8;--ink:#1c1932;--line:#e4e2ea;--muted:#655f78}
@@ -320,6 +354,9 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 #projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
 [data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
 @media print{#projectStorage{display:none!important}}
+
+#revisionBanner:not([hidden]){display:block;background:#fff1d9;color:#753b04;font-weight:650;font-size:14px;padding:10px 5%;overflow-wrap:anywhere}
+@media print{#revisionBanner{display:none!important}}
 </style><script data-cf-appearance>/* A single local preference for the lobby, cached tool frames and standalone pages.
    Keep the in-memory selection if browser storage is unavailable. */
 (() => {
@@ -366,26 +403,42 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
   }, { once: true });
 })();
 </script></head>
-<body data-job="27"><script>// One current project per workflow, shared by all local browser profiles.
+<body data-job="27"><script>// Project scope travels with each operation, including file reads and AI permissions.
 // Save requests are queued per page. A stale revision can never overwrite a newer one.
 (() => {
  const source=location.protocol==='about:'?parent:window;
  const enabled=source.location.hostname==='127.0.0.1'&&source.location.protocol==='http:'&&source.location.pathname!=='/single';
  const job=document.body.dataset.job;
  const url='/api/work/'+job;
+ const project=new URLSearchParams(source.location.search).get('project')??'CF-0001';
+ const valid=/^CF-[0-9]{4,10}$/.test(project);
+ if(enabled){
+   const send=window.fetch.bind(window);
+   window.fetch=(path,opts={})=>{
+     if(['/saig','/api/inspect28','/api/status28','/photo-options'].includes(path)){
+       const headers=new Headers(opts.headers);headers.set('X-CF-Project',valid?project:'invalid');
+       return send(path,{...opts,headers})
+     }
+     return send(path,opts)
+   }
+ }
+ const banner=document.createElement('div');banner.id='revisionBanner';banner.className='noPrint';banner.hidden=true;
+ banner.setAttribute('role','alert');document.body.prepend(banner);
+ function notice(message){banner.textContent=message;banner.hidden=!message}
  const indicator=document.createElement('div');
  indicator.id='projectStorage';
  indicator.setAttribute('role','status');
  indicator.className='noPrint';
  document.body.prepend(indicator);
  function status(message,error=false) {
-   indicator.textContent=message;
+   indicator.textContent=(enabled&&valid?project+' · ':'')+message;
    indicator.classList.toggle('error',error);
  }
  const refresh='项目库连接中断，请先导出修改，检查工作台服务后重新打开。';
- async function request(msg,files=[]) {
-   const body=new Blob([JSON.stringify(msg),'\n',...files],{type:'application/octet-stream'});
-   const res=await fetch(url,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
+ async function request(msg,files=[],path=url) {
+   if(!valid)throw Error('项目编号无效，请回到工作台选择项目。');
+   const body=new Blob([JSON.stringify({...msg,project}),'\n',...files],{type:'application/octet-stream'});
+   const res=await fetch(path,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
    if(!res.ok) {
      const data=await res.json().catch(()=>({}));
      const err=Error(data.error||refresh);err.status=res.status;throw err
@@ -402,7 +455,45 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
    if(!active&&!lastError)status('本机项目库 · 已保存')
  }
  const api=window.cfDB={
-   enabled,
+   enabled,project,
+   async projectName(){
+     if(!enabled)return '';
+     try{return (await request({op:'check'},[],'/api/work/projects')).project.name}catch{return ''}
+   },
+   async checkExternal(){
+     if(!enabled)return true;
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(!data.project.private&&!data.project.archived)return true;
+       alert('当前项目禁止外发。获得授权后，在工作台的「项目设置」中关闭仅本机处理。')
+     }catch(e){alert(e.message)}
+     return false
+   },
+   async checkSource(rev){
+     if(!enabled)return true;
+     if(blocked||lastError){notice(blocked||lastError);return false}
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(data.project.archived)notice('项目已归档。请先在工作台恢复项目。');
+       else if(rev&&data.linked&&rev!==data.sourceRev)notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+       else {notice('');return true}
+     }catch(e){notice(e.message)}
+     banner.scrollIntoView({block:'nearest'});return false
+   },
+   async inspectSource(){
+     if(!enabled)return;
+     try{
+       await chain;
+       const data=await request({op:'check'},[],'/api/work/projects');
+       const item=data.jobs[job];
+       if(data.project.archived)return notice('项目已归档。请先在工作台恢复项目。');
+       if(item?.outdated){
+         notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+         if(job==='29')window.printSourceChanged?.(data.sourceRev)
+       }else if(item&&version&&item.version!==version&&!active)notice('其他窗口已修改本页，请先导出未保存的内容再刷新。');
+       else notice('')
+     }catch(e){notice(e.message)}
+   },
    get version(){return version},
    get dirty(){return !!active||!!lastError},
    get pending(){return chain},
@@ -427,7 +518,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
        if(blocked)throw Error(blocked);
        const result=await request({op:'save',value:snapshot,version,
          files:parts.map(({asset,file})=>({asset,size:file.size}))},parts.map(f=>f.file));
-       version=result.version;lastError=''
+       version=result.version;lastError='';source.cfJobSaved?.(document.body.dataset.job)
      };
      const job=chain.then(action);
      chain=job.catch(fail).finally(()=>{active--;idle()});
@@ -441,6 +532,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
      blocked=e.message||refresh;
      fail(e);return null
    }).finally(()=>{document.body.inert=false});
+   window.addEventListener('load',()=>api.ready.then(api.inspectSource));
    window.addEventListener('beforeunload',e=>{if(api.dirty){e.preventDefault();e.returnValue=true}})
  }else{
    status('离线处理 · 项目库未连接，请导出文件备份');
@@ -453,6 +545,16 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <section id="storage27" role="alert" hidden><span id="storageMsg"></span><button id="reload27">读取已保存版本</button><button id="replace27">存为本机版本</button></section>
 <div class="line intro"><div><div class="tag">物料清单与报价核算　/　QUOTATION</div><input id="name" placeholder="输入项目名称" aria-label="项目名称" maxlength="60"></div><div class="buttons" id="topTools"><button id="jump" class="pill"></button><label class="rate">底表税率<input id="expected" maxlength="6" inputmode="decimal">%</label><label class="rate">报价税率<input id="tax" inputmode="decimal" maxlength="6">%</label></div></div>
 <section class="hero"><svg width="420" height="420" viewBox="0 0 420 420" stroke="#daf6af" fill="none"><g transform="translate(210,210) rotate(32)"><rect x="-180" y="-180" width="360" height="360"/><rect x="-160" y="-160" width="320" height="320"/><rect x="-140" y="-140" width="280" height="280"/><rect x="-120" y="-120" width="240" height="240"/><rect x="-100" y="-100" width="200" height="200"/><rect x="-80" y="-80" width="160" height="160"/></g></svg><div><small>含税合计 · CNY</small><b id="total"></b><div id="upper"></div></div><div><small>未税小计</small><b id="net"></b><small id="stats"></small></div><div><small id="taxLabel">税额</small><b id="vat"></b><small>按未税小计计税</small></div></section>
+<section class="box" id="impact27" hidden aria-labelledby="impactTitle27">
+ <div class="line"><h2 id="impactTitle27">含税差额 <span class="money27" id="delta27"></span></h2><button id="diffCsv27">导出差异表 CSV</button></div>
+ <div id="sum27" class="sum27"></div>
+ <small id="why27"></small>
+ <details id="details27"><summary id="howMany27">逐行查看金额影响</summary>
+  <p class="guide">差额 = 报价 − 底表。按底表顺序逐行替换，正数为多报，负数为少报。以底表税率重新计算每一步的整单税额，最后单列税率差。箭头表示按底表修正的方向。</p>
+  <div class="sheet27" id="costRows27" role="list" aria-label="逐行金额影响" tabindex="0"></div>
+ </details>
+ <details id="history27" hidden><summary id="howLong27">修正记录</summary><div class="sheet27" id="trail27" role="list" aria-label="修正记录" tabindex="0"></div></details>
+</section>
 <section class="box"><div class="line"><div class="tabs"><button id="quote">报价明细</button><button id="base">点位与价格表</button></div><div class="buttons"><button id="copy">按底表重建报价</button><button id="add" class="dark">＋ 添加物料</button></div></div><div id="guide" class="guide"></div><details id="files27"><summary>从 CSV 导入底表或报价</summary>
 <small>只读 UTF-8 六列清单，最多 200 行。先下载空白模板，保留表头。按件物料名尾加「（件）」，宽高填 1。含金额汇总的正式报价 CSV 仅供交付。</small>
 <div class="buttons"><button id="template27">下载模板</button><button id="inBase27">导入底表</button><button id="inQuote27">导入报价明细</button><input type="file" id="sheet27" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div>
@@ -470,7 +572,10 @@ const limit27=200;
 const validName=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(v);
 const validRows=rows=>Array.isArray(rows)&&rows.length<=limit27&&rows.every(r=>Array.isArray(r)&&r.length===6&&r.every((v,i)=>validName(v,i<2?40:12)));
 function validState(x){
- return !!x&&validRows(x.base)&&validRows(x.quote)&&validName(x.name,60)&&validName(x.tax,6)&&validName(x.expected,6)&&validName(x.given,18)&&validName(x.written,80)&&(!x.proposalKeys||Array.isArray(x.proposalKeys)&&x.proposalKeys.length<=10&&x.proposalKeys.every(v=>validName(v,200)))
+ const amount=v=>v===null||typeof v==='string'&&/^-?\d{1,16}$/.test(v);
+ const trail=r=>r&&validName(r.time,30)&&Number.isFinite(Date.parse(r.time))&&validName(r.label,320)&&validName(r.detail,400)&&[r.before,r.after,r.diff].every(amount);
+ return !!x&&(x.sourceRev===undefined||validName(x.sourceRev,256))&&(x.printItems===undefined||validPrint27(x.printItems))&&
+ (x.revisions27===undefined||Array.isArray(x.revisions27)&&x.revisions27.length<=80&&x.revisions27.every(trail))&&validRows(x.base)&&validRows(x.quote)&&validName(x.name,60)&&validName(x.tax,6)&&validName(x.expected,6)&&validName(x.given,18)&&validName(x.written,80)&&(!x.proposalKeys||Array.isArray(x.proposalKeys)&&x.proposalKeys.length<=10&&x.proposalKeys.every(v=>validName(v,200)))
 }
 const itemKey=row=>JSON.stringify(row.slice(0,2).map(v=>v.trim()));
 const unitSuffix=/[（(](件|㎡)[）)]$/;
@@ -526,6 +631,83 @@ function parseRow(row,proposal=false){
  let cost=bad.length?null:(area*vals[5]+500000n)/1000000n;
  return {bad,vals,area,cost,each,proposal,key:itemKey(row)}
 }
+function compare27(s,base,quote,flag){
+ const pairs=[],used=new Set(),baseKeys=new Set(),duplicates=new Set();
+ const label=(v)=>v.vals[0]+' / '+v.vals[1];
+ const invalid=v=>v.bad.length?'无效 · '+v.bad.map(j=>labels[j]).join('、')+(v.each&&v.bad.some(j=>j===2||j===3)?'（按件时宽高均填 1）':''):v.cost===0n?'金额不足 1 分，请确认规格、单价与计价方式':'';
+ const equalFields=(b,q)=>b.vals.every((v,j)=>j<2||v===q.vals[j]);
+ base.forEach((b,k)=>{
+  const repeat=baseKeys.has(b.key),reason=invalid(b);
+  if(repeat)duplicates.add(b.key);
+  baseKeys.add(b.key);
+  if(repeat||reason)flag('底表第 '+(k+1)+' 行'+(repeat?'重复，请合并相同点位及物料':reason));
+  const options=quote.flatMap((q,i)=>q.key===b.key&&!used.has(i)?[i]:[]);
+  const i=options.find(i=>equalFields(b,quote[i]))??options[0]??-1;
+  if(i>=0)used.add(i);
+  pairs.push({k,i,kind:repeat?'底表重复':reason?'底表无效':'',detail:reason})
+ });
+ // Only suggest a rename when both sides have a unique candidate with identical figures.
+ const spare=quote.flatMap((q,i)=>!used.has(i)&&!baseKeys.has(q.key)?[i]:[]);
+ const matches=(b,q)=>!invalid(b)&&!invalid(q)&&equalFields(b,q)&&(b.vals[0]===q.vals[0]||b.vals[1]===q.vals[1]);
+ const missing=pairs.filter(p=>p.i<0&&!p.kind&&!duplicates.has(base[p.k].key));
+ const candidates=missing.map(p=>spare.filter(i=>matches(base[p.k],quote[i])));
+ missing.forEach((p,n)=>{
+  const list=candidates[n];
+  if(list.length===1&&candidates.filter(items=>items.includes(list[0])).length===1){
+   p.i=list[0];used.add(p.i)
+  }
+ });
+ for(const p of pairs){
+  const {k,i}=p,b=base[k],q=quote[i];
+  if(p.kind||duplicates.has(b.key)){p.kind=p.kind||'底表重复';continue}
+  if(i<0){
+   p.kind='漏项';p.detail='缺少底表第 '+(k+1)+' 行';
+   flag('漏项 · '+label(b),s.quote.length>=limit27?null:()=>s.quote.push(s.base[k].slice()));continue
+  }
+  const changed=b.vals.flatMap((v,j)=>q.vals[j]!==v||q.bad.includes(j)?[j]:[]);
+  if(!changed.length){p.kind='一致';continue}
+  p.kind=b.key!==q.key?'疑似改名':invalid(q)?'报价无效':'数值偏差';
+  p.detail=changed.map(j=>labels[j]+' '+(s.quote[i][j]||'空白')+' → '+s.base[k][j]).join('、');
+  flag('报价第 '+(i+1)+' 行 · '+label(b)+' · '+p.kind+' · '+p.detail,()=>{for(const j of changed)s.quote[i][j]=s.base[k][j]})
+ }
+ const seen=new Set(baseKeys);
+ quote.forEach((q,i)=>{
+  if(used.has(i))return;
+  const repeated=seen.has(q.key),reason=invalid(q);
+  seen.add(q.key);
+  const kind=repeated?'重复':base.length?'底表外':reason?'报价无效':'待核对';
+  const detail=reason||(repeated?'核对后删除重复行':'请核查点位或物料名');
+  pairs.push({k:-1,i,kind,detail});
+  if(repeated||base.length||reason)flag(kind+' · 报价第 '+(i+1)+' 行 '+label(q)+' · '+detail,repeated?()=>s.quote.splice(i,1):null)
+ });
+ return pairs
+}
+const gross27=(net,rate)=>net==null||rate==null?null:net+(net*rate+5000n)/10000n;
+const diff27=(a,b)=>a==null||b==null?null:a-b;
+const cents27=v=>v==null?null:String(v);
+const signed27=v=>v==null?'—':(v>0n?'+':v<0n?'−':'')+money(v<0n?-v:v);
+function impact27(base,quote,pairs,exp,rate,net,total){
+ let baseNet=base.length&&base.every(r=>r.cost>0n)?base.reduce((n,r)=>n+r.cost,0n):null;
+ if(baseNet>99999999999999n)baseNet=null;
+ const baseline=gross27(baseNet,exp),delta=diff27(total,baseline);
+ // Replace one row at a time, applying the same half-up tax rounding as the invoice.
+ // The telescoping differences plus the tax-only change reproduce the total to the cent.
+ let running=baseNet;
+ const rows=pairs.map(p=>{
+  const {k,i}=p,b=base[k],q=quote[i],v=b||q;
+  const left=b?b.cost:null,right=q?q.cost:null;
+  const change=diff27(q?right:0n,b?left:0n);
+  let gross=null;
+  if(net!==null&&running!==null&&change!==null){
+   gross=diff27(gross27(running+change,exp),gross27(running,exp));running+=change
+  }
+  return {...p,name:v.vals[0]+' / '+v.vals[1],left,right,change,gross}
+ });
+ const taxDelta=diff27(total,gross27(net,exp));
+ if(rate!==exp)rows.push({k:-1,i:-1,name:'报价税率',kind:'税率差异',detail:'按报价未税小计计算',left:null,right:null,change:0n,gross:taxDelta});
+ const increases=rows.reduce((n,r)=>r.gross>0n?n+r.gross:n,0n);
+ return {baseNet,baseline,delta,taxDelta,rows,increases,decreases:delta===null?null:delta-increases}
+}
 function calc(s){
  const useProposal=r=>s.pricing==='proposal'&&(s.proposalKeys?s.proposalKeys.includes(itemKey(r)):/^\d{2} /.test(r[0])&&unitSuffix.test(r[1]));
  const problems=[],flag=(text,fix)=>problems.push({text,fix});
@@ -537,42 +719,65 @@ function calc(s){
  if(!base.length)flag('底表为空，请先填写点位及物料');
  if(!quote.length)flag('报价为空，请添加物料');
  if(exp===null)flag('底表税率应为 0–100%，最多两位小数');
- if(rate===null||rate!==exp)flag(rate===null?'报价税率无效，应为 0–100%，最多两位小数':'税率与底表不同',exp===null?null:()=>s.tax=s.expected);
- for(const [name,arr] of [['底表',base],['报价',quote]]){
-  const keys=new Map();
-  arr.forEach(({key,bad,each,cost},i)=>{
-   if(cost===0n)flag(name+'第 '+(i+1)+' 行金额不足 1 分，请确认规格、单价与计价方式');
-   if(bad.length)flag(name+'第 '+(i+1)+' 行无效 · '+bad.map(j=>labels[j]).join('、')+(each&&bad.some(j=>j===2||j===3)?'（按件时宽高均填 1）':''));
-   if(keys.has(key))flag(name+'第 '+(i+1)+' 行重复，请合并相同点位及物料',name==='报价'?()=>s.quote.splice(i,1):null);
-   keys.set(key,i)
-  })
- }
- base.forEach(({key,vals,bad},k)=>{
-  if(bad.length)return;
-  const i=quote.findIndex(q=>q.key===key),item=vals[0]+' / '+vals[1];
-  if(i<0){flag('漏项 · '+item,s.quote.length>=limit27?null:()=>s.quote.push(s.base[k].slice()));return}
-  for(let j=2;j<6;j++)if(quote[i].vals[j]!==vals[j])flag(item+' · '+labels[j]+' 应为 '+s.base[k][j],()=>s.quote[i][j]=s.base[k][j])
- });
- quote.forEach(({cost,area:a,key,vals,each},i)=>{
-  if(!base.some(b=>b.key===key))flag('底表外 · 第 '+(i+1)+' 行 '+vals[0]+' / '+vals[1]+'，请核查点位或物料名');
+ if(rate===null||exp!==null&&rate!==exp)flag(rate===null?'报价税率无效，应为 0–100%，最多两位小数':'税率与底表不同 · '+s.tax+'% → '+s.expected+'%',exp===null?null:()=>s.tax=s.expected);
+ const pairs=compare27(s,base,quote,flag);
+ quote.forEach(({cost,area:a,vals,each})=>{
   if(cost!==null){net+=cost;if(!each)area+=a;pieces+=vals[4]}
  });
  if(net>99999999999999n){flag('未税金额超出 9999 亿元范围');net=null}
  if(!quote.length||quote.some(q=>q.bad.length||q.cost===0n))net=null;
- const tax=rate===null||net===null?null:(net*rate+5000n)/10000n;
- const total=tax===null?null:net+tax,upper=uppercase(total);
+ const total=gross27(net,rate),tax=diff27(total,net),upper=uppercase(total);
+ const impact=impact27(base,quote,pairs,exp,rate,net,total);
+ if(exp!==rate)impact.rows.at(-1).detail=(s.tax||'未填')+'% → '+(s.expected||'未填')+'%';
  let checks=[];
  if(total!==null){
+  const ref=impact.baseline;
+  let original=null;
   if(s.given.trim()){
    const v=decimal(s.given.trim().replace(/^[¥￥]/,'').replace(/^(\d{1,3}(?:,\d{3})+)(\.\d+)?$/,m=>m.replaceAll(',','')),2,200000000000000,true);
-   if(v!==total){flag('小写与合计不一致',()=>s.given=money(total).slice(1).replaceAll(',',''));checks.push('小写不符')}else checks.push('小写一致')
+   original=v;
+   if(v!==total){
+    if(ref!==null&&v===ref)checks.push('小写符合底表，待报价修正');
+    else{flag('小写与合计不一致',()=>s.given=money(total).slice(1).replaceAll(',',''));checks.push('小写不符')}
+   }else checks.push('小写一致')
   }
   if(s.written.trim()){
    let norm=t=>t.replace(/\s/g,'').replace(/^人民币/,'').replace('圆','元').replace(/正$/,'整').replace(/角整$/,'角');
-   if(norm(s.written)!==norm(upper)&&!(total>0n&&total<100n&&norm(s.written)===upper.slice(2))){flag('大写与合计不一致',()=>s.written=upper);checks.push('大写不符')}else checks.push('大写一致')
+   const matches=v=>v!==null&&(norm(s.written)===norm(uppercase(v))||v>0n&&v<100n&&norm(s.written)===uppercase(v).slice(2));
+   if(!matches(total)){
+    if(matches(ref))checks.push('大写符合底表，待报价修正');
+    else{
+     if(checks.includes('小写不符')&&matches(original)){
+      problems.pop();
+      flag('原单大、小写相符，但与合计不一致',()=>{s.given=money(total).slice(1).replaceAll(',','');s.written=upper})
+     }else flag('大写与合计不一致',()=>s.written=upper);
+     checks.push('大写不符')
+    }
+   }else checks.push('大写一致')
   }
  }
- return {problems,quote,base,net,tax,total,upper,area,pieces,checks}
+ return {problems,quote,base,net,tax,total,upper,area,pieces,checks,impact}
+}
+const printId27=i=>'P'+String(i+1).padStart(2,'0');
+function validPrint27(list){
+ return Array.isArray(list)&&list.length<=limit27&&new Set(list.map(r=>r?.id)).size===list.length&&list.every(r=>r&&typeof r.id==='string'&&/^P\d{2,3}$/.test(r.id)&&validName(r.name,40)&&!!r.name.trim()&&validName(r.material,40)&&!!r.material.trim()&&[r.w,r.h,r.qty].every(v=>Number.isSafeInteger(v)&&v>0&&v<100000000)&&r.bleed===3)
+}
+function printQuote27(s){
+ const a=calc(s);
+ if(a.problems.length||a.total===null)throw Error('报价尚未通过复核，请先处理全部差异。');
+ const items=a.base.flatMap(({vals,each,key},i)=>{
+  const id=printId27(i),name=vals[0].replace(/^\d{2} /,''),material=vals[1].replace(unitSuffix,'').trim();
+  const sourceIndex=s.proposalKeys?.indexOf(key)??-1;
+  const input=s.printItems?.find(r=>r.id===printId27(sourceIndex));
+  if(s.pricing==='proposal'&&s.printItems&&sourceIndex>=0&&!input)return [];
+  if(input&&sourceIndex>=0&&input.material===material){
+   return [{id,name:input.name,w:each?input.w:Number(vals[2]),h:each?input.h:Number(vals[3]),bleed:3,material,qty:input.qty*Number(vals[4])}]
+  }
+  if(each||!/喷绘|软膜|背板|导视|标牌|标识|立牌|指示牌|海报|贴|画|展板|印刷|灯箱|写真|横幅|条幅|易拉宝|旗|展架|展布|展墙|背景布|KT板|雪弗板|不干胶|折页|彩页|宣传单|卡纸/i.test(material))return [];
+  return [{id,name,w:Number(vals[2]),h:Number(vals[3]),bleed:3,material,qty:Number(vals[4])}]
+ });
+ if(!items.length)throw Error('没有带成品尺寸的可印制物料，请核对底表中的材质与尺寸。');
+ return {title:s.name,sourceRev:s.sourceRev||'',items}
 }
 </script>
 <script>
@@ -677,9 +882,102 @@ $('jump').onclick=()=>{
  $('toast').hidden=true;const panel=$('review'); panel.scrollIntoView({behavior:'smooth',block:'center'});
  panel.classList.remove('pulse');void panel.offsetWidth;panel.classList.add('pulse')
 };
+const historyLimit27=80;
+const color27=v=>v==null?'':v>0n?'inc27':v<0n?'dec27':'flat27';
+const cash27=v=>v==null?null:BigInt(v);
+const clock27=v=>new Date(v).toLocaleString('zh-CN',{hour12:false});
+const headers27=['点位 / 物料','底表未税','报价未税','未税差额','含税影响'];
+function showTrail27(){
+ const rows=s.revisions27||[],box=$('trail27');
+ $('history27').hidden=!rows.length;
+ $('howLong27').textContent='修正记录 · '+rows.length+' 笔'+(rows.length===historyLimit27?'（保留最近 80 笔）':'');
+ box.replaceChildren();
+ if(!$('history27').open)return;
+ for(const row of rows.slice().reverse()){
+  const cell=el('div','','trail27'),diff=cash27(row.diff);
+  cell.setAttribute('role','listitem');
+  cell.append(el('b',row.label),el('b','含税变动 '+signed27(diff),color27(diff)),el('small',clock27(row.time)+'　报价 '+money(cash27(row.before))+' → '+money(cash27(row.after))+'　'+row.detail));
+  box.append(cell)
+ }
+}
+function showRows27(rows){
+ const list=$('costRows27');list.replaceChildren();
+ if(!$('details27').open)return;
+ const head=el('div','','entry27 legend27');
+ headers27.forEach((v,i)=>head.append(el(i?'span':'div',v)));
+ list.append(head);
+ for(const row of rows){
+  const cell=el('div','','entry27'),desc=el('div','');
+  cell.setAttribute('role','listitem');
+  const mark=row.k>=0?printId27(row.k)+' · ':row.i>=0?'报价 '+(row.i+1)+' · ':'';
+  desc.append(el('b',mark+row.name),el('small',row.kind+(row.detail?' · '+row.detail:'')));
+  cell.append(desc);
+  [row.left,row.right,row.change,row.gross].forEach((v,i)=>{
+   const col=el('span','');col.append(el('small',headers27[i+1]),el(i===3?'b':'span',i<2?money(v):signed27(v),i<2?'':color27(v)));cell.append(col)
+  });
+  list.append(cell)
+ }
+}
+function showImpact27(a){
+ const {impact:d,problems}=a;
+ const ready=s.quote.length&&s.base.length,history=s.revisions27||[];
+ const corrected=history.reduce((n,r)=>n+(Number.isInteger(r.resolved)&&r.resolved>0&&r.resolved<1000?r.resolved:0),0);
+ $('impact27').hidden=!ready&&!history.length;
+ if(ready||history.length||s.changeSummary27){
+  s.changeSummary27={amount:cents27(a.total),baseline:cents27(d.baseline),delta:cents27(d.delta),issues:problems.length,corrected}
+ }
+ if($('impact27').hidden)return;
+ const {delta}=d,changed=d.rows.filter(r=>r.kind!=='一致').length;
+ $('delta27').textContent=signed27(delta);
+ $('delta27').className='money27 '+color27(delta);
+ const sum=$('sum27');
+ sum.replaceChildren(el('span','底表含税 '+money(d.baseline)),el('span','报价含税 '+money(a.total)));
+ if(delta!==null&&changed)sum.append(el('b','多报 '+signed27(d.increases),'inc27'),el('b','少报 '+signed27(d.decreases),'dec27'));
+ $('why27').textContent=delta===null?'请补全两张表中的有效金额和税率，暂不计算含税差额。':!changed?'逐行金额及税率一致。'+(problems.length?'仍有项目名称或原单金额待核对。':''):delta===0n?'合计相同，仍有 '+changed+' 行差异。请核对相互抵销的金额或规格。':'报价比底表'+(delta>0n?'高 ':'低 ')+money(delta<0n?-delta:delta)+'。同一行的多项改动合并计算一次。';
+ if(delta!==null&&changed){
+  const abs=v=>v<0n?-v:v;
+  const top=d.rows.reduce((best,row)=>abs(row.gross)>abs(best.gross)?row:best);
+  if(top.gross)$('why27').textContent+='　影响最大 · '+top.name+'　'+signed27(top.gross)
+ }
+ $('howMany27').textContent='逐行查看金额影响 · '+changed+' 行差异';
+ $('details27').hidden=!ready;
+ showRows27(d.rows);showTrail27()
+}
+$('details27').ontoggle=()=>showRows27(calc(s).impact.rows);
+$('history27').ontoggle=showTrail27;
+function remember27(previous,label,detail=''){
+ const old=JSON.parse(previous);
+ if(!old.quote.length||previous===JSON.stringify(s))return;
+ const a=calc(old),b=calc(s),before=a.total,after=b.total;
+ const text='待复核 '+a.problems.length+' → '+b.problems.length+' 处';
+ const resolved=old.base.length&&s.base.length&&s.quote.length?Math.max(0,a.problems.length-b.problems.length):0;
+ const row={time:new Date().toISOString(),label:label.slice(0,320),resolved,before:cents27(before),after:cents27(after),diff:cents27(diff27(after,before)),detail:(text+(detail?'　'+detail:'')).slice(0,400)};
+ s.revisions27=[...(s.revisions27||[]),row].slice(-historyLimit27)
+}
+function followEdit27(input,label){
+ let previous,prior;
+ input.onfocus=()=>{previous=JSON.stringify(s);prior=input.value};
+ input.onchange=()=>{
+  if(!previous||prior===input.value||!input.isConnected)return;
+  remember27(previous,label,(prior||'空白')+' → '+(input.value||'空白'));
+  showImpact27(calc(s));save();previous=JSON.stringify(s);prior=input.value
+ }
+}
+async function release27(){
+ const previous=JSON.stringify(s);
+ try{
+  if(await window.cfDB?.checkSource?.(s.sourceRev)===false){
+   notify('提案已变更，请重新导入最新提案并核对报价后再导出。');return false
+  }
+ }catch{notify('无法核对提案版本，请检查工作台连接后重试。');return false}
+ if(previous!==JSON.stringify(s)){notify('报价在核对期间已更改，请重新确认后导出。');return false}
+ return true
+}
+window.printData27=()=>printQuote27(s);
 function update(){
  $('toast').hidden=true;
  const a=calc(s),n=a.problems.length,waiting=!s.base.length||!s.quote.length;
+ showImpact27(a);
  const pending=!s.base.length?'等待价格底表':'等待报价明细';
  $('export').dataset.pending=String(n>0);
  $('export').title=n?'待复核完成后可导出正式报价':'下载正式报价';
@@ -701,7 +999,7 @@ function update(){
  if(waiting)$('issues').append(el('p',pending+'。录入两张表后将逐项检查差异。'));
  for(let p of a.problems.filter(p=>!waiting||(!p.text.startsWith('漏项')&&!p.text.startsWith('底表外')&&!p.text.startsWith('底表为空')&&!p.text.startsWith('报价为空')&&(s.name.trim()||!p.text.includes('项目名称'))&&(s.tax||!p.text.startsWith('报价税率'))&&(s.expected||!p.text.startsWith('底表税率'))))){
   let r=el('div','','flag');r.append(el('span',p.text));
-  if(p.fix){let b=el('button',p.text.includes('重复')?'删重复行':'修正');b.onclick=()=>{const prev=JSON.stringify(s);p.fix();draw();const left=calc(s).problems.length;notify(left?'已修正，还剩 '+left+' 处待复核':'全部差异已处理',prev,true)};r.append(b)}
+  if(p.fix){let b=el('button',p.text.includes('重复')?'删重复行':'修正');b.onclick=()=>{const prev=JSON.stringify(s);p.fix();remember27(prev,'修正 · '+p.text);draw();const left=calc(s).problems.length;notify(left?'已修正，还剩 '+left+' 处待复核':'全部差异已处理',prev,true)};r.append(b)}
   $('issues').append(r)
  }
  document.querySelectorAll('#rows .record').forEach((node,i)=>{
@@ -726,7 +1024,7 @@ function update(){
 }
 function draw(){
  for(let k of ['name','tax','expected','given','written']){
-  $(k).value=s[k];$(k).oninput=()=>{s[k]=$(k).value;update()}
+  $(k).value=s[k];followEdit27($(k),{name:'项目名称',tax:'报价税率',expected:'底表税率',given:'原单小写',written:'原单大写'}[k]);$(k).oninput=()=>{s[k]=$(k).value;update()}
  }
  for(let k of ['quote','base'])$(k).setAttribute('aria-pressed',k===mode);
  $('guide').textContent=(mode==='base'?'在此维护已确认的点位、物料、规格和未税价。顶部始终显示报价合计，修改底表不会同步覆盖报价。':'以点位和物料组合匹配底表。宽高最多 3 位小数，件数为正整数，单价最多 2 位小数。')+' 点击「按面积 ⇄」可切换计价方式。';
@@ -743,11 +1041,12 @@ function draw(){
    const label=el('label',''),input=el('input','');
    input.value=v;input.maxLength=j<2?40:12;if(j>=2)input.inputMode=j===4?'numeric':'decimal';
    input.setAttribute('aria-label','第 '+(i+1)+' 行 '+labels[j]);
+   followEdit27(input,(mode==='quote'?'报价':'底表')+'第 '+(i+1)+' 行 · '+(r[0]?r[0]+' · ':'')+labels[j]);
    input.oninput=()=>{r[j]=input.value;update()};
    label.append(el('span',labels[j]),input);row.append(label)
   });
   const del=el('button','×','x');del.title='删除第 '+(i+1)+' 行';del.setAttribute('aria-label',del.title);
-  del.onclick=()=>{if(confirm('删除第 '+(i+1)+' 行 '+r[0]+' '+r[1]+'？')){const prev=JSON.stringify(s);s[mode].splice(i,1);draw();notify('已移除第 '+(i+1)+' 行',prev)}};
+  del.onclick=()=>{if(confirm('删除第 '+(i+1)+' 行 '+r[0]+' '+r[1]+'？')){const prev=JSON.stringify(s);s[mode].splice(i,1);remember27(prev,'删除'+(mode==='quote'?'报价':'底表')+'第 '+(i+1)+' 行',r.join(' / '));draw();notify('已移除第 '+(i+1)+' 行',prev)}};
   const measure=el('div','','measure'),unit=el('button','','unit');
   unit.onclick=()=>{
    const before=JSON.stringify(s),wasPiece=isPiece(r[1]);
@@ -757,7 +1056,7 @@ function draw(){
    if(!wasPiece&&(r[2]!=='1'||r[3]!=='1')&&!confirm('按件时宽高将改为 1，是否继续？'))return;
    r[1]=label;
    if(!wasPiece)r[2]=r[3]='1';
-   draw();notify(wasPiece?'已切换为按面积，请核实宽高':'已改为按件计价',before)
+   remember27(before,'第 '+(i+1)+' 行 · '+r[0]+' · '+(wasPiece?'按件改为按面积':'按面积改为按件'));draw();notify(wasPiece?'已切换为按面积，请核实宽高':'已改为按件计价',before)
   };
   measure.append(el('div','','area'),unit);
   row.append(measure,el('strong',''),del);$('rows').append(row)
@@ -769,10 +1068,11 @@ $('add').onclick=()=>{if(s[mode].length>=limit27)return alert('单张清单最�
 for(let k of ['quote','base'])$(k).onclick=()=>{mode=k;draw()};
 $('copy').onclick=()=>{
  if(!s.base.length||calc(s).problems.some(p=>p.text.startsWith('底表第')||p.text.startsWith('底表税率')))return notify('请先补全底表及底表税率，并检查有无重复物料。');
- if(confirm('按点位与价格表覆盖报价和税率？原单金额将保留用于核对。')){const prev=JSON.stringify(s);s.quote=s.base.map(r=>r.slice());s.tax=s.expected;mode='quote';draw();notify('已按底表更新报价',prev)}
+ if(confirm('按点位与价格表覆盖报价和税率？原单金额将保留用于核对。')){const prev=JSON.stringify(s);s.quote=s.base.map(r=>r.slice());s.tax=s.expected;mode='quote';remember27(prev,'按底表重建报价');draw();notify('已按底表更新报价',prev)}
 };
 function paper(){
  const a=calc(s),p=$('paper');p.replaceChildren(el('h1',s.name),el('p','物料报价单　·　'+new Date().toLocaleDateString('zh-CN')));
+ if(!approvedPrint27&&s.sourceRev)p.append(el('h2','版本未经核对 · 草稿。请通过页面「打印 / PDF」核对最新提案。'));
  if(a.problems.length)p.append(el('h2','待复核草稿 · '+a.problems.length+' 处差异'));
  let t=el('table','');
  function tr(values,tag){let r=el('tr','');values.forEach(v=>r.append(el(tag,v)));t.append(r)}
@@ -788,7 +1088,33 @@ function csvCell(value,text=false){
  if(text&&/^[\s\u0000-\u001f]*[=+@＝＋＠－-]|^[\t\r\n]/.test(v))v="'"+v;
  return '"'+v.replaceAll('"','""')+'"';
 }
-$('export').onclick=()=>{
+const csvMoney27=v=>v===null?'':(v<0n?'-':'')+money(v<0n?-v:v).slice(1).replaceAll(',','');
+$('diffCsv27').onclick=async()=>{
+ if(!await release27())return;
+ const a=calc(s),d=a.impact,lines=[];
+ function row(values,numeric=[]){
+  lines.push(values.map((v,i)=>numeric.includes(i)?csvCell(csvMoney27(v)):csvCell(v,true)).join(','))
+ }
+ row(['项目',s.name,'状态',a.problems.length?'待复核':'已复核','版本',s.sourceRev||'手工清单']);
+ row(['差额口径','报价减底表，金额单位为元。含税影响按底表顺序逐行替换，以整单计税；税率变动最后计算。']);
+ row(['底表税率',s.expected+'%','报价税率',s.tax+'%']);
+ row(['底表含税','报价含税','含税差额','多报','少报','待复核数']);
+ row([d.baseline,a.total,d.delta,d.delta===null?null:d.increases,d.decreases,a.problems.length],[0,1,2,3,4]);
+ row([]);
+ row(['底表编号','报价行号',...headers27,'核对结果','修正方向']);
+ for(const r of d.rows)row([r.k<0?'':printId27(r.k),r.i<0?'':r.i+1,r.name,r.left,r.right,r.change,r.gross,r.kind,r.detail],[3,4,5,6]);
+ row(['合计','','',d.baseNet,a.net,diff27(a.net,d.baseNet),d.delta],[3,4,5,6]);
+ if(a.problems.length){row([]);row(['待复核事项']);for(const p of a.problems)row([p.text])}
+ if(s.revisions27?.length){
+  row([]);row(['修正时间','操作','修正前含税','修正后含税','含税变动','详情']);
+  for(const r of s.revisions27)row([clock27(r.time),r.label,cash27(r.before),cash27(r.after),cash27(r.diff),r.detail],[2,3,4])
+ }
+ const u=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=u;link.download='尺方-报价差异与修正记录.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
+ notify('已导出差异表与修正记录 · '+(a.problems.length?'待复核':'已复核'))
+};
+$('export').onclick=async()=>{
+ if(!await release27())return;
  const a=calc(s);
  if(a.total===null||a.problems.length){
   notify(!s.quote.length||!s.base.length?'请先完成底表和报价明细，暂不能导出。':'还有 '+a.problems.length+' 处待复核，已暂停导出正式报价。');
@@ -847,23 +1173,39 @@ sheet.onchange=async()=>{
   if(previous!==JSON.stringify(s))throw Error('读取期间报价已变更，请重新选择文件。');
   const next={...s,[target]:rows};
   if(target==='base'){
-   delete next.pricing;delete next.proposalKeys;
+   delete next.pricing;delete next.proposalKeys;delete next.sourceRev;delete next.printItems;
    const rate=s.expected.trim()||'0';
    const baseCheck=calc({...next,quote:rows,tax:rate,expected:rate,given:'',written:'',name:'导入核对'});
    if(baseCheck.problems.length)throw Error('请先修正底表或底表税率。'+baseCheck.problems[0].text)
   }
   const field=target==='base'?'底表':'报价明细';
   if(!confirm('确认用 '+rows.length+' 行物料替换'+field+'？\n第一行　'+rows[0].join(' / ')+'\n项目名、税率和原单金额保留。'))return;
-  s=next;mode=target;draw();notify('已载入 '+rows.length+' 行'+field+'，请核对税率与差异',previous)
+  s=next;mode=target;remember27(previous,'导入'+field+' · '+rows.length+' 行');draw();notify('已载入 '+rows.length+' 行'+field+'，请核对税率与差异',previous)
  }catch(e){alert(e instanceof TypeError?'无法读取文件，请另存为 UTF-8 CSV。':e.message)}
  finally{sheet.value=''}
 };
+let approvedPrint27=false;
 window.onbeforeprint=paper;
-$('print').onclick=()=>{if(!s.quote.length)return notify('请先录入报价明细。');if(calc(s).problems.length&&!confirm('当前有待复核差异，打印稿将标注为草稿。继续？'))return;paper();window.print()};
+$('print').onclick=async()=>{
+ if(!s.quote.length)return notify('请先录入报价明细。');
+ if(!await release27())return;
+ if(calc(s).problems.length&&!confirm('当前有待复核差异，打印稿将标注为草稿。继续？'))return;
+ approvedPrint27=true;
+ try{paper();window.print()}finally{approvedPrint27=false}
+};
 window.loadBrief=x=>{
  if(!validRows(x.lines)||!validName(x.title,34)||!validName(x.tax,6)||x.lines.some(r=>!unitSuffix.test(r[1])||r.some(v=>v!==v.trim()))||!/^\d{1,15}$/.test(x.cents))throw Error('交接单字段无效，请重新生成提案。');
- let next={...blankQuote(),pricing:'proposal',proposalKeys:x.lines.map(itemKey),name:x.title,tax:x.tax,expected:x.tax,base:x.lines,quote:x.lines.map(r=>r.slice())};
- let value=calc(next);if(value.problems.length||String(value.total)!==x.cents)throw Error('报价校验失败，请重新生成提案。');
+ const next={...blankQuote(),pricing:'proposal',proposalKeys:x.lines.map(itemKey),name:x.title,tax:x.tax,expected:x.tax,base:x.lines.map(r=>r.slice()),quote:x.lines.map(r=>r.slice()),sourceRev:x.sourceRev??''};
+ if(x.printItems!==undefined){
+  if(!validPrint27(x.printItems)||x.printItems.some(item=>{
+   const i=Number(item.id.slice(1))-1,row=x.lines[i];
+   return !row||item.id!==printId27(i)||row[1].replace(unitSuffix,'')!==item.material||row[0].replace(/^\d{2} /,'')!==item.name||
+    !isPiece(row[1])&&(decimal(row[2],3,99999999)!==BigInt(item.w)||decimal(row[3],3,99999999)!==BigInt(item.h))
+  }))throw Error('印刷清单与底表不符，请重新生成提案。');
+  next.printItems=structuredClone(x.printItems)
+ }
+ if(!validState(next))throw Error('交接单版本或明细无效，请重新生成提案。');
+ const value=calc(next);if(value.problems.length||String(value.total)!==x.cents)throw Error('报价校验失败，请重新生成提案。');
  let prev=JSON.stringify(s);s=next;mode='quote';draw();notify('已载入提案，含税总额一致',prev);
 };
 draw()
@@ -895,6 +1237,18 @@ function guide(){
 }
 line.append(button('操作指南','hint',guide));
 const actions=document.querySelector('header .buttons:last-child');
+function scope(x){
+ const projectId=window.cfDB?.project;
+ if(x.projectId&&x.projectId!==projectId)throw Error('交接单属于其他项目，请切换到对应项目。');
+ if(x.sourceRev&&!/^[A-Za-z0-9_-]{1,80}$/.test(x.sourceRev))throw Error('提案版本无效。');
+ return {...x,projectId}
+}
+async function saved(x){
+ await cfDB.pending;
+ if(cfDB.message)throw Error(cfDB.message);
+ if(!await cfDB.checkSource(x.sourceRev))throw Error('提案版本已变更或项目已锁定。请刷新工作台后重新交接。');
+ return x
+}
 function validateSite(x){
  if(x?.format!=='CF-SITE-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||/[\r\n\x00]/.test(x.title)||!Array.isArray(x.points)||!x.points.length||x.points.length>10)throw Error('施工交接单无效。');
  const seen=new Set();
@@ -902,37 +1256,45 @@ function validateSite(x){
   if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>40||/[\r\n\x00]/.test(r.name)||seen.has(r.name.trim())||typeof r.ref!=='string'||r.ref.length>250000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(r.ref))throw Error('缺少有效点位示意图，或点位名称重复。');
   const name=r.name.trim();seen.add(name);return {name,ref:r.ref}
  });
- return {format:'CF-SITE-1',title:x.title.trim(),points}
+ return scope({format:'CF-SITE-1',title:x.title.trim(),points,projectId:x.projectId,sourceRev:x.sourceRev||''})
 }
 function check(x){
- if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return x
+ if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return scope(x)
 }
 window.acceptCF=async x=>{
- try{await window.ready27;await window.ready28;
+ try{await window.ready27;await window.ready28;await cfDB.ready;
+ if(n===29)return await window.loadPrintBrief(await saved(scope(x)));
  const site=x?.format==='CF-SITE-1';
  if(n===27&&site)throw Error('施工交接单不含价格，请导入报价交接单。');
- x=site?validateSite(x):check(x);
+ x=await saved(site?validateSite(x):check(x));
  const quantity=site?x.points.length:x.lines.length;
  const msg=site?' 个点位和参考示意图':n===28?' 个点位（不带图，建议改用施工交接单）':' 个报价点位';
- if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'点位与照片，请先导出原进度。')))return false;
- await window.loadBrief(x);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
+ if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'清单。同名同图点位保留，变更或移除点位的原验收失效。更换项目会清空旧记录。')))return false;
+ if(await window.loadBrief(x)===false)return false;await cfDB.pending;if(cfDB.message)throw Error(cfDB.message);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
 };
 if(n===26){
  function siteButton(title,id,go){
   const b=button(title,id,async()=>{
    b.disabled=true;b.textContent='制作点位图…';
    try{
-    const x=validateSite(await window.siteData());
+    const x=await saved(validateSite(await window.siteData()));
     if(go){if(!window.frameElement?.hidden)parent.jump(28,x)}
     else saveFile('尺方-施工交接单.json',JSON.stringify(x),'application/json')
    }catch(e){alert(e.message)}finally{b.textContent=title;b.disabled=false}
   });
   b.title='包含各点位的独立设计示意，不含场地原图和报价';return b
  }
- if(suite)actions.append(button('转到报价 →','send27',()=>{try{parent.jump(27,check(window.briefData()))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
- actions.append(button('导出报价交接单','pass',()=>{try{const x=check(window.briefData());saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
+ if(suite)actions.append(button('转到报价 →','send27',async()=>{try{parent.jump(27,await saved(check(window.briefData())))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
+ actions.append(button('导出报价交接单','pass',async()=>{try{const x=await saved(check(window.briefData()));saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
  const shortcut=el('div','','direct');shortcut.className='buttons';for(let [id,name] of [['out','看效果 ↓'],['map26','点位图 ↓'],['bill26','物料报价 ↓']])shortcut.append(button(name,'',()=>by(id).scrollIntoView()));document.querySelector('.title .buttons').append(shortcut)
 }
+if(suite&&(n===26||n===27))actions.append(button('转到印刷 →','send29',async()=>{
+ try{
+  await cfDB.pending;
+  const x=await saved(scope(n===26?window.printData26():window.printData27()));
+  parent.jump(29,{...x,from:n})
+ }catch(e){alert(e.message)}
+}));
 if(n===27||n===28){
  const input=el('input','','importCF');input.type='file';input.accept='.json';input.hidden=true;actions.append(button('导入交接单','receive',()=>input.click()),input);
  input.onchange=async()=>{let f=input.files[0];if(!f)return;try{if(f.size>(n===28?2600000:20000))throw Error();await window.acceptCF(JSON.parse(await f.text()))}catch{alert('交接单损坏或格式不正确。')}input.value=''}
@@ -942,7 +1304,7 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  if(n===28&&!by('tabs').children.length)return alert('请等点位加载完成。');const ctx=el('textarea','');ctx.rows=5;ctx.style.width='100%';ctx.value=n===26?['场地宽、深、高（米） '+['w','h','z'].map(k=>by(k).value).join(' × '),by('n').value+' 人',by('brief').value,window.seatBrief26?.()||'',by('theme').selectedOptions[0].text].join('\n'):[...by('tabs').children].map(b=>b.textContent).join('，');
  if(n===28)ctx.readOnly=true;
  const info=el('p','点击生成会把上框文字发送给外部模型。请先移除报价、个人信息及未经授权的内容。系统不会随文字附加现场照片。'),out=el('div','','assistOut');
- const run=async kind=>{if(!ctx.value.trim())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
+ const run=async kind=>{if(!ctx.value.trim()||!await cfDB.checkExternal())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
  try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
  if(data.pic){
  const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))

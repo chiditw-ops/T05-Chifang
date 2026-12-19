@@ -484,17 +484,366 @@ function jpeg29(a,w,h,source=false){
  }
  return false
 }
+// The artwork and print specification together identify a production revision.
+// Quantity is recorded per issue; changing it never authorizes a second first run.
+function printKey29(d){
+ return JSON.stringify([d.id.toLowerCase(),d.artHash||'',+d.w,+d.h,+d.b,d.m.trim(),...(d.panel?[d.panel]:[])])
+}
+// Work in hundredths of a millimetre. Cumulative cuts keep the outer size exact,
+// even when a width cannot be divided into equal hundredths.
+function px29(length,b){return Math.ceil((+length+2*b)*300/25.4-1e-8)}
+function planTiles29(d){
+ const w=Math.round(+d.w*100),h=Math.round(+d.h*100),b=+d.b;
+ const single={d,rows:1,cols:1,count:1};
+ if(issues(d).b||![d.w,d.h].every(v=>/^\d{1,7}(\.\d{1,2})?$/.test(v)&&+v>=40))return single;
+ if(w<=100000&&h<=100000&&px29(d.w,b)*px29(d.h,b)<=36000000)return single;
+ // Leave pixel headroom for the rounding of the artwork at each seam.
+ let plan;
+ const first=Math.ceil(w/100000),end=Math.min(first*6,Math.floor(w/4000));
+ for(let cols=first;cols<=end;cols++){
+  const width=Math.ceil(w/cols)/100;
+  const maxHeight=Math.min(100000,Math.floor((Math.floor(35000000/px29(width,b))*25.4/300-2*b)*100));
+  const rows=Math.ceil(h/maxHeight),count=rows*cols;
+  if(maxHeight>=4000&&Math.floor(h/rows)>=4000&&(!plan||count<plan.count))plan={d,rows,cols,count}
+ }
+ if(!plan)throw Error(d.id+' 无法按当前规格分幅，请复核原尺寸。');
+ return plan
+}
+function panelRows29({d,rows,cols,count},start=0){
+ if(count===1)return [d];
+ const cut=(n,i,total)=>Math.round(Math.round(n*100)*i/total)/100;
+ const pad=i=>String(i).padStart(2,'0');
+ const output=[];
+ for(let n=start;n<Math.min(start+50,count);n++){
+  const row=Math.floor(n/cols)+1,col=n%cols+1;
+  const x=cut(d.w,col-1,cols),y=cut(d.h,row-1,rows);
+  const x2=cut(d.w,col,cols),y2=cut(d.h,row,rows);
+  const suffix='-R'+pad(row)+'C'+pad(col);
+  const panel={id:d.id,w:+d.w,h:+d.h,row,col,rows,cols,x,y,x2,y2};
+  output.push({...d,id:d.id.slice(0,24-suffix.length)+suffix,w:String(fmt(x2-x)),h:String(fmt(y2-y)),panel})
+ }
+ return output
+}
+function panelLabel29(p){
+ return p.id+' 原尺寸 '+p.w+' × '+p.h+' mm，'+p.rows+' 行 × '+p.cols+' 列，第 '+p.row+' 行 '+p.col+' 列。净裁左上 ('+p.x+', '+p.y+') 至右下 ('+p.x2+', '+p.y2+') mm'
+}
+function panelTable29(rows){
+ const table=[['原编号','原宽mm','原高mm','分幅稿编号','行','列','共行','共列','成品宽mm','成品高mm','净裁左X','净裁上Y','净裁右X','净裁下Y','含出血左X','含出血上Y','含出血右X','含出血下Y','单边出血mm','至少宽px','至少高px','数量','拼版要求']];
+ for(const {id,w,h,b,qty,panel:p} of rows){
+  if(!p)continue;
+  table.push([p.id,p.w,p.h,id,p.row,p.col,p.rows,p.cols,w,h,p.x,p.y,p.x2,p.y2,
+   fmt(p.x-b),fmt(p.y-b),fmt(p.x2+(+b)),fmt(p.y2+(+b)),b,px29(w,b),px29(h,b),qty,
+   '原图左上为原点，向右向下为正，单位 mm。内缝延用相邻画面，外沿延展出血。按净裁线对接，无搭接。'])
+ }
+ return '\uFEFF'+table.map(row=>row.map(x=>'"'+(/^[=+@-]/.test(x)&&typeof x==='string'?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+function printInfo29(d,history){
+ const records=history.filter(x=>x.id.toLowerCase()===d.id.toLowerCase()&&x.state!=='void');
+ const key=printKey29(d),last=records.at(-1);
+ const same=records.filter(x=>x.key===key);
+ const version=same[0]?.version||records.reduce((m,x)=>Math.max(m,x.version),0)+1;
+ const ok=same.filter(x=>x.state==='confirmed');
+ return {version,issued:!!ok.length,stale:!!last&&last.key!==key,
+   pending:records.some(x=>x.state==='pending'),previous:last?.version,
+   units:ok.reduce((n,x)=>n+x.qty,0),ppi:dpi(d)}
+}
+function unitCount29(v){return /^[1-9]\d{0,5}$/.test(String(v))}
+function printCSV29(title,log){
+ const cell=s=>{let t=String(s??'').replace(/[\r\n\t]/g,' ');if(/^\s*[=+\-@＝＋－＠]/u.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
+ const rows=[['订单','批次号','发起时间','物料编号','名称','版本','操作','数量','原因','状态','确认时间','宽mm','高mm','出血mm','材质','有效ppi','文件名','原稿 SHA-256','来源版本']];
+ for(const x of log)rows.push([x.title||title,x.batch,x.at,x.id,x.name,'V'+x.version,x.type,x.qty,x.reason,
+  ({pending:'待确认',confirmed:'已确认',void:'未收到，已作废'})[x.state],x.confirmedAt,x.w,x.h,x.b,x.m,x.ppi,x.file,x.artHash,x.sourceRev]);
+ return '\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')
+}
+
+
 if(typeof document!=='undefined'){
  let items=designs(),source='',busy=false,failure='',zoomed=null;
  let featured=null,showPdf=true,batchNumber=0;
  const MB=1024*1024;
  const say=(text,err=false)=>{$('feedback').textContent=text;$('feedback').className=err?'bad':''};
- const clear=d=>{delete d.asset;delete d.file;if(d.img)URL.revokeObjectURL(d.img.url);if(d.img?.raw)URL.revokeObjectURL(d.img.raw);delete d.img;delete d.failed;delete d.i;delete d.name};
- function store29(parts=[]){
-  if(!cfDB.enabled)return Promise.resolve();
-  const value=items.length?{source,failure,items:items.map(({img,...row})=>row)}:null;
-  return cfDB.save(value,parts).catch(e=>say(e.message,true))
+ const clear=d=>{delete d.asset;delete d.file;if(d.img)URL.revokeObjectURL(d.img.url);if(d.img?.raw)URL.revokeObjectURL(d.img.raw);delete d.img;delete d.failed;delete d.i;delete d.artHash};
+ let title='',sourceRev='',sourceBlocked=false,log29=[],activeIssue=null;
+ const digest29=async file=>{
+  if(!crypto.subtle)throw Error('请用本机工作台打开以核验原稿版本');
+  const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+ };
+ const info=d=>printInfo29(d,log29);
+ const pending29=()=>log29.filter(x=>x.state==='pending');
+ const productionProblem=d=>reason(d)||(!unitCount29(d.qty)?'数量须为 1–999999 的整数':!d.artHash?'请重新导入原稿':null);
+ function summary29(){
+  const state=items.map(info),confirmed=log29.filter(x=>x.state==='confirmed');
+  return {ready:items.filter(d=>!productionProblem(d)).length,total:items.length,
+   issued:state.filter(p=>p.issued).length,stale:state.filter(p=>p.stale).length,pending:pending29().length,
+   units:confirmed.reduce((n,x)=>n+x.qty,0),reprints:confirmed.filter(x=>x.type==='补印').length}
  }
+ function payload29(){
+  return items.length?{title,sourceRev,source,failure,log29,printSummary:summary29(),
+    items:items.map(({img,...row})=>({...row,...info({...row,img})}))}:null
+ }
+ async function commit29(parts=[]){
+  if(cfDB.enabled)await cfDB.save(payload29(),parts)
+ }
+ function store29(parts=[]){
+  return commit29(parts).then(()=>true).catch(e=>{say(e.message,true);return false})
+ }
+ const showAlert29=()=>{
+  const s=summary29(),warn=$('productionWarning');
+  warn.hidden=!sourceBlocked&&!s.stale&&!s.pending;
+  warn.textContent=sourceBlocked?'上游已更新，暂停出片。请从最新方案或报价重新转入并核对。':
+   s.pending?'有 '+s.pending+' 份文件待确认，请核实是否已收到，避免重复出片。':
+   s.stale+' 项已变更。旧版文件请停用，新版出片前须重新核对。'
+ };
+ function productionUI(){
+  const s=summary29();
+  $('production29').hidden=!items.length;
+  $('prodStats').textContent='当前版已确认 '+s.issued+' / '+s.total+' 项 · 累计确认 '+s.units+' 件 · 补印 '+s.reprints+' 项次';
+  $('pending29').hidden=!s.pending;
+  $('exportLog29').disabled=!log29.length;
+  $('exportSpec29').disabled=items.some(d=>!valid(d));
+  $('exportPanels29').hidden=$('panelTip29').hidden=!items.some(d=>d.panel);
+  $('exportPanels29').disabled=items.some(d=>d.panel&&!unitCount29(d.qty));
+  $('add29').disabled=items.length>=50||busy||!!s.pending;
+  $('batchTitle').value=title;
+  $('logToggle').textContent='出片记录 · '+log29.length;
+  showAlert29();
+  $('history29').replaceChildren();
+  for(const x of [...log29].reverse()){
+   const row=document.createElement('div'),item=items.find(d=>d.id.toLowerCase()===x.id.toLowerCase());
+   const old=!item||x.key!==printKey29(item);
+   row.className='log29';
+   const append=(tag,text)=>{const elm=document.createElement(tag);elm.textContent=text;row.append(elm)};
+   append('b',x.id+' · V'+x.version+'　'+x.type+' '+x.qty+' 件');
+   append('span',(old?'旧版 · ':'')+({pending:'待确认',confirmed:'已确认',void:'作废'})[x.state]);
+   append('small',new Date(x.at).toLocaleString('zh-CN',{hour12:false})+'　'+x.w+' × '+x.h+' mm · 出血 '+x.b+' mm · '+x.m+' · '+x.ppi+' ppi'+(x.reason?'　'+x.reason:''));
+   $('history29').append(row)
+  }
+  if(!log29.length)$('history29').textContent='尚未出片。只有确认收到的文件计入件数。'
+ }
+ function setSource29(rev){
+  sourceRev=rev??'';sourceBlocked=false
+ }
+ window.printSourceChanged=rev=>{
+  if(sourceRev!==''&&String(rev)!==String(sourceRev)){sourceBlocked=true;stats()}
+ };
+ async function canIssue29(){
+  if(cfDB.enabled){
+   await cfDB.pending;
+   if(cfDB.message)throw Error('本机项目库尚未保存，请先解决保存问题。'+cfDB.message)
+  }
+  if(sourceBlocked||(sourceRev!==''&&await cfDB.checkSource?.(sourceRev)===false)){
+   sourceBlocked=true;throw Error('上游版本已改变，请从最新方案重新转入。')
+  }
+ }
+ function actionFailed29(message){
+  say(message,true);if($('proof').open||$('release29').open||$('receipt29').open)alert(message)
+ }
+ // Reserve a batch in SQLite first. A file dialog cannot prove that a download
+ // completed. Only a subsequent receipt acknowledgement counts as issued.
+ async function issue29(rows,mode,extra=null){
+  if(!checkUnlocked()||!rows.length)return;
+  if(pending29().length)return receipt29();
+  if(sourceBlocked)return actionFailed29('上游版本已改变，请从最新项目重新转入。');
+  const bad=rows.find(d=>!items.includes(d)||productionProblem(d));
+  if(bad)return actionFailed29(bad.id+' '+(productionProblem(bad)||'已移除'));
+  const duplicate=rows.some(d=>info(d).issued),old=rows.some(d=>info(d).stale);
+  if(!extra&&(duplicate||old))return release29(rows,mode);
+  if(extra&&(extra.keys.some((k,i)=>k!==printKey29(rows[i]))||extra.ticket!==batchNumber))return actionFailed29('订单已变更，请重新核对。');
+  if(duplicate&&(!extra?.reason||!unitCount29(extra.qty)||rows.length!==1))return actionFailed29('同版本已出片，请单独填写补印原因和数量。');
+  lock(true);let staged=false,prepared=false;
+  const prior=log29;
+  try{
+   const parts=rows.map(d=>[d.id+'.pdf',pdf(d)]);
+   if(mode==='zip'&&rows.some(d=>d.panel))parts.push(['分幅拼版表.csv',utf(panelTable29(rows))]);
+   const data=mode==='zip'?zip(parts):parts[0][1];
+   const batch=new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0');
+   const at=new Date().toISOString(),current=rows.map(d=>({
+    title,sourceRev,batch,at,id:d.id,name:d.name||'',key:printKey29(d),artHash:d.artHash,
+    version:info(d).version,w:d.w,h:d.h,b:d.b,m:d.m,ppi:dpi(d),file:d.file,
+    type:duplicate?'补印':'首印',qty:duplicate?Number(extra.qty):Number(d.qty),
+    reason:duplicate?extra.reason:'',state:'pending'
+   }));
+   await canIssue29();
+   log29=prior.concat(current);staged=true;
+   await commit29();
+   prepared=true;
+   if(sourceBlocked)throw Error('上游版本已改变，本次未发出。');
+   if(mode==='print'){
+    const url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
+    try{
+     const tab=window.open(url,'_blank');
+     if(tab){try{tab.opener=null}catch{}}
+     else saveFile(parts[0][0],data,'application/pdf')
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),180000)}
+   }else if(mode==='zip')saveFile('印刷文件.zip',data,'application/zip');
+   else saveFile(parts[0][0],data,'application/pdf');
+   say('已发起 '+rows.length+' 份 PDF 输出，请确认是否收到。');
+   if($('release29').open)$('release29').close();
+   receipt29()
+  }catch(e){
+   if(staged&&!prepared)log29=prior;
+   if(prepared){if($('release29').open)$('release29').close();receipt29()}
+   actionFailed29('未确认出片。'+(e.message||'请重试。'))
+  }finally{lock(false);draw()}
+ }
+ function receipt29(){
+  const pending=pending29();if(!pending.length)return;
+  $('receiptText').textContent='批次 '+pending[0].batch+'，共 '+pending.length+' 份 PDF，'+pending.reduce((n,r)=>n+r.qty,0)+' 件。请核对文件是否已下载或在新窗口打开。';
+  if(!$('receipt29').open)$('receipt29').showModal()
+ }
+ async function finish29(state){
+  if(busy||!pending29().length)return;
+  if(state==='void'&&!confirm('确认未收到文件？本批将作废、不计入生产量，并允许重新出片。'))return;
+  lock(true);const prev=log29;
+  try{
+   const confirmedAt=new Date().toISOString();
+   log29=log29.map(x=>x.state==='pending'?{...x,state,confirmedAt}:x);
+   await commit29();
+   $('receipt29').close();
+   say(state==='confirmed'?'已确认文件并登记出片。再次出片需要填写补印原因。':'已记录本批作废，可重新出片。')
+  }catch(e){
+   log29=prev;actionFailed29('未能登记，请勿重复出片。'+e.message)
+  }finally{draw();lock(false);if($('proof').open)switchView(showPdf)}
+ }
+ function release29(rows,mode){
+  const fresh=rows.filter(d=>!info(d).issued);
+  if(rows.length>1&&!fresh.length){
+   alert('本批当前版本均已出片。需要补印时，请在对应物料旁选择「补印」。');return
+  }
+  const stopDuplicate=rows.length>1&&fresh.length<rows.length;
+  if(stopDuplicate)rows=fresh;
+  const repeat=rows.length===1&&info(rows[0]).issued;
+  const warnings=rows.filter(d=>info(d).stale);
+  activeIssue={rows,mode,repeat,ticket:batchNumber,keys:rows.map(printKey29)};
+  $('releaseTitle').textContent=repeat?'同版补印':stopDuplicate?'跳过已出片物料':'确认新版规格';
+  $('releaseText').textContent=[
+   stopDuplicate?'只为未出片的 '+fresh.length+' 项生成 PDF。':'',
+   ...warnings.map(d=>d.id+' 由 V'+info(d).previous+' 切换至 V'+info(d).version+'，请停用先前文件并复核 '+d.w+' × '+d.h+' mm、出血 '+d.b+' mm 和 '+d.m+'。'),
+   repeat?rows[0].id+' · V'+info(rows[0]).version+' 已确认 '+info(rows[0]).units+' 件。若未收到请先核对下载记录。':''
+  ].filter(Boolean).join('\n');
+  $('repeat29').hidden=!repeat;
+  $('extraReason').value='';$('extraCount').value='';
+  $('releaseConfirm').textContent=repeat?'确认补印':'已核对，继续出片';
+  $('release29').showModal()
+ }
+ $('releaseConfirm').onclick=()=>{
+  const x=activeIssue;if(!x||busy)return;
+  const qty=$('extraCount').value,reason=$('extraReason').value.trim();
+  if(x.repeat&&(!unitCount29(qty)||!reason)){alert('请填写补印原因和 1–999999 的整数数量。');return}
+  issue29(x.rows,x.mode,{...x,qty,reason})
+ };
+ $('releaseCancel').onclick=()=>$('release29').close();
+ $('receiptLater').onclick=()=>$('receipt29').close();
+ $('receiptOK').onclick=()=>finish29('confirmed');
+ $('receiptVoid').onclick=()=>finish29('void');
+ $('pending29').onclick=receipt29;
+ $('exportLog29').onclick=()=>saveFile('出片记录.csv',printCSV29(title,log29),'text/csv;charset=utf-8');
+ $('exportPanels29').onclick=()=>saveFile('分幅拼版表.csv',panelTable29(items),'text/csv;charset=utf-8');
+ $('exportSpec29').onclick=()=>saveFile('尺寸表.csv',sheet(items),'text/csv;charset=utf-8');
+ $('batchTitle').onchange=()=>{title=$('batchTitle').value.trim()||source;$('batchTitle').value=title;store29()};
+ function replacementOK(message,keep=false){
+  if(pending29().length){receipt29();return false}
+  return !items.length||confirm(message+(!keep&&log29.length?' 出片记录也会更换，请先导出记录。':''))
+ }
+ async function chooseTiles29(list){
+  const plans=list.map(planTiles29),total=plans.reduce((n,p)=>n+p.count,0);
+  let rows;
+  if(total<=50)rows=plans.flatMap(p=>panelRows29(p));
+  else{
+   const modal=$('tiles29'),options=$('tileOptions29'),accept=$('acceptTiles29');
+   options.replaceChildren();
+   const picks=plans.map(p=>{
+    const {d,count,rows,cols}=p;
+    const group=document.createElement('div'),label=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';box.value=d.id;
+    label.append(box,d.id+' '+d.name+' · '+d.w+' × '+d.h+' mm · '+rows+' 行 × '+cols+' 列，共 '+count+' 幅');
+    group.append(label);
+    const page=document.createElement('select');
+    if(count>50){
+     const pages=Math.ceil(count/50);
+     page.setAttribute('aria-label',d.id+' 分幅批次');
+     if(pages>1000){
+      label.append('。单项超过 5 万幅，请检查计量单位或分单。');box.disabled=true
+     }else{
+      for(let i=0;i<count;i+=50)page.add(new Option('第 '+(i+1)+'–'+Math.min(count,i+50)+' 幅',String(i)));
+      group.append(page)
+     }
+    }
+    options.append(group);
+    return {box,p,page}
+   });
+   function chosen(){return picks.filter(x=>x.box.checked).map(x=>({plan:x.p,start:+x.page.value}))}
+   function countSelection(){
+    const n=chosen().reduce((sum,x)=>sum+Math.min(x.plan.count-x.start,50),0);
+    $('tileCount29').textContent='已选 '+n+' / 50 幅'+(n>50?'，请减少所选物料':'');
+    accept.disabled=n<1||n>50
+   }
+   options.onchange=countSelection;countSelection();
+   const selected=await new Promise(resolve=>{
+    modal.onclose=()=>resolve(modal.returnValue==='accept'?chosen():null);
+    modal.returnValue='';
+    $('cancelTiles29').onclick=()=>modal.close();
+    accept.onclick=()=>modal.close('accept');
+    modal.showModal()
+   });
+   if(!selected)return null;
+   rows=selected.flatMap(x=>panelRows29(x.plan,x.start))
+  }
+  if(new Set(rows.map(d=>d.id.toLowerCase())).size!==rows.length)throw Error('分幅编号重叠，请缩短或更改原物料编号。');
+  return rows
+ }
+ function validateBrief29(brief){
+  if(!Array.isArray(brief?.items)||!brief.items.length||brief.items.length>200)throw Error('需要 1–200 项印刷品，请检查转入清单。');
+  const seen=new Set();
+  return brief.items.map(x=>{
+   const d={id:String(x.id??'').trim(),name:String(x.name??'').trim().slice(0,70),
+    w:String(x.w??''),h:String(x.h??''),b:String(x.bleed??3),m:String(x.material??'').trim(),qty:x.qty??1};
+   const key=d.id.toLowerCase();
+   if(issues(d).id||seen.has(key))throw Error('编号不合规或重复，请核对「'+d.id+'」。');
+   seen.add(key);return d
+  })
+ }
+ window.loadPrintBrief=async brief=>{
+  await window.ready29;
+  if(busy||pending29().length){say('请先完成当前操作或确认出片记录。',true);return false}
+  try{
+   lock(true);
+   const next=await chooseTiles29(validateBrief29(brief));
+   if(!next)return false;
+   const label=String(brief.title||'印刷订单').trim().slice(0,80);
+   const reuse=!!items.length&&(title===label||source==='项目转入 · '+label||!!(sourceRev&&brief.sourceRev===sourceRev));
+   if(items.length&&!replacementOK(reuse?'更新印刷清单？本批以外的稿件将移除。保留相同编号且分幅位置不变的稿件及本订单的历史出片记录。':'替换当前订单和配图？',reuse))return false;
+   if(reuse){
+    for(const d of next){
+     const prior=items.find(q=>q.id.toLowerCase()===d.id.toLowerCase());
+     if(prior&&JSON.stringify(prior.panel)===JSON.stringify(d.panel)&&(!d.panel||+prior.b===+d.b))for(const key of ['file','asset','artHash','img'])if(prior[key]!=null)d[key]=prior[key]
+    }
+   }
+   const before={items,title,sourceRev,source,log29,failure,sourceBlocked};
+   items=next;source='项目转入 · '+label;title=label;setSource29(brief.sourceRev);failure='';
+   if(!reuse)log29=[];
+   try{await commit29()}catch(e){
+    ({items,title,sourceRev,source,log29,failure,sourceBlocked}=before);throw e
+   }
+   for(const old of before.items)if(old.img&&!items.some(d=>d.img===old.img))clear(old);
+   featured=null;batchNumber++;draw();say('已转入 '+items.length+' 项，请核对尺寸、数量和材质。');return true
+  }catch(e){say(e.message,true);return false}
+  finally{lock(false)}
+ };
+ $('add29').onclick=()=>{
+  if(busy||pending29().length||items.length>=50)return;
+  $('newCode').value='';$('newName').value='';$('new29').showModal()
+ };
+ $('cancelNew29').onclick=()=>$('new29').close();
+ $('saveNew29').onclick=()=>{
+  const d={id:$('newCode').value.trim(),name:$('newName').value.trim(),w:'210',h:'297',b:'3',m:'250g 铜版纸',qty:1};
+  if(issues(d).id||items.some(x=>x.id.toLowerCase()===d.id.toLowerCase())){alert('请输入有效且不重复的物料编号。');return}
+  if(!items.length){source='手工录入';title='印刷订单';setSource29('')}
+  items.push(d);$('new29').close();draw();store29();$('list').lastElementChild.scrollIntoView({block:'center'})
+ };
+
+
  async function restore29(){
   if(!cfDB.enabled)return;
   const value=await cfDB.ready;
@@ -502,30 +851,43 @@ if(typeof document!=='undefined'){
   lock(true);
   try{
    if(!Array.isArray(value.items)||value.items.length>50)throw Error('订单资料异常');
-   items=value.items;source=value.source;failure=value.failure;
+   items=value.items;source=value.source||'';failure=value.failure||'';
+   title=value.title||source;setSource29(value.sourceRev);log29=Array.isArray(value.log29)?value.log29:[];
+   for(const d of items)d.qty??=1;
    for(const d of items)if(d.asset){
     const blob=await cfDB.file(d.asset);
-    d.img=await readArt(new File([blob],d.file,{type:blob.type}))
+    d.img=await readArt(new File([blob],d.file,{type:blob.type}));
+    const actual=await digest29(blob);
+    if(d.artHash&&actual!==d.artHash)throw Error('稿件校验失败，请核对 '+d.id);
+    d.artHash=actual
    }
    say('已恢复上次订单及配图。')
   }catch(e){failure='未完整读取订单，请刷新核实。';say(failure+e.message,true)}
   finally{draw();lock(false)}
  }
  function switchBatch(list,label,err=''){
-  batchNumber++;items.forEach(clear);items=list;source=label;failure=err;featured=null;draw();
+  batchNumber++;items.forEach(clear);items=list;source=label;failure=err;featured=null;title=label;log29=[];setSource29('');
+  for(const d of items)d.qty??=1;
+  draw();
  }
  function stats(){
-  const ready=items.filter(d=>!reason(d)).length,n=items.length,blocked=!!failure||busy||ready<n||!n;
-  $('checks').textContent=busy?'正在处理文件，请稍候…':failure?'暂停出片 · '+failure:!n?'请先导入尺寸表':'可出片 '+ready+' / '+n+'　'+(ready===n?'规格检查已通过':'还有 '+(n-ready)+' 份需处理');
+  const ready=items.filter(d=>!productionProblem(d)).length,n=items.length,hold=!!pending29().length,blocked=sourceBlocked||hold||!!failure||busy||ready<n||!n;
+  productionUI();
+  $('list').inert=busy||hold;
+  $('batchTitle').disabled=busy||hold;
+  $('sheet').disabled=busy||hold;
+  $('pending29').disabled=busy;
+  for(const id of ['receiptOK','receiptVoid','releaseConfirm'])$(id).disabled=busy;
+  $('checks').textContent=busy?'正在处理文件，请稍候…':hold?'暂停出片 · 待确认收件':sourceBlocked?'暂停出片 · 上游方案有更新':failure?'暂停出片 · '+failure:!n?'请先导入尺寸表':'可出片 '+ready+' / '+n+'　'+(ready===n?'规格检查已通过':'还有 '+(n-ready)+' 份需处理');
   $('checks').classList.toggle('blocked',blocked);
   $('summary29').textContent=blocked?'整批暂不可下载，请检查上方提示':'共 '+n+' 份 PDF，按编号命名';
   $('bottomBar').hidden=!n;
   $('all').hidden=!n;
   $('printList').hidden=!n;
   $('all').disabled=busy;$('allBottom').disabled=blocked;
-  $('all').textContent=busy?'处理中…':blocked?'查看待处理项':'批量下载 PDF　↓';
-  $('art').disabled=busy||!n;
-  $('newOrder').disabled=busy||!n;
+  $('all').textContent=busy?'处理中…':hold?'核对收件':blocked?'查看待处理项':'批量下载 PDF　↓';
+  $('art').disabled=busy||hold||!n;
+  $('newOrder').disabled=busy||hold||!n;
   $('emptyOrder').hidden=!!n;
   $('orderCount').textContent=n?'我的订单 · '+ready+' / '+n+' 件可出片':'我的订单';
   for(const btn of $('list').querySelectorAll('.download')){
@@ -534,7 +896,7 @@ if(typeof document!=='undefined'){
   $('sheetNote').textContent=n?source+' · '+n+' 项。导入其他尺寸表可更换订单。':'请用 UTF-8 编码保存 CSV 或 TSV 文件。';
   $('artNote').textContent='按表内编号命名，例如 '+(n?items[0].id:'A01')+'.jpg。';
   $('nextStep').textContent=!n?'配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。':blocked?'已通过 '+ready+' / '+n+' 项，请检查下方提示。':'已通过 '+n+' 项。点缩略图核对裁切，再下载单份 PDF 或整批 ZIP。';
-  $('getOne').disabled=busy||!!failure||!featured||!!reason(featured);
+  $('getOne').disabled=busy||!!failure||!featured||!!productionProblem(featured);
  }
  function lock(value){
   busy=value;
@@ -549,7 +911,7 @@ if(typeof document!=='undefined'){
   return true
  }
  $('newOrder').onclick=()=>{
-  if(busy||!items.length||!confirm('清空当前订单、规格和设计稿？已下载的文件不受影响。'))return;
+  if(busy||!items.length||!replacementOK('清空当前订单、规格和设计稿？已下载的文件不受影响。'))return;
   switchBatch([],'');store29();say('');$('sheet').focus()
  };
  $('blankTable').onclick=()=>saveFile('尺寸表模板.csv',sheet([]),'text/csv;charset=utf-8');
@@ -561,11 +923,23 @@ if(typeof document!=='undefined'){
    if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error('请选择 CSV、TSV 或 TXT 尺寸表。');
    const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
    const next=parseSheet(text);
-   if(items.length&&!confirm('已读入 '+next.length+' 行。要替换当前订单和设计稿吗？请先保存需要的文件。')){
+   const update=items.length>0&&source===f.name;
+   if(!replacementOK(update?'重新导入同名尺寸表？保留同编号的设计稿、数量与历史记录。新订单请先清空。':'已读入 '+next.length+' 行。要替换当前订单和设计稿吗？请先保存需要的文件。',update)){
     say('已取消导入，当前订单保持不变。');return
    }
-   switchBatch(next,f.name);await store29();
-   say('已导入 '+items.length+' 行，请选择同编号图片。')
+   if(update){
+    const previous=items;
+    for(const d of next){
+     const old=previous.find(q=>q.id.toLowerCase()===d.id.toLowerCase());
+     d.qty=old?.qty??1;
+     if(old)for(const k of ['asset','file','img','name','artHash'])if(old[k]!=null)d[k]=old[k]
+    }
+    const prevFailure=failure;failure='';items=next;
+    try{await commit29()}catch(e){items=previous;failure=prevFailure;throw e}
+    for(const old of previous)if(old.img&&!next.some(d=>d.img===old.img))clear(old);
+    batchNumber++;featured=null;draw()
+   }else{switchBatch(next,f.name);if(!await store29())return}
+   say('已导入 '+items.length+' 行，'+(update?'请复核变更的版本和规格。':'请选择同编号图片。'))
   }catch(err){
    const message=err.name==='TypeError'?'无法识别编码，请另存为 UTF-8 CSV 或 TSV。':err.message;
    say(message+(items.length?' 新表未导入，当前订单仍为「'+source+'」。':' 请修改后重新导入。'),true)
@@ -641,7 +1015,7 @@ if(typeof document!=='undefined'){
     say('正在处理 '+(progress.value+1)+' / '+matched.size+'　'+d.id);
     try{
      if(!f)throw Error('多张图对应同一编号，请只选一张');
-     d.img=await readArt(f);good++;
+     d.artHash=await digest29(f);d.img=await readArt(f);good++;
      d.file=f.name;d.asset=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
      parts.push({asset:d.asset,file:f})
     }catch(err){d.failed=err.message;errors.push(d.id+' '+err.message)}
@@ -696,9 +1070,11 @@ if(typeof document!=='undefined'){
   }
   $('fromName').textContent='原稿 · '+d.img.file;
   $('toName').textContent='印刷 · '+d.id+'.pdf';
-  $('stageName').textContent='我的订单';
+  const meta=info(d);
+  $('stageName').textContent='V'+meta.version+' · '+(meta.pending?'待确认':meta.issued?'已确认 '+meta.units+' 件':meta.stale?'规格或稿件变更':'待出片');
+  $('getOne').textContent=meta.issued?'登记补印':'下载这份 PDF';
   $('focusName').textContent=d.id+(d.name?'　'+d.name:'');
-  $('focusSpec').textContent='成品 '+d.w+' × '+d.h+' mm，'+d.m+'。';
+  $('focusSpec').textContent='成品 '+d.w+' × '+d.h+' mm，'+d.m+'。'+(d.panel?panelLabel29(d.panel):'');
   $('pixel29').textContent=d.img.w+' × '+d.img.h+' px　/　有效 '+dpi(d)+' ppi';
   $('focusInfo').textContent='四边各留 '+d.b+' mm 出血，图面为 '+fmt(bw)+' × '+fmt(bh)+' mm。黑线指示裁切位置，白边注明规格。';
   $('focusWarn').hidden=!reason(d);
@@ -706,26 +1082,10 @@ if(typeof document!=='undefined'){
   $('getOne').disabled=busy||!!failure||!!reason(d);
   fitStage()
  }
- function downloadOne(d){
-  if(!d||!checkUnlocked())return;
-  if(reason(d))return alert(d.id+' '+reason(d)+'。'+(dpi(d)<300&&d.img?'请换更清晰的图片，或减小成品尺寸。':'请检查尺寸表和设计稿。'));
-  try{saveFile(d.id+'.pdf',pdf(d),'application/pdf');say('已生成 '+d.id+'.pdf')}
-  catch(e){say('导出失败。'+e.message,true)}
- }
+ function downloadOne(d){if(d)return issue29([d],'single')}
  $('compare').onclick=$('expand').onclick=()=>{if(featured)proof(featured)};
  $('getOne').onclick=()=>downloadOne(featured);$('saveProof').onclick=()=>downloadOne(zoomed);
- function printPDF29(d){
-  if(!d||!checkUnlocked())return;
-  if(reason(d)){alert(d.id+' '+reason(d)+'，暂不能打印。请更换高清稿，或缩小成品尺寸。');return}
-  try{
-   const data=pdf(d),url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
-   // Give the browser's PDF viewer the exact file, never print a screen capture.
-   const tab=window.open(url,'_blank');
-   if(tab){try{tab.opener=null}catch{}}
-   else {saveFile(d.id+'.pdf',data,'application/pdf');say('已下载 '+d.id+'.pdf，请按实际大小打印。')}
-   setTimeout(()=>URL.revokeObjectURL(url),180000)
-  }catch(e){alert('无法预览印刷文件。'+e.message)}
- }
+ function printPDF29(d){if(d)return issue29([d],'print')}
  let rendering29=0;
  async function inspect29(d,printed,btn){
   if(!d||busy||!d.img||!valid(d))return;
@@ -800,6 +1160,7 @@ if(typeof document!=='undefined'){
   decorate($('proof').querySelector('.sheet'),d,showPdf);
   const {bw,bh,W,H}=printGeometry(d);
   $('proofSpec').textContent=showPdf?'成品 '+d.w+' × '+d.h+' mm　单边出血 '+d.b+' mm　图面 '+fmt(bw)+' × '+fmt(bh)+' mm　整页 '+fmt(W)+' × '+fmt(H)+' mm　'+d.m+'　'+dpi(d)+' ppi':d.img.file+'　'+d.img.w+' × '+d.img.h+' px　原稿完整画面';
+  if(d.panel)$('proofSpec').textContent+=' · '+panelLabel29(d.panel);
   $('saveProof').disabled=!!reason(d)||!!failure;
   $('saveProof').textContent=reason(d)||failure?'暂不可下载 · '+(reason(d)||'请检查订单'):'下载 '+d.id+'.pdf';
   fitProof()
@@ -847,13 +1208,22 @@ if(typeof document!=='undefined'){
   displayCollection();$('count').textContent=items.length+' 件';$('origin').textContent=source;$('list').replaceChildren();
   for(const d of items){
    const row=document.createElement('div');row.className='item';
-   row.innerHTML='<div class="thumb" role="button"></div><div><h3>'+esc(d.id)+(d.name?'　'+esc(d.name):'')+'<span class="badge"></span></h3><div class="spec">'+[['w','宽'],['h','高'],['b','出血'],['m','材质']].map(([k,l])=>'<label>'+l+'<input data-key="'+k+'" '+(k==='m'?'':'inputmode="decimal"')+' value="'+esc(d[k])+'"></label>').join('')+'</div><div class="hint"></div></div><button class="inline download">下载 PDF</button>';
+   row.innerHTML='<div class="thumb" role="button"></div><div><h3>'+esc(d.id)+(d.name?'　'+esc(d.name):'')+'<span class="badge"></span><span class="version29"></span></h3><div class="spec">'+[['w','宽'],['h','高'],['b','出血'],['m','材质'],['qty','数量（件）']].map(([k,l])=>'<label>'+l+'<input data-key="'+k+'" '+(k==='m'?'':'inputmode="decimal"')+' value="'+esc(d[k])+'"></label>').join('')+'</div><div class="hint"></div></div><div class="out29"><button class="inline download">下载 PDF</button><button class="remove29">移除物料</button></div>';
    const status=row.querySelector('.badge'),thumb=row.querySelector('.thumb'),hint=row.querySelector('.hint'),fields=[...row.querySelectorAll('input')];
+   if(d.panel){
+    for(const x of fields)if(['w','h','b'].includes(x.dataset.key))x.readOnly=true;
+    row.querySelector('.remove29').textContent='移除该组'
+   }
    const canPreview=()=>valid(d)&&!!d.img;
    thumb.onclick=()=>{if(canPreview())proof(d)};
    thumb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();thumb.click()}};
    function refresh(){
-    const error=reason(d),invalid=issues(d),w=+d.w+2*d.b,h=+d.h+2*d.b;
+    const error=productionProblem(d),invalid=issues(d),w=+d.w+2*d.b,h=+d.h+2*d.b;
+    const state=info(d),version=row.querySelector('.version29');
+    if(!unitCount29(d.qty))invalid.qty='数量须为 1–999999 的整数';
+    version.classList.toggle('old',state.stale);
+    version.textContent='V'+state.version+' · '+(state.pending?'待确认':state.stale?'旧版 V'+state.previous+' 请停用':state.issued?'已确认 '+state.units+' 件':'待出片');
+    row.querySelector('.download').textContent=state.issued?'补印':'下载 PDF';
     status.textContent=(error||'')+(d.img&&valid(d)?(error?' ':'')+dpi(d)+' ppi':'');
     status.className='badge'+(error?' warn':'');
     row.querySelector('.download').dataset.hold=error?'1':'0';
@@ -870,12 +1240,20 @@ if(typeof document!=='undefined'){
     const required='含出血至少 '+Math.ceil(w*300/25.4-1e-8)+' × '+Math.ceil(h*300/25.4-1e-8)+' px';
     const crop=d.img&&valid(d)?100*(1-Math.min(w*d.img.h/(h*d.img.w),h*d.img.w/(w*d.img.h))):0;
     hint.className='hint'+(error||crop>5?' issue':'');
-    hint.textContent=!valid(d)?Object.values(invalid).join('，'):d.failed?d.failed+'，旧稿已移除':d.img?
+    hint.textContent=Object.keys(invalid).length?Object.values(invalid).join('，')+(+d.w>1000||+d.h>1000?'，大幅面请拆幅后再出片':''):d.failed?d.failed+'，旧稿已移除':d.img?
      d.img.file+' · '+d.img.w+' × '+d.img.h+' px'+(error?' · '+required:'')+(crop>1?' · 居中裁去约 '+Math.round(crop)+'%，请核对预览':''):
      error?required:'含出血 '+fmt(w)+' × '+fmt(h)+' mm'
+    if(d.panel)hint.textContent+=' · '+panelLabel29(d.panel)
    }
    for(const x of fields)x.oninput=()=>{d[x.dataset.key]=x.value;featured=d;refresh();displayCollection();stats();if(!failure)say('');store29()};
    row.querySelector('.download').onclick=()=>downloadOne(d);
+   row.querySelector('.remove29').onclick=()=>{
+    if(busy||pending29().length)return;
+    const group=d.panel?items.filter(x=>x.panel?.id===d.panel.id):[d];
+    if(items.length===group.length){$('newOrder').click();return}
+    if(!confirm('移除 '+(d.panel?d.panel.id+' 本批全部 '+group.length+' 幅':d.id)+' 和对应设计稿？已登记的出片记录将保留。'))return;
+    group.forEach(clear);items=items.filter(x=>!group.includes(x));batchNumber++;draw();store29()
+   };
    $('list').append(row);refresh()
   }
   stats()
@@ -883,16 +1261,12 @@ if(typeof document!=='undefined'){
  // 单件检查未通过时禁止整批出片，并定位第一件待处理的物料。
  $('all').onclick=$('allBottom').onclick=()=>{
   if(!checkUnlocked())return;
-  const bad=items.filter(reason);
+  if(pending29().length)return receipt29();
+  const bad=items.filter(productionProblem);
   if(bad.length){
-   alert('请先修正 '+bad.slice(0,6).map(d=>d.id+' '+reason(d)).join('、')+(bad.length>6?' 等 '+bad.length+' 件':''));
+   alert('请先修正 '+bad.slice(0,6).map(d=>d.id+' '+productionProblem(d)).join('、')+(bad.length>6?' 等 '+bad.length+' 件':''));
    $('list').children[items.indexOf(bad[0])].scrollIntoView({block:'center'});return
   }
-  try{
-   const files=items.map(d=>[d.id+'.pdf',pdf(d)]);
-   saveFile('印刷文件.zip',zip(files),'application/zip');
-   say('已生成 '+items.length+' 份印刷文件 · 印刷文件.zip · 按编号命名')
-  }
-  catch(e){say('导出失败。'+e.message+' 请尝试分批输出。',true)}
+  return issue29(items.slice(),'zip')
  };draw();window.ready29=restore29()
 }

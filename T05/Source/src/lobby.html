@@ -65,24 +65,49 @@ iframe{display:block;border:none;width:100%;height:100vh;height:100dvh;backgroun
 }
 @media(max-width:365px){.cards button{padding:10px}.cards b{font-size:14px}#headStatus{font-size:12px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+__PROJECTSTYLE__
 </style></head>
 <body>
 <div id="home">
 <header><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5637c5"/><path d="M9 31V9H31V15H15V31Z" fill="white"/><path fill="#d7ffa1" d="M21 21H31V31H21Z"/></svg><b>尺方</b><span>活动制作工作台</span><small id="headStatus" class="warn" role="status">离线工作区</small></div></header>
 <main>
+<div class="deskbar" id="deskbar" hidden>
+<button id="switchProject" class="ctrl">全部项目　⌄</button><span id="mode"></span>
+<button id="editProject" class="ctrl">项目设置</button><button id="newProject" class="ctrl primary">＋ 新建项目</button></div>
+<div id="syncError" role="alert" hidden></div>
 <div class="hero">
-<div class="intro"><small>活动制作工作台</small><h1>从场地规划<br>到现场交付</h1><p>上传空场照片，规划席位与物料点位。方案确认后，分别交给报价和施工团队。</p><button id="go" onclick="jump(26)">进入场地规划 <span aria-hidden="true">→</span></button></div>
-<img src="__COVER__" alt="AI 生成的会场布置示意图">
+<div class="intro"><small id="projectCode">活动制作工作台</small><h1 id="projectName">从场地规划<br>到现场交付</h1><p id="projectInfo">上传空场照片，规划席位与物料点位。方案确认后，分别交给报价和施工团队。</p><button id="go" onclick="jump(26)">进入场地规划 <span aria-hidden="true">→</span></button></div>
+<div class="cover"><img src="__COVER__" alt="AI 生成的会场布置示意图"><small>AI 生成 · 布置示意</small></div>
 </div>
-<section><h2>项目工具</h2><small>在各工具顶部选择「尺方」返回工作台</small></section>
+<section><h2 id="boardTitle">项目工具</h2><small>在各工具顶部选择「尺方」返回工作台</small></section>
 <div class="cards">
 <button onclick="jump(26)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12L16 6L28 12L16 18Z M4 17L16 23L28 17 M4 22L16 28L28 22"/></svg><i aria-hidden="true">↗</i><b>场地布置提案</b><span>按场地尺寸排座，生成效果图、点位图和物料报价。</span></button>
 <button onclick="jump(27)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4H25V28L21 25L16 28L11 25L7 28Z M12 10H20 M12 16L15 19L20 14"/></svg><i aria-hidden="true">↗</i><b>物料清单与报价</b><span>对照底表检查漏项与规格差异，核算税额和含税总价。</span></button>
 <button onclick="jump(28)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10H10L13 6H19L22 10H28V26H4Z M22 17A6 6 0 1 1 10 17A6 6 0 1 1 22 17 M13 17L15 19L19 15"/></svg><i aria-hidden="true">↗</i><b>施工进度与验收</b><span>比对参考图与现场照片，记录异常点位，导出验收进度。</span></button>
 <button onclick="jump(29)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 10V4H23V10 M9 23H4V10H28V23H23 M9 18H23V28H9Z M20 14H23 M12 22H20"/></svg><i aria-hidden="true">↗</i><b>印刷文件制作</b><span>按编号匹配设计稿，检查出血与分辨率，批量输出 PDF。</span></button>
 </div>
+<div id="hub" hidden>
+<section><h2>交付前检查</h2><div class="actions"><button class="ctrl" id="refreshHub">刷新</button><button class="ctrl" id="exportHub">导出跟进表</button><button class="ctrl" id="printHub">打印项目单</button></div></section>
+<div class="columns">
+<div class="sheet"><h3 id="taskTitle"></h3><div id="taskList"></div><div id="impact" hidden><h3>本次提案变更</h3><div id="diffRows"></div></div></div>
+<div class="sheet"><h3>手机现场回执</h3><p id="fieldInfo"></p><div id="fieldList"></div><button class="ctrl" id="readField">导入回执文件</button><input type="file" id="fieldFile" accept=".json" hidden><details><summary>如何接收手机进度</summary>从提案导出施工交接单，运行 Source 中的 PHONE.cmd，导入交接单后让班组扫码。负责人导出 JSON 回执，再在这里导入。回执仅更新进度摘要，不会覆盖电脑上的照片或签认记录。</details></div>
+</div>
+<details class="journal"><summary>项目变更记录 <span id="logCount"></span></summary><div id="journal"></div></details>
+<p id="footnote">内部项目单 · 金额以报价复核结果为准，照片与出片文件请另存。电子记录仅供内部核对。</p>
+</div>
 <footer id="aiHint"><b id="aiMode">文件处理</b><span id="aiNote">当前以浏览器直接打开。需要自动保存与 AI 辅助时，请启动工作台服务。</span></footer>
-</main></div>
+</main>
+<dialog id="chooser" aria-labelledby="chooserTitle"><div class="row"><h2 id="chooserTitle">项目库</h2><button class="ctrl" data-close>关闭</button></div>
+<input id="searchProject" type="search" placeholder="查找名称、客户或项目编号" aria-label="查找项目"><label class="row check"><input type="checkbox" id="pastOnly">仅显示已归档项目</label><div id="projectList"></div></dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="projectForm"><h2 id="editorTitle">新建项目</h2>
+<label>项目名称<input maxlength="34" id="pname" required placeholder="例如　江岸春季发布会"></label>
+<label>客户或团队<input maxlength="48" id="pclient" placeholder="选填"></label>
+<label>交付日<input type="date" id="pdue"></label>
+<label class="row check"><input id="pprivate" type="checkbox" checked>仅本机处理，禁止调用外部模型</label>
+<p>涉及客户照片或未公开信息，请保持勾选。获得授权后可取消勾选，按需调用 AI。</p>
+<div class="row"><button class="ctrl" type="button" data-close>取消</button><button class="ctrl primary" type="submit" id="saveProject">保存项目</button></div>
+</form></dialog></div>
 <script>
 const pages=__PAGES__;
 window.cfSuite=true;
@@ -96,13 +121,14 @@ function statusText(status,label,note,ok=false){
 async function service(){
  if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')return;
  try{
-  const reply=await fetch('/api/status28',{cache:'no-store',signal:AbortSignal.timeout(5500)});
+  const reply=await fetch('/api/status28',{headers:{'X-CF-Project':window.cfProject||'CF-0001'},cache:'no-store',signal:AbortSignal.timeout(5500)});
   if(!reply.ok)throw Error();
   const state=await reply.json();
   if(!state.ok)throw Error();
-  if(state.configured)statusText('本机服务运行中','AI 辅助已配置',state.model+'　·　仅在确认授权后发送点位名称及比对图。',true);
+  if(state.private)statusText('本机服务运行中','仅本机处理','此项目已禁用外部模型。授权后可在项目设置中调整。',true);
+  else if(state.configured)statusText('本机服务运行中','AI 辅助已配置',state.model+'　·　仅在确认授权后发送点位名称及比对图。',true);
   else statusText('本机服务运行中','本机处理','如需外部模型，请先关闭服务，再运行 Source 目录中的 AI.cmd。',true);
-  if(state.launcher){
+  if(state.launcher&&!el('endService')){
    const stop=document.createElement('button');
    stop.id='endService';stop.textContent='关闭本机服务';
    stop.onclick=async()=>{
@@ -131,18 +157,20 @@ function jump(id,brief,selected,fromHistory=false){
  document.body.classList.toggle('open',!!id);
  const fragment=id?'#'+id:'';
  if(!fromHistory&&location.hash!==fragment)history.pushState(null,'',location.href.split('#')[0]+fragment);
- if(!id)return;
+ if(!id){window.dashboardRefresh?.();return}
  let f=cache[id];
  if(!f){
   f=document.createElement('iframe');f.title='尺方 '+id;cache[id]=f;
   f.srcdoc=pages[id];document.body.append(f)
  }
  f.hidden=false;
+ if(!brief)f.contentWindow.cfDB?.inspectSource?.();
  if(brief){
-  const transfer=async()=>{if(!await f.contentWindow.acceptCF(brief))jump(26)};
+  const transfer=async()=>{try{if(!await f.contentWindow.acceptCF(brief))jump(brief.from||26)}catch(e){alert(e.message);jump(brief.from||26)}};
   if(f.contentWindow.acceptCF)transfer();else f.addEventListener('load',transfer,{once:true})
  }
 }
 function route(){const n=Number(location.hash.slice(1));jump(Object.hasOwn(pages,n)?n:0,null,null,true)}
+__PROJECTS__
 window.addEventListener('popstate',route);route();service();
 </script></body></html>

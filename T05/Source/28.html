@@ -55,6 +55,31 @@
 #sheet28{display:none}#title{overflow-wrap:anywhere}#csv28{display:none}
 @media(max-width:650px){#check28{padding:12px}#check28 .buttons{width:100%}#check28 .buttons button{flex:auto;font-size:12px;padding:7px 6px}#taskList28 .list28{font-size:12px}#ai28State{display:block}#check28 h2{font-size:14px}}
 @media print{body.summaryPrint>*:not(#sheet28){display:none!important}body.summaryPrint #sheet28{display:block!important}#sheet28 h2{font-size:15px;margin:8mm 0 3mm}#sheet28 table{white-space:normal;width:100%;table-layout:fixed;overflow-wrap:anywhere}#sheet28 th:nth-child(1),#sheet28 th:nth-child(4){width:20%}#sheet28 th:nth-child(2){width:14%}#sheet28 tr{break-inside:avoid}#sheet28 td{vertical-align:top}}
+#rectBoard28{padding:14px 18px;margin:12px 0;scroll-margin-top:72px}
+#rectBoard28 h2,#rectDialog28 h2{font-size:16px}
+#rectBoard28 details{margin-top:8px}
+#rectLog28{max-height:235px;overflow:auto;padding-left:22px;font-size:13px}
+#rectLog28 li{margin:6px 0}
+#rectLog28 button{font-size:12px;padding:4px 8px;margin-left:6px}
+#cards .rectCard28{font-size:13px}
+#cards .rectCard28:has(strong){padding:11px 13px;border-left:3px solid var(--violet,#6340c0);background:var(--tint,#f4f1ff);border-radius:6px}
+#cards .rectCard28 p{margin-top:4px}
+#cards .rectCard28 p+.buttons{margin-top:8px}
+#cards .rectCard28 button{min-height:42px}
+#cards .upload:empty{display:none}
+#cards .rectDue28,#rectAlert28,#rectError28{background:var(--negative,#ffebe5);color:var(--red,#962a1c);font-weight:600;padding:3px 7px;border-radius:5px}
+#rectError28:empty{display:none}
+#cards .rectDue28{margin-left:8px}
+#rectDialog28{width:min(93vw,475px);background:var(--panel,#fff);color:var(--ink,#26213e);padding:22px;overflow-wrap:anywhere}
+#rectForm28{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#rectForm28 .buttons{justify-content:flex-end}
+#rectForm28 label{font-weight:600}
+#rectForm28 input,#rectForm28 textarea{font-weight:400;margin-top:4px;font-size:16px}
+#rectForm28 label[hidden],#rectBoard28 [hidden]{display:none}
+#ai28Privacy,#ai28Warning{font-size:13px;line-height:1.65;background:var(--caution,#fff4e2);color:var(--amber,#7c4311);padding:8px 12px;border-radius:8px;margin-top:10px}
+#ai28Privacy label{display:flex;align-items:flex-start;gap:9px;margin-top:10px;font-weight:600}
+#ai28Consent{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--violet,#5b38b9)}
+@media(max-width:650px){#rectBoard28{padding:12px}#rectBoard28 .buttons{width:100%}#rectBoard28 .buttons button{flex:auto;padding:6px 5px;font-size:12px;min-height:40px}}
 </style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><style>*{box-sizing:border-box}body{margin:0;font:14px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;background:#f4f5ef;color:#15372e;font-variant-numeric:tabular-nums}button,input,select,textarea,.btn{color:inherit;font:inherit;border:1px solid #d8e0d7;max-width:100%;border-radius:9px;background:white;padding:8px 12px}input,textarea,select{width:100%;min-width:0}input[type=file]{font-size:12px}button,.btn{cursor:pointer;display:inline-block;transition:.18s;font-weight:600}button:hover,.btn:hover{background:#edf4e7;border-color:#94a792}button:active{transform:scale(.97)}button:disabled{cursor:wait;opacity:.58}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #3d826a;outline-offset:2px}.primary{background:#14543f;color:white;border-color:#14543f}.primary:hover{background:#0c362b}.line,.buttons,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#fff;border-bottom:1px solid #dde3d9}.wrap{max-width:1300px;margin:auto;padding:0 4vw}header .wrap{padding-top:14px;padding-bottom:14px}.logo{font-size:21px;font-weight:800;letter-spacing:3px}.logo:before{content:'◩';display:inline-block;line-height:30px;text-align:center;background:#114835;color:#dbfa95;font-size:22px;letter-spacing:0;width:32px;height:32px;border-radius:9px;margin-right:9px}.badge{color:#146346;background:#e2f0df;padding:4px 9px;font-size:12px;border-radius:20px}.warn{background:#fcebd7;color:#96451d}.sub,small,.note{color:#61746a}.note{font-size:13px}small{font-size:12px}.kicker{font-weight:700;letter-spacing:2px;font-size:11px;color:#63806c}.title{margin:24px 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,33px);line-height:1.5}h2{font-size:18px}h3{font-size:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split{display:grid;grid-template-columns:minmax(280px,30%) minmax(0,1fr);gap:16px;align-items:start}.card{background:white;border:1px solid #dfe5dc;border-radius:18px;padding:20px;margin-bottom:16px;min-width:0;box-shadow:0 2px 4px #11361f03;overflow-wrap:anywhere}.card>*+*{margin-top:12px}.hero{color:#fff;background:radial-gradient(ellipse at 90% 110%,#25654e,transparent 56%),#103f33;padding:22px 25px;border-radius:17px;margin-bottom:17px}.hero b{display:block;font-size:clamp(23px,2.5vw,32px);color:#dbf7a0;line-height:1.35}.hero small{color:#d0e4d9}.hero .stat{min-width:80px}.fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}label{display:block;font-size:13px}label input,label select,label textarea{margin-top:4px}summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{border-bottom:1px solid #e7ece4;text-align:left;padding:11px 8px}th{font-weight:500;color:#617469;background:#f6f8f4}td input{min-width:84px;padding:6px 8px}footer{margin:16px 0 30px;color:#5e7669;font-size:12px}img,svg{display:block;max-width:100%}a{color:inherit;text-decoration:none}textarea{resize:vertical}hr{border:0;border-top:1px solid #e4e9e1}form>*+*{margin-top:12px}.section{margin-bottom:12px}.inline{padding:6px 10px;font-size:13px}.bad{color:#a73e16}.hidden,[hidden]{display:none!important}
 @media(max-width:900px){.wrap{padding-left:16px;padding-right:16px}.split{grid-template-columns:1fr}.card{padding:16px}.hero{padding:18px}.title{margin:18px 0 14px}}@media(max-width:630px){.grid{grid-template-columns:1fr}.hero{gap:12px}.card{padding:14px}.buttons{gap:6px}.buttons>*{font-size:13px;padding:8px 10px}.line{gap:9px}.logo{font-size:18px}.note{font-size:12px}.title .buttons{width:100%}input,textarea,select{font-size:16px}.hero .stat{min-width:64px}}
 @media print{body{background:white;color:black;font-size:12px}header,.noPrint,button,footer{display:none!important}.wrap{padding:0}.split{display:block}.card{padding:10px;border:0;break-inside:avoid}.hero{background:white;color:black;border:1px solid #ddd;padding:10px}.hero b,.hero small{color:black}.scroll{overflow:visible}th,td{font-size:11px;padding:6px}.grid{grid-template-columns:1fr 1fr}svg{max-height:280px}*{print-color-adjust:exact}}
@@ -310,6 +335,9 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 #projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
 [data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
 @media print{#projectStorage{display:none!important}}
+
+#revisionBanner:not([hidden]){display:block;background:#fff1d9;color:#753b04;font-weight:650;font-size:14px;padding:10px 5%;overflow-wrap:anywhere}
+@media print{#revisionBanner{display:none!important}}
 </style><script data-cf-appearance>/* A single local preference for the lobby, cached tool frames and standalone pages.
    Keep the in-memory selection if browser storage is unavailable. */
 (() => {
@@ -356,26 +384,42 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
   }, { once: true });
 })();
 </script></head>
-<body data-job="28"><script>// One current project per workflow, shared by all local browser profiles.
+<body data-job="28"><script>// Project scope travels with each operation, including file reads and AI permissions.
 // Save requests are queued per page. A stale revision can never overwrite a newer one.
 (() => {
  const source=location.protocol==='about:'?parent:window;
  const enabled=source.location.hostname==='127.0.0.1'&&source.location.protocol==='http:'&&source.location.pathname!=='/single';
  const job=document.body.dataset.job;
  const url='/api/work/'+job;
+ const project=new URLSearchParams(source.location.search).get('project')??'CF-0001';
+ const valid=/^CF-[0-9]{4,10}$/.test(project);
+ if(enabled){
+   const send=window.fetch.bind(window);
+   window.fetch=(path,opts={})=>{
+     if(['/saig','/api/inspect28','/api/status28','/photo-options'].includes(path)){
+       const headers=new Headers(opts.headers);headers.set('X-CF-Project',valid?project:'invalid');
+       return send(path,{...opts,headers})
+     }
+     return send(path,opts)
+   }
+ }
+ const banner=document.createElement('div');banner.id='revisionBanner';banner.className='noPrint';banner.hidden=true;
+ banner.setAttribute('role','alert');document.body.prepend(banner);
+ function notice(message){banner.textContent=message;banner.hidden=!message}
  const indicator=document.createElement('div');
  indicator.id='projectStorage';
  indicator.setAttribute('role','status');
  indicator.className='noPrint';
  document.body.prepend(indicator);
  function status(message,error=false) {
-   indicator.textContent=message;
+   indicator.textContent=(enabled&&valid?project+' · ':'')+message;
    indicator.classList.toggle('error',error);
  }
  const refresh='项目库连接中断，请先导出修改，检查工作台服务后重新打开。';
- async function request(msg,files=[]) {
-   const body=new Blob([JSON.stringify(msg),'\n',...files],{type:'application/octet-stream'});
-   const res=await fetch(url,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
+ async function request(msg,files=[],path=url) {
+   if(!valid)throw Error('项目编号无效，请回到工作台选择项目。');
+   const body=new Blob([JSON.stringify({...msg,project}),'\n',...files],{type:'application/octet-stream'});
+   const res=await fetch(path,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
    if(!res.ok) {
      const data=await res.json().catch(()=>({}));
      const err=Error(data.error||refresh);err.status=res.status;throw err
@@ -392,7 +436,45 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
    if(!active&&!lastError)status('本机项目库 · 已保存')
  }
  const api=window.cfDB={
-   enabled,
+   enabled,project,
+   async projectName(){
+     if(!enabled)return '';
+     try{return (await request({op:'check'},[],'/api/work/projects')).project.name}catch{return ''}
+   },
+   async checkExternal(){
+     if(!enabled)return true;
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(!data.project.private&&!data.project.archived)return true;
+       alert('当前项目禁止外发。获得授权后，在工作台的「项目设置」中关闭仅本机处理。')
+     }catch(e){alert(e.message)}
+     return false
+   },
+   async checkSource(rev){
+     if(!enabled)return true;
+     if(blocked||lastError){notice(blocked||lastError);return false}
+     try{
+       const data=await request({op:'check'},[],'/api/work/projects');
+       if(data.project.archived)notice('项目已归档。请先在工作台恢复项目。');
+       else if(rev&&data.linked&&rev!==data.sourceRev)notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+       else {notice('');return true}
+     }catch(e){notice(e.message)}
+     banner.scrollIntoView({block:'nearest'});return false
+   },
+   async inspectSource(){
+     if(!enabled)return;
+     try{
+       await chain;
+       const data=await request({op:'check'},[],'/api/work/projects');
+       const item=data.jobs[job];
+       if(data.project.archived)return notice('项目已归档。请先在工作台恢复项目。');
+       if(item?.outdated){
+         notice('提案已变更，请从最新场地提案重新交接，核对后再交付。');
+         if(job==='29')window.printSourceChanged?.(data.sourceRev)
+       }else if(item&&version&&item.version!==version&&!active)notice('其他窗口已修改本页，请先导出未保存的内容再刷新。');
+       else notice('')
+     }catch(e){notice(e.message)}
+   },
    get version(){return version},
    get dirty(){return !!active||!!lastError},
    get pending(){return chain},
@@ -417,7 +499,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
        if(blocked)throw Error(blocked);
        const result=await request({op:'save',value:snapshot,version,
          files:parts.map(({asset,file})=>({asset,size:file.size}))},parts.map(f=>f.file));
-       version=result.version;lastError=''
+       version=result.version;lastError='';source.cfJobSaved?.(document.body.dataset.job)
      };
      const job=chain.then(action);
      chain=job.catch(fail).finally(()=>{active--;idle()});
@@ -431,6 +513,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
      blocked=e.message||refresh;
      fail(e);return null
    }).finally(()=>{document.body.inert=false});
+   window.addEventListener('load',()=>api.ready.then(api.inspectSource));
    window.addEventListener('beforeunload',e=>{if(api.dirty){e.preventDefault();e.returnValue=true}})
  }else{
    status('离线处理 · 项目库未连接，请导出文件备份');
@@ -450,6 +533,13 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
 <div id="taskList28"></div>
 <div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
+<p id="ai28Warning"><b>照片外发提醒</b>　真实项目请使用本机核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
+</section>
+<section id="rectBoard28" class="card noPrint">
+<div class="line"><div><h2>整改台账</h2><small id="rectSummary28"></small></div>
+<div class="buttons"><button id="rectActive28">未签收</button><button id="rectLate28">已超期 0</button><button id="rectExport28">导出台账</button></div></div>
+<p id="rectAlert28" role="status" hidden></p>
+<details hidden><summary id="rectEventCount28">查看操作记录</summary><ol id="rectLog28"></ol></details>
 </section>
 <div class="line section"><nav id="tabs" aria-label="按验收结果筛选"></nav><small id="saved" role="status"></small></div>
 <p class="note section">照片仅限项目内部。请对齐取景，打卡后自动核对。进度表不含图，尺寸与最终验收须现场确认。</p>
@@ -457,7 +547,18 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <footer>本机单用户 · 点图查看原件 · 未授权时不向模型发送照片 · 完成率按已完成点位计算</footer>
 <dialog id="zoom"><div class="line"><b id="caption"></b><button id="close">关闭</button></div><img alt="点位照片" id="photo"></dialog>
 </main>
-<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><p id="ai28Privacy" class="note">请先确认已获准使用外部模型处理此项目的照片和点位名称。请先移除可识别的人员与敏感信息。开启后，本项目新打卡和换图也会自动核对。可随时停止，刷新或更换清单后需重新授权。</p><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<dialog id="rectDialog28" aria-labelledby="rectTitle28">
+<form id="rectForm28">
+<h2 id="rectTitle28"></h2>
+<p class="note" id="rectHint28"></p>
+<label><span id="rectPersonLabel28"></span><input id="rectPerson28" required maxlength="20" autocomplete="off"></label>
+<label id="rectDueLabel28">整改截止时间（本地时间）<input id="rectDueInput28" type="datetime-local" required></label>
+<label><span id="rectReasonLabel28"></span><textarea id="rectReason28" required rows="3" maxlength="180"></textarea></label>
+<p class="note">操作和相关原图保留在本机整改台账。姓名由经办人填写，未做身份验证。派工后请自行通知负责人。</p>
+<p id="rectError28" role="alert"></p>
+<div class="buttons"><button id="rectCancel28" type="button">取消</button><button type="submit" id="rectSubmit28" class="primary">确认</button></div>
+</form></dialog>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 真实项目请使用本机核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
 <div id="sheet28"></div>
 <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -492,19 +593,84 @@ function compare(a,b){
  }
  return Math.min(100,Math.round((color+.42*edge)/(a.length/4*3*255)*100))
 }
-function status(r){return !r.live?2:r.manual||r.decision||(!r.ref||r.diff==null?4:r.auto||(r.diff>27?3:1))}
+function status(r){return !r.live?2:r.ticket?.state==='open'?3:r.ticket?.state==='review'?4:r.manual||r.decision||(!r.ref||r.diff==null?4:r.auto||(r.diff>27?3:1))}
 function counts(rows){const a=[rows.length,0,0,0,0];rows.forEach(r=>a[status(r)]++);return a}
 function safeCell(x){const s=String(x).replace(/[\r\n\t\0]/g,' ');return '"'+(/^\s*[+=@＝＋－＠-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'}
 function report(project){
- const n=counts(project.rows),head=['项目','点位','状态','打卡时间','施工人员','差异指数','判定来源','备注','初筛结论','复核人（自填）','复核时间','复核依据','AI 结论','AI 依据','建议点位','模型','核对时间'];
- const data=project.rows.map(r=>[project.name,r.name,labels28[status(r)],r.time||'',r.by||'',r.diff==null?'':r.diff,r.manual?'人工':r.ai?'AI 视觉与本机核对':r.live?'本机初筛':'未提交',r.note||'',r.reason||'',r.reviewer||'',r.checked||'',r.basis||'',({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai?.status]||'',r.ai?.reason||r.aiError||'',r.ai?.matchedPoint||'',r.ai?.model||'',r.ai?.at||'']);
- const total=['汇总',n[0]+' 个点位',...n.slice(1).map((v,i)=>labels28[i+1]+' '+v),'完成率 '+Math.round(100*n[1]/n[0])+'%'];
+ const n=counts(project.rows),head=['项目','点位','状态','打卡时间','施工人员','差异指数','判定来源','备注','初筛结论','复核人（自填）','复核时间','复核依据','AI 结论','AI 依据','建议点位','模型','核对时间','工单','整改状态','负责人','截止时间','超期情况','整改要求','累计复拍'];
+ const data=project.rows.map(r=>[project.name,r.name,labels28[status(r)],r.time||'',r.by||'',r.diff==null?'':r.diff,r.manual?'人工':r.ai?'AI 视觉与本机核对':r.live?'本机初筛':'未提交',r.note||'',r.reason||'',r.reviewer||'',r.checked||'',r.basis||'',({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai?.status]||'',r.ai?.reason||r.aiError||'',r.ai?.matchedPoint||'',r.ai?.model||'',r.ai?.at||'',r.ticket?.id||'',ticketName28(r.ticket),r.ticket?.owner||'',stamp28(r.ticket?.due),late28(r.ticket)?'已超期':'',r.ticket?.reason||'',r.ticket?.round??'']);
+ const total=['汇总',n[0]+' 个点位',...n.slice(1).map((v,i)=>labels28[i+1]+' '+v),'完成率 '+Math.round(100*n[1]/(n[0]||1))+'%'];
  while(total.length<head.length)total.push('');
  return '\uFEFF'+[head,...data,total].map(line=>line.map(safeCell).join(',')).join('\r\n')
 }
+function activeTicket28(r){return ['open','review'].includes(r.ticket?.state)}
+function late28(t,now=Date.now()){return t&&t.state!=='closed'&&Date.parse(t.due)<now}
+function ticketName28(t){return ({open:'待复拍',review:'待签收',closed:'已签收'})[t?.state]||''}
+function stamp28(s){return s?new Date(s).toLocaleString('zh-CN',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
+function evidence28(p,row,action,actor,detail,now=new Date().toISOString()){
+ const t=row.ticket||{};
+ return {id:t.id||'',point:row.name,action,at:now,owner:t.owner||'',due:t.due||'',reason:t.reason||'',actor,detail,round:t.round||0,version:p.sourceRev||'',state:['清单变更','移出清单','参考变更'].includes(action)?'已失效':ticketName28(t),liveFile:t.id?row.liveFile||'':'',fingerprint:row.liveHash||''}
+}
+function withLog28(p,event){return {...p,rectLog:[...(p.rectLog||[]),event]}}
+function ticketReport28(p){
+ const header=['项目','工单','点位','动作','发生时间','经办人（自填）','整改负责人','整改期限','派工要求','操作依据','复拍次数','操作后状态','超期情况','方案版本'];
+ const rows=(p.rectLog||[]).map(e=>[p.name,e.id,e.point,e.action,stamp28(e.at),e.actor,e.owner,stamp28(e.due),e.reason,e.detail,e.round,e.state,e.due&&Date.parse(e.at)>Date.parse(e.due)?'超期操作':late28(p.rows.find(r=>r.ticket?.id===e.id)?.ticket)?'当前已超期':'',e.version]);
+ return '\uFEFF'+[header,...rows].map(line=>line.map(safeCell).join(',')).join('\r\n')
+}
+function assignTicket28(p,r,{owner,due,reason},now=new Date().toISOString()){
+ if(activeTicket28(r))throw Error('已有未结束的整改工单。');
+ if(!owner.trim()||!reason.trim()||!Number.isFinite(Date.parse(due))||Date.parse(due)<=Date.parse(now))throw Error('请填写负责人、未来的截止时间和整改要求。');
+ const id='ZG-'+String(1+(p.rectLog||[]).filter(e=>e.action==='派工').length).padStart(3,'0');
+ const ticket={id,state:'open',owner:owner.trim(),due:new Date(due).toISOString(),reason:reason.trim(),openedAt:now,round:0};
+ return {...r,ticket,manual:0,basis:'',checked:'',reviewer:''}
+}
+function captureTicket28(p,r,hash,now=new Date().toISOString()){
+ if(!r.ticket)return null;
+ if(r.ticket.state!=='open')throw Error('请先对当前复拍作出签收或退回决定。');
+ if(!r.ref)throw Error('请先补齐参考图再复拍。');
+ if(!hash||hash===r.liveHash||(p.rectLog||[]).some(e=>e.fingerprint===hash)||p.rows.some(q=>q.liveHash===hash))throw Error('这张现场照已经使用过，请按整改要求重新拍摄。');
+ return {...r.ticket,state:'review',round:r.ticket.round+1,capturedAt:now,submittedHash:hash}
+}
+function checkTicket28(r,ok,reviewer,basis,now=new Date().toISOString()){
+ if(r.ticket?.state!=='review'||!r.ticket.round||!r.live||!r.liveHash||r.ticket.submittedHash!==r.liveHash)throw Error('须上传新的整改照片后再复核。');
+ if(!reviewer.trim()||!basis.trim())throw Error('请填写复核人和复核依据。');
+ if(ok&&!r.ref)throw Error('缺少效果图，不能签收。请先补充点位参考图。');
+ const ticket={...r.ticket,state:ok?'closed':'open',lastReview:now,feedback:basis.trim(),lastReviewer:reviewer.trim()};
+ return {...r,ticket,manual:ok?1:3,reviewer:reviewer.trim(),checked:stamp28(now),basis:basis.trim()}
+}
+function mergeSite28(p,title,incoming,sourceRev){
+ const same=p.name===title;
+ const next={name:title,worker:same?p.worker:'现场一组',sourceRev:sourceRev||'',rows:incoming,rectLog:same?[...(p.rectLog||[])]:[]};
+ let kept=0,reset=0,removed=0;
+ if(same){
+  const old=new Map(p.rows.map(r=>[r.name,r]));
+  next.rows=incoming.map(r=>{
+   const prev=old.get(r.name);if(!prev)return r;
+   old.delete(r.name);
+   if(r.ref&&prev.ref===r.ref){kept++;return prev}
+   reset++;
+   next.rectLog.push(evidence28(p,prev,'清单变更',p.worker,'参考变更，旧签收和工单失效，需重新验收。'));
+   return r
+  });
+  for(const prev of old.values()){
+   removed++;next.rectLog.push(evidence28(p,prev,'移出清单',p.worker,'原点位已移除，旧验收记录停止生效。'))
+  }
+ }
+ return {next,kept,reset,removed,same}
+}
+// Fingerprint the stored local JPEG rather than the filename or EXIF metadata.
+// A matching copy can be rejected; an edited photo still needs human review.
+async function photoHash28(src){
+ if(!src)return '';
+ if(!globalThis.crypto?.subtle)throw Error('当前页面无法核验复拍资料，请用本机启动器打开工作台。');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src));
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+}
+
 if(typeof document!=='undefined'){
-const key28='cfT05-field-project-28-v1';
-function emptyProject28(){return {name:'',worker:'',rows:[]}}
+const scope28=window.cfDB?.project||'CF-0001';
+const key28='cfT05-field-project-28-v1'+(scope28==='CF-0001'?'':'-'+scope28);
+function emptyProject28(){return {name:'',worker:'',rows:[],sourceRev:'',rectLog:[]}}
 const SIDE=96;
 async function pixels(src){
  const im=new Image();im.src=src;await im.decode();const c=document.createElement('canvas');c.width=c.height=SIDE;
@@ -611,7 +777,7 @@ function readProject(){
   const tx=db.transaction(['project','points'],'readonly'),meta=tx.objectStore('project').get(1),rows=tx.objectStore('points').getAll();
   tx.oncomplete=()=>{
    const p=meta.result;if(!p)return resolve(null);
-   try{const index=new Map(rows.result.map(r=>[r.name,r]));resolve({name:p.name,worker:p.worker,ver:p.ver,rows:p.keys.map(key=>index.get(key))})}catch{reject(Error('本机记录无法解析'))}
+   try{const index=new Map(rows.result.map(r=>[r.name,r]));resolve({name:p.name,worker:p.worker,rectLog:p.rectLog||[],sourceRev:p.sourceRev||'',ver:p.ver,rows:p.keys.map(key=>index.get(key))})}catch{reject(Error('本机记录无法解析'))}
   };
   tx.onabort=()=>reject(tx.error||Error('读取失败'))
  })
@@ -647,7 +813,7 @@ async function writeProject(next){
    const keys=next.rows.map(x=>x.name),existing=new Set(proj?.rows||[]);
    for(const name of request.result?.keys||[])if(!keys.includes(name))points.delete(name);
    for(const r of next.rows)if(!existing.has(r))points.put(r,r.name);
-   meta.put({name:next.name,worker:next.worker,keys,ver:rev+1},1)
+   meta.put({name:next.name,worker:next.worker,rectLog:next.rectLog||[],sourceRev:next.sourceRev||'',keys,ver:rev+1},1)
   };
   tx.oncomplete=resolve;tx.onabort=()=>reject(Error(changed?conflict:'本机写入失败，请检查空间和浏览器存储权限。'))
  });
@@ -674,7 +840,7 @@ async function updateFromDisk(){
 }
 function lock(flag){
  busy=flag;$('ai28Run').disabled=flag||active28;
- for(const id of ['actions','editor','cards','settings','tabs','export','print28','taskList28'])$(id).inert=flag;
+ for(const id of ['actions','editor','cards','settings','tabs','export','print28','taskList28','rectBoard28'])$(id).inert=flag;
  if(!flag&&syncPending){syncPending=false;updateFromDisk()}
 }
 let pendingNotes=Promise.resolve(),noteError=false;
@@ -712,7 +878,9 @@ function requestChange(...args){
  return change(...args).catch(e=>{say('更改未保存。'+e.message,true);alert('更改未保存。'+e.message)})
 }
 function replaceRow(i,row){return {...proj,rows:proj.rows.map((r,j)=>i===j?row:r)}}
-window.loadBrief=p=>change(async()=>{
+window.loadBrief=p=>{
+ let message='';
+ return change(async()=>{
  disarm28();const site=p.format==='CF-SITE-1';
  const rows=site?p.points.map(r=>({name:r.name,ref:r.ref,diagram:true})):p.lines.map(r=>({name:r[0].slice(3).trim()}));
  if(site)for(const r of rows){
@@ -720,10 +888,119 @@ window.loadBrief=p=>change(async()=>{
   try{await im.decode()}catch{throw Error('点位图片损坏，保留原项目。')}
   if(Math.min(im.width,im.height)<96||Math.max(im.width,im.height)>1200)throw Error('点位图片尺寸异常，保留原项目。')
  }
- return {name:p.title.trim(),worker:'现场一组',rows}
-},p.format==='CF-SITE-1'?'已导入 '+p.points.length+' 个点位及对应设计示意图。尽量按图取景，签认图有变化时请替换参考。':'已导入无图清单，可从 #26 导出施工交接单自动配图。');
+ const merged=mergeSite28(proj,p.title.trim(),rows,p.sourceRev);
+ message=merged.same?'清单已同步 · 保留 '+merged.kept+' 处，新增或需重新验收 '+(rows.length-merged.kept)+' 处，移除 '+merged.removed+' 处。':
+  site?'已导入 '+rows.length+' 个点位及对应设计示意图。尽量按图取景，签认图有变化时请替换参考。':'已导入无图清单，可从 #26 导出施工交接单自动配图。';
+ return merged.next
+ },()=>message)
+};
 function time28(){return new Date().toLocaleString('zh-CN',{hour12:false})}
 const clearReview={manual:0,reviewer:'',checked:'',basis:''};
+async function verifySource28(){
+ if(await window.cfDB?.checkSource?.(proj.sourceRev)===false)throw Error($('revisionBanner')?.textContent||'场地方案已更新，请从 #26 重新转入验收，核对变更后再签收。')
+}
+function rectInfo28(t){
+ return t?[t.id,ticketName28(t),t.owner,'截止 '+stamp28(t.due),late28(t)?'已超期':'',t.reason,t.round?'复拍 '+t.round+' 次':'',t.feedback?'最近复核 · '+t.lastReviewer+' · '+t.feedback:''].filter(Boolean).join(' / '):''
+}
+function rectSummary28(){
+ if(!proj?.rows.length)return;
+ const active=proj.rows.filter(activeTicket28),late=active.filter(r=>late28(r.ticket));
+ const review=active.filter(r=>r.ticket.state==='review').length;
+ const done=proj.rows.filter(r=>r.ticket?.state==='closed').length;
+ $('rectSummary28').textContent='待复拍 '+(active.length-review)+' · 待签收 '+review+' · 已签收 '+done;
+ $('rectLate28').textContent='已超期 '+late.length;
+ $('rectAlert28').hidden=!late.length;
+ if(late.length)$('rectAlert28').textContent='逾期未签收　'+late.map(r=>r.name+'（'+r.ticket.owner+'）').join('、');
+ for(const [id,n,v] of [['rectActive28',active.length,5],['rectLate28',late.length,6]]){
+  const b=$(id);b.disabled=!n&&filter!==v;b.classList.toggle('primary',filter===v);b.setAttribute('aria-pressed',filter===v)
+ }
+ $('rectExport28').disabled=!proj.rectLog?.length;
+ for(const b of document.querySelectorAll('.rectDue28'))b.hidden=!late28(proj.rows[b.dataset.index]?.ticket)
+}
+function rectLogView28(){
+ const list=$('rectLog28');list.replaceChildren();
+ const events=proj.rectLog||[];list.parentNode.hidden=!events.length;
+ $('rectEventCount28').textContent='查看操作记录 · '+events.length;
+ for(const e of [...events].reverse()){
+  const item=document.createElement('li');
+  item.textContent=[stamp28(e.at),e.id,e.point,e.action,e.actor,e.detail,e.state].filter(Boolean).join(' · ');
+  if(e.liveFile&&['派工','提交复拍'].includes(e.action)){
+   const b=document.createElement('button');b.textContent=e.action==='派工'?'整改前原图':'第 '+e.round+' 次复拍';
+   b.onclick=()=>large28({name:e.point,liveFile:e.liveFile},'live',b.textContent);
+   item.append(b)
+  }
+  list.append(item)
+ }
+}
+function rectDialog28(i,mode){
+ const r=proj.rows[i],assign=mode==='assign',ok=mode==='accept',action=assign?'派工':ok?'签收':'退回';
+ const dialog=$('rectDialog28'),form=$('rectForm28'),who=$('rectPerson28'),due=$('rectDueInput28'),reason=$('rectReason28');
+ form.reset();$('rectError28').textContent='';
+ $('rectTitle28').textContent=(assign?'派发整改':ok?'复核签收':'退回复拍')+' · '+r.name;
+ $('rectHint28').textContent=assign?[labels28[status(r)],r.reason,r.basis].filter(Boolean).join(' · '):rectInfo28(r.ticket);
+ $('rectPersonLabel28').textContent=assign?'整改负责人或班组':'复核人（自填，非身份验证）';
+ $('rectDueLabel28').hidden=due.disabled=!assign;
+ if(assign){
+  const d=new Date(Date.now()+4*3600000);
+  due.value=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ }
+ $('rectReasonLabel28').textContent=assign?'整改要求':ok?'复核通过依据':'退回原因及补拍要求';
+ reason.placeholder=assign?'例　按点位图调整指引朝向，复拍含周边参照物的全景':'记录实地核查结果';
+ $('rectSubmit28').textContent='确认'+action;
+ const source=proj.sourceRev;
+ form.onsubmit=async ev=>{
+  ev.preventDefault();$('rectSubmit28').disabled=true;$('rectError28').textContent='';
+  try{
+   await change(async()=>{
+    const current=proj.rows[i];
+    if(!current||current.name!==r.name||current.ticket!==r.ticket||current.live!==r.live||current.ref!==r.ref||source!==proj.sourceRev)throw Error(conflict);
+    if(!assign&&ok){
+     await verifySource28();
+     if((current.auto!==1||current.decision&&current.decision!==1)&&!confirm('自动核对仍有疑点，确定已经实地核验并签收？'))throw Error('已取消，请继续核实或退回。')
+    }
+    const row=assign?assignTicket28(proj,current,{owner:who.value,due:due.value,reason:reason.value}):checkTicket28(current,ok,who.value,reason.value);
+    if(assign&&row.live&&!row.liveHash)row.liveHash=await photoHash28(row.live);
+    return withLog28(replaceRow(i,row),evidence28(proj,row,action,assign?proj.worker:row.reviewer,reason.value.trim()))
+   },r.name+' · 已'+action+(assign||!ok?'，须提交新的现场照。':'。'),{index:i});
+   dialog.close()
+  }catch(e){$('rectError28').textContent=e.message}
+  finally{$('rectSubmit28').disabled=false}
+ };
+ dialog.showModal();who.focus()
+}
+function rectCard28(card,r,i){
+ const box=document.createElement('div');box.className='rectCard28';
+ const buttons=document.createElement('div');buttons.className='buttons';
+ function button(label,mode,primary=false){
+  const b=document.createElement('button');b.textContent=label;
+  if(primary)b.className='primary';b.onclick=()=>rectDialog28(i,mode);buttons.append(b)
+ }
+ if(r.ticket){
+  const t=r.ticket,s=document.createElement('strong');s.textContent=t.id+' · '+ticketName28(t)+' · '+t.owner;
+  const deadline=document.createElement('p');deadline.textContent='截止 '+stamp28(t.due)+' · 已复拍 '+t.round+' 次';
+  const tag=document.createElement('b');tag.className='rectDue28';tag.dataset.index=i;tag.textContent='已超期';tag.hidden=!late28(t);
+  const reason=document.createElement('p');reason.textContent='要求　'+t.reason;
+  box.append(s,tag,deadline,reason);
+  if(t.feedback){
+   const p=document.createElement('p');p.textContent=(t.state==='closed'?'签收依据':'上次退回')+'　'+t.lastReviewer+' · '+t.feedback;box.append(p)
+  }
+  if(t.state==='review'){button('退回复拍','reject');button('复核签收','accept',true)}
+  if(t.state==='open'){
+   const p=document.createElement('p');p.textContent=r.ref?'请上传新现场照。自动核对后仍须人工签收。':'请先补充效果图，再上传新现场照。';box.append(p)
+  }
+ }
+ if(!activeTicket28(r))button(r.ticket?'再次派工':'派发整改','assign');
+ if(buttons.children.length)box.append(buttons);
+ card.querySelector('.upload').before(box)
+}
+$('rectCancel28').onclick=()=>$('rectDialog28').close();
+for(const [id,v] of [['rectActive28',5],['rectLate28',6]])$(id).onclick=()=>{filter=filter===v?0:v;draw28();$('rectBoard28').scrollIntoView({block:'start'})};
+$('rectExport28').onclick=async()=>{
+ await pendingNotes;await updateFromDisk();if(!proj?.rectLog?.length)return;
+ saveFile('内部整改台账.csv',ticketReport28(proj),'text/csv;charset=utf-8')
+};
+setInterval(()=>{if(!document.hidden)rectSummary28()},30000);
+
 function draw28(){
  $('zoom').close();$('photo').removeAttribute('src');$('caption').textContent='';
  const empty=proj.rows.length===0;
@@ -734,21 +1011,21 @@ function draw28(){
  if(empty){
   $('editor').hidden=false;$('event').value='';$('worker').value='';$('points').value='';
   $('csv28Msg').textContent='支持 UTF-8 表格，自动提取点位名称并合并重复项。';
-  for(const id of ['tabs','cards','counts','taskList28','checkSummary','saved','ai28Progress'])$(id).replaceChildren();
+  for(const id of ['tabs','cards','counts','taskList28','checkSummary','saved','ai28Progress','rectLog28'])$(id).replaceChildren();
   if(backend==='memory')say('当前为临时模式，关闭页面后记录将丢失。请在操作后导出进度。',true);
   return
  }
  saved();
- summary28();const c=counts(proj.rows),pct=Math.round(100*c[1]/c[0]);
+ summary28();rectLogView28();rectSummary28();const c=counts(proj.rows),pct=Math.round(100*c[1]/c[0]);
  $('counts').innerHTML=['完成率','已完成','缺项','不符','待复核'].map((n,i)=>'<div class="stat"><small>'+n+'</small><b>'+(i?c[i]:pct+'%')+'</b></div>').join('');
  $('bar').style.width=pct+'%';$('tabs').replaceChildren();$('cards').replaceChildren();
  labels28.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s+' '+c[i];b.className=i===filter?'primary':'';b.setAttribute('aria-pressed',filter===i);b.onclick=()=>{filter=i;draw28()};$('tabs').append(b)});
  proj.rows.forEach((r,i)=>{
-  let st=status(r);if(filter&&filter!==st)return;
+  let st=status(r);if(filter===5?!activeTicket28(r):filter===6?!late28(r.ticket):filter&&filter!==st)return;
   let card=document.createElement('article');card.className='card site state'+st;
   let summary=r.live?[r.time,r.by,r.diff==null?'':'全图差异指数 '+r.diff+'/100'].filter(Boolean).join(' · '):'尚未提交，选择现场照片即打卡。';
   if(r.live)summary+=' · '+result28(r);
-  card.innerHTML='<div class="line"><h2><small>'+String(i+1).padStart(2,'0')+' / </small>'+esc(r.name)+'</h2><span class="badge '+(st===1?'':'warn')+'">'+labels28[st]+'</span></div><div class="pair"></div><div class="meta"><p class="note">'+esc(summary)+'</p>'+(r.live?'<p class="reason">'+(r.manual?'原初筛　':'')+esc(r.reason)+'</p>':'')+(r.manual?'<p class="note">'+esc(r.reviewer+' · '+r.checked+' · '+r.basis)+'</p>':'')+'</div><div class="buttons upload"></div><details><summary>人工复核与备注'+(r.note?'　• 已备注':'')+'</summary><label>现场备注（换图时重置）<input maxlength="100" aria-label="复核备注" placeholder="记录复核依据或返工原因" value="'+esc(r.note||'')+'"></label><div class="review"></div></details>';
+  card.innerHTML='<div class="line"><h2><small>'+String(i+1).padStart(2,'0')+' / </small>'+esc(r.name)+'</h2><span class="badge '+(st===1?'':'warn')+'">'+labels28[st]+'</span></div><div class="pair"></div><div class="meta"><p class="note">'+esc(summary)+'</p>'+(r.live?'<p class="reason">'+(r.manual?'原初筛　':'')+esc(r.reason)+'</p>':'')+(r.manual&&!r.ticket?'<p class="note">'+esc(r.reviewer+' · '+r.checked+' · '+r.basis)+'</p>':'')+'</div><div class="buttons upload"></div><details><summary>人工复核与备注'+(r.note?'　• 已备注':'')+'</summary><label>现场备注（换图时重置）<input maxlength="100" aria-label="复核备注" placeholder="记录复核依据或返工原因" value="'+esc(r.note||'')+'"></label><div class="review"></div></details>';
   if(r.ai||r.aiError){
    const box=document.createElement('div');box.className='ai28Answer';
    const key=document.createElement('b');key.textContent=r.ai?'AI '+({match:'相符',mismatch:'不符',review:'待复核',missing:'缺项'})[r.ai.status]+' · '+r.ai.model+(r.ai.usage?' · '+r.ai.usage+' tokens':''):'AI 核对未完成';
@@ -764,9 +1041,12 @@ function draw28(){
    }else box.innerHTML+='<div class="placeholder">暂无'+label+'</div>';
    card.querySelector('.pair').append(box)
   }
+  rectCard28(card,r,i);
   for(const field of ['live','ref']){
+   if(r.ticket&&field==='live'&&(r.ticket.state!=='open'||!r.ref))continue;
+   if(activeTicket28(r)&&field==='ref'&&r.ref)continue;
    const button=document.createElement('button'),f=document.createElement('input');f.type='file';f.accept='image/jpeg,image/png,image/webp';
-   button.textContent=field==='live'?(r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
+   button.textContent=field==='live'?(r.ticket?'整改复拍':r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
    if(field==='live')button.className='primary';
    button.onclick=()=>{if(field==='live')f.setAttribute('capture','environment');f.click()};
    f.onchange=async()=>{
@@ -777,8 +1057,29 @@ function draw28(){
       const c=await imageFrom(file,1536),next={...proj.rows[i],...clearReview,note:'',ai:null,decision:null,aiError:'',wrongPoint:'',duplicate:''};
       originals28.set(fileKey,file);next[field+'File']=fileKey;
       next[field]=c.toDataURL('image/jpeg',.91);if(next[field].length>4000000)next[field]=c.toDataURL('image/jpeg',.78);
-      if(field==='live'){next.time=time28();next.by=proj.worker}else next.diagram=false
-      await examine(next);if(next.live)await matchChecklist28(next,proj.rows,i);return replaceRow(i,next)
+      if(field==='live'){
+       next.time=time28();next.by=proj.worker;
+       const hash=await photoHash28(next.live);
+       if(next.ticket){
+        if(next.live===next.ref)throw Error('请上传实际现场照，不能直接使用参考图。');
+        next.ticket=captureTicket28(proj,proj.rows[i],hash)
+       }
+       next.liveHash=hash
+      }else{
+       next.diagram=false;
+       if(r.ticket?.state==='closed'){
+        if(r.ref===next.ref)throw Error('参考图未变，保留原签收。');
+        if(!confirm('更换参考图将使当前签收失效，须重新打卡。旧工单仍保留在整改台账。继续？'))throw Error('已取消，保留原签收。');
+        const reset={name:r.name,ref:next.ref,refFile:fileKey,diagram:false};
+        return withLog28(replaceRow(i,reset),evidence28(proj,r,'参考变更',proj.worker,'已更换签收依据，需重新打卡。'))
+       }
+      }
+      await examine(next);if(next.live)await matchChecklist28(next,proj.rows,i);
+      if(field==='live'&&next.ticket){
+       if(next.duplicate)throw Error('与其他点位打卡照重复，请重新拍摄。');
+       return withLog28(replaceRow(i,next),evidence28(proj,next,'提交复拍',proj.worker,next.reason))
+      }
+      return replaceRow(i,next)
      },()=>r.name+' · '+(field==='live'?'已打卡':'效果图已更新')+'　'+labels28[status(proj.rows[i])],{index:i})
     if(proj.rows[i]?.[field+'File']===fileKey&&armed28&&proj.rows[i].live)await inspectBatch28([i]);
     }finally{if(proj.rows[i]?.[field+'File']!==fileKey)originals28.delete(fileKey);button.textContent=text}
@@ -787,9 +1088,10 @@ function draw28(){
     let gallery=button.cloneNode();gallery.textContent='从相册选';gallery.className='';gallery.onclick=()=>{f.removeAttribute('capture');f.click()};card.querySelector('.upload').append(gallery)
    }
   }
+  if(r.ticket)card.querySelector('details summary').textContent='现场备注'+(r.note?'　• 已备注':'');
   let note=card.querySelector('details input');note.oninput=()=>editNote(i,note.value);
   const controls=card.querySelector('.review');
-  if(r.live){
+  if(r.live&&!r.ticket){
    controls.innerHTML='<label>复核人（自填，非身份验证）<input class="reviewer" maxlength="20" placeholder="判定通过或不符时填写"></label>';
    for(const [title,v] of [['验收通过',1],['标记不符',3],['恢复自动',0],['撤回照片',2]]){
     let b=document.createElement('button');b.className='inline';b.textContent=title;
@@ -801,9 +1103,10 @@ function draw28(){
       if(!reviewer){alert('请填写复核人。');who.focus();return}
       if(v===1&&r.auto!==1&&!confirm('现场照片未通过自动初筛。已现场核对并确认通过？'))return
      }else if(!confirm(v===2?'撤回现场照及该次复核记录？':'恢复自动判定并移除人工复核记录？'))return;
-     requestChange(()=>{
+     requestChange(async()=>{
+      if(v===1)await verifySource28();
       const next={...proj.rows[i],...clearReview};
-      if(v===2)Object.assign(next,{live:'',liveFile:null,ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
+      if(v===2)Object.assign(next,{live:'',liveFile:null,liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
       if(v===1||v===3)Object.assign(next,{manual:v,reviewer,basis,checked:time28()});
       return replaceRow(i,next)
      },r.name+' · '+title,{index:i})
@@ -817,7 +1120,7 @@ function draw28(){
 // Full-size files live in their own IndexedDB store. No file/EXIF goes to AI.
 const originals28=new Map();
 function shotKey28(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-')}
-function references28(p){return (p?.rows||[]).flatMap(r=>[r?.liveFile,r?.refFile].filter(Boolean))}
+function references28(p){return (p?.rows||[]).flatMap(r=>[r?.liveFile,r?.refFile].filter(Boolean)).concat((p?.rectLog||[]).map(event=>event.liveFile).filter(Boolean))}
 async function large28(r,field,label){
  const key=r[field+'File'];let raw;
  try{
@@ -827,6 +1130,7 @@ async function large28(r,field,label){
    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
   })
  }catch{}
+ if(!raw&&!r[field]){alert('此浏览器未保留该次原件，请核查打卡设备的本机存档。');return}
  const url=raw?URL.createObjectURL(raw):r[field];
  const ext=raw?({'image/png':'png','image/webp':'webp'}[raw.type]||'jpg'):'jpg';
  const name=r.name+' · '+label;
@@ -853,7 +1157,7 @@ function summary28(){
   b.append(a,s);b.onclick=()=>{filter=v;draw28();$('tabs').scrollIntoView({block:'start'})};list.append(b)
  }
  if(!list.children.length)list.textContent='清单内全部点位已完成。';
- $('ai28State').textContent=armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
+ $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
  $('ai28Run').textContent=armed28?'再次核对清单':'AI 核对清单';
  $('ai28Off').hidden=!armed28;$('ai28Run').disabled=busy||active28;
 }
@@ -862,6 +1166,7 @@ const localServer28=(()=>{try{return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)
 async function checkProvider28(){
  if(!localServer28)return;
  try{const res=await fetch('/api/status28',{cache:'no-store',signal:AbortSignal.timeout(4500)});const p=await res.json();if(res.ok&&p.ok)provider28=p;else provider28=null}catch{provider28=null}
+ if(provider28?.private&&armed28)disarm28();
  if(proj)summary28()
 }
 function disarm28(){
@@ -901,6 +1206,7 @@ async function inspectBatch28(indices){
  const log=$('ai28Progress');
  try{
   await pendingNotes;if(noteError)throw Error('备注待保存，暂缓核对。');
+  if(await window.cfDB?.checkExternal?.()===false){disarm28();log.textContent='已停止外部核对，继续使用本机初筛。';return}
   for(const i of selected){
    if(run!==epoch28)break;
    const row=proj.rows[i],r={...row,ai:null,decision:null,aiError:''};
@@ -926,16 +1232,23 @@ $('ai28Run').onclick=async()=>{
  const btn=$('ai28Run');btn.disabled=true;await checkProvider28();btn.disabled=false;
  if(busy)return;
  const go=!!provider28?.configured;
+ if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
+ if(busy)return;
  $('ai28Allow').hidden=!go;
  const amount=proj.rows.filter(r=>r.live&&!r.manual).length;
  $('ai28Desc').textContent=go?
   '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
+  provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
+ $('ai28Dialog').dataset.version=String(epoch28);
+ $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
  $('ai28Privacy').hidden=!go;$('ai28Dialog').showModal()
 };
+$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
 $('ai28Allow').onclick=()=>{
- $('ai28Dialog').close();if(busy||!provider28?.configured)return;
+ if(!$('ai28Consent').checked)return;
+ $('ai28Dialog').close();if(busy||!provider28?.configured||$('ai28Dialog').dataset.version!==String(epoch28))return;
  armed28=true;summary28();inspectBatch28(proj.rows.map((_,i)=>i))
 };
 $('csv28').onchange=async e=>{
@@ -961,7 +1274,7 @@ $('csv28').onchange=async e=>{
 };
 $('print28').onclick=async()=>{
  await pendingNotes;if(noteError||busy)return;await updateFromDisk();if(!proj?.rows.length)return;
- const n=counts(proj.rows);$('sheet28').innerHTML='<h1>'+esc(proj.name)+'</h1><p>施工验收进度　·　项目内部　·　'+esc(time28())+'</p><h2>完成 '+n[1]+' / '+n[0]+'　缺项 '+n[2]+'　不符 '+n[3]+'　待复核 '+n[4]+'</h2><table><thead><tr><th>点位</th><th>状态</th><th>核对依据</th><th>人员及时间</th></tr></thead><tbody>'+proj.rows.map((r,i)=>'<tr><td>'+(i+1)+'　'+esc(r.name)+'</td><td>'+labels28[status(r)]+'</td><td>'+esc([result28(r),r.ai?.reason,r.reason,r.aiError,r.note,r.manual?r.reviewer+' · '+r.basis:''].filter(Boolean).join(' / '))+'</td><td>'+esc([r.by,r.time].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</tbody></table>';
+ const n=counts(proj.rows);$('sheet28').innerHTML='<h1>'+esc(proj.name)+'</h1><p>施工验收进度　·　项目内部　·　'+esc(time28())+'</p><h2>完成 '+n[1]+' / '+n[0]+'　缺项 '+n[2]+'　不符 '+n[3]+'　待复核 '+n[4]+'</h2><table><thead><tr><th>点位</th><th>状态</th><th>核对依据</th><th>人员及时间</th></tr></thead><tbody>'+proj.rows.map((r,i)=>'<tr><td>'+(i+1)+'　'+esc(r.name)+'</td><td>'+labels28[status(r)]+'</td><td>'+esc([result28(r),r.ai?.reason,r.reason,r.aiError,r.note,rectInfo28(r.ticket),r.manual?r.reviewer+' · '+r.basis:''].filter(Boolean).join(' / '))+'</td><td>'+esc([r.by,r.time].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</tbody></table>';
  document.body.classList.add('summaryPrint');window.print()
 };
 window.addEventListener('afterprint',()=>{document.body.classList.remove('summaryPrint');$('sheet28').replaceChildren()});
@@ -978,16 +1291,20 @@ $('cancel').onclick=()=>{$('editor').hidden=true};
 $('apply').onclick=()=>{
  const names=$('points').value.split('\n').map(n=>n.trim()).filter(Boolean),name=$('event').value.trim(),worker=$('worker').value.trim();
  if(!name||!worker||!names.length||names.length>80||new Set(names).size!==names.length||names.some(x=>x.length>40))return alert('请填写项目、施工人员及 1–80 个不重复点位，每个不超过 40 字。');
- if(name!==proj.name&&proj.rows.some(r=>r.live||r.ref||r.note)){if(!confirm('更换项目将清空原有图像与记录，请先导出。继续？'))return}
- else if(proj.rows.some(r=>!names.includes(r.name)&&(r.live||r.ref||r.note))&&!confirm('移除或改名的点位将失去照片及记录，继续？'))return;
- requestChange(()=>({name,worker,rows:names.map(n=>(name===proj.name&&proj.rows.find(r=>r.name===n))||{name:n})}),'已更新 '+names.length+' 个点位。')
+ if(name!==proj.name&&(proj.rectLog?.length||proj.rows.some(r=>r.live||r.ref||r.note||r.ticket))){if(!confirm('更换项目将清空原有图像与记录，请先导出。继续？'))return}
+ else if(proj.rows.some(r=>!names.includes(r.name)&&(r.live||r.ref||r.note||r.ticket))&&!confirm('移除或改名的点位将失去照片及记录，继续？'))return;
+ requestChange(()=>{
+  const same=name===proj.name,p=same?{...proj,rectLog:[...(proj.rectLog||[])]}:emptyProject28();
+  if(same)for(const r of proj.rows)if(!names.includes(r.name)&&r.ticket)p.rectLog.push(evidence28(proj,r,'移出清单',proj.worker,'移除点位，旧工单停止生效。'));
+  return {...p,name,worker,rows:names.map(n=>p.rows.find(r=>r.name===n)||{name:n})}
+ },'已更新 '+names.length+' 个点位。')
 };
 $('export').onclick=async()=>{
  await pendingNotes;if(noteError)return alert('备注尚未保存，请确认后重试。');
  await updateFromDisk();if(!proj?.rows.length)return;
  saveFile('内部验收进度.csv',report(proj),'text/csv;charset=utf-8')
 };
-$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
+$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录、整改台账及留存原图？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
 window.ready28=(async()=>{
  lock(true);$('saved').textContent='正在读取本机点位…';
  try{
@@ -1040,6 +1357,18 @@ function guide(){
 }
 line.append(button('操作指南','hint',guide));
 const actions=document.querySelector('header .buttons:last-child');
+function scope(x){
+ const projectId=window.cfDB?.project;
+ if(x.projectId&&x.projectId!==projectId)throw Error('交接单属于其他项目，请切换到对应项目。');
+ if(x.sourceRev&&!/^[A-Za-z0-9_-]{1,80}$/.test(x.sourceRev))throw Error('提案版本无效。');
+ return {...x,projectId}
+}
+async function saved(x){
+ await cfDB.pending;
+ if(cfDB.message)throw Error(cfDB.message);
+ if(!await cfDB.checkSource(x.sourceRev))throw Error('提案版本已变更或项目已锁定。请刷新工作台后重新交接。');
+ return x
+}
 function validateSite(x){
  if(x?.format!=='CF-SITE-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||/[\r\n\x00]/.test(x.title)||!Array.isArray(x.points)||!x.points.length||x.points.length>10)throw Error('施工交接单无效。');
  const seen=new Set();
@@ -1047,37 +1376,45 @@ function validateSite(x){
   if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>40||/[\r\n\x00]/.test(r.name)||seen.has(r.name.trim())||typeof r.ref!=='string'||r.ref.length>250000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(r.ref))throw Error('缺少有效点位示意图，或点位名称重复。');
   const name=r.name.trim();seen.add(name);return {name,ref:r.ref}
  });
- return {format:'CF-SITE-1',title:x.title.trim(),points}
+ return scope({format:'CF-SITE-1',title:x.title.trim(),points,projectId:x.projectId,sourceRev:x.sourceRev||''})
 }
 function check(x){
- if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return x
+ if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return scope(x)
 }
 window.acceptCF=async x=>{
- try{await window.ready27;await window.ready28;
+ try{await window.ready27;await window.ready28;await cfDB.ready;
+ if(n===29)return await window.loadPrintBrief(await saved(scope(x)));
  const site=x?.format==='CF-SITE-1';
  if(n===27&&site)throw Error('施工交接单不含价格，请导入报价交接单。');
- x=site?validateSite(x):check(x);
+ x=await saved(site?validateSite(x):check(x));
  const quantity=site?x.points.length:x.lines.length;
  const msg=site?' 个点位和参考示意图':n===28?' 个点位（不带图，建议改用施工交接单）':' 个报价点位';
- if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'点位与照片，请先导出原进度。')))return false;
- await window.loadBrief(x);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
+ if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'清单。同名同图点位保留，变更或移除点位的原验收失效。更换项目会清空旧记录。')))return false;
+ if(await window.loadBrief(x)===false)return false;await cfDB.pending;if(cfDB.message)throw Error(cfDB.message);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
 };
 if(n===26){
  function siteButton(title,id,go){
   const b=button(title,id,async()=>{
    b.disabled=true;b.textContent='制作点位图…';
    try{
-    const x=validateSite(await window.siteData());
+    const x=await saved(validateSite(await window.siteData()));
     if(go){if(!window.frameElement?.hidden)parent.jump(28,x)}
     else saveFile('尺方-施工交接单.json',JSON.stringify(x),'application/json')
    }catch(e){alert(e.message)}finally{b.textContent=title;b.disabled=false}
   });
   b.title='包含各点位的独立设计示意，不含场地原图和报价';return b
  }
- if(suite)actions.append(button('转到报价 →','send27',()=>{try{parent.jump(27,check(window.briefData()))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
- actions.append(button('导出报价交接单','pass',()=>{try{const x=check(window.briefData());saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
+ if(suite)actions.append(button('转到报价 →','send27',async()=>{try{parent.jump(27,await saved(check(window.briefData())))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
+ actions.append(button('导出报价交接单','pass',async()=>{try{const x=await saved(check(window.briefData()));saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
  const shortcut=el('div','','direct');shortcut.className='buttons';for(let [id,name] of [['out','看效果 ↓'],['map26','点位图 ↓'],['bill26','物料报价 ↓']])shortcut.append(button(name,'',()=>by(id).scrollIntoView()));document.querySelector('.title .buttons').append(shortcut)
 }
+if(suite&&(n===26||n===27))actions.append(button('转到印刷 →','send29',async()=>{
+ try{
+  await cfDB.pending;
+  const x=await saved(scope(n===26?window.printData26():window.printData27()));
+  parent.jump(29,{...x,from:n})
+ }catch(e){alert(e.message)}
+}));
 if(n===27||n===28){
  const input=el('input','','importCF');input.type='file';input.accept='.json';input.hidden=true;actions.append(button('导入交接单','receive',()=>input.click()),input);
  input.onchange=async()=>{let f=input.files[0];if(!f)return;try{if(f.size>(n===28?2600000:20000))throw Error();await window.acceptCF(JSON.parse(await f.text()))}catch{alert('交接单损坏或格式不正确。')}input.value=''}
@@ -1087,7 +1424,7 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  if(n===28&&!by('tabs').children.length)return alert('请等点位加载完成。');const ctx=el('textarea','');ctx.rows=5;ctx.style.width='100%';ctx.value=n===26?['场地宽、深、高（米） '+['w','h','z'].map(k=>by(k).value).join(' × '),by('n').value+' 人',by('brief').value,window.seatBrief26?.()||'',by('theme').selectedOptions[0].text].join('\n'):[...by('tabs').children].map(b=>b.textContent).join('，');
  if(n===28)ctx.readOnly=true;
  const info=el('p','点击生成会把上框文字发送给外部模型。请先移除报价、个人信息及未经授权的内容。系统不会随文字附加现场照片。'),out=el('div','','assistOut');
- const run=async kind=>{if(!ctx.value.trim())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
+ const run=async kind=>{if(!ctx.value.trim()||!await cfDB.checkExternal())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
  try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
  if(data.pic){
  const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))
