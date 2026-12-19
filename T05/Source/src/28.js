@@ -467,7 +467,12 @@ function draw28(){
    const button=document.createElement('button'),f=document.createElement('input');f.type='file';f.accept='image/jpeg,image/png,image/webp';
    button.textContent=field==='live'?(r.ticket?'整改复拍':r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
    if(field==='live')button.className='primary';
-   button.onclick=()=>{if(field==='live')f.setAttribute('capture','environment');f.click()};
+   button.onclick=()=>{
+    const capture=()=>{f.setAttribute('capture','environment');f.click()};
+    if(field!=='live')return f.click();
+    if(window.cfCapture28&&!r.ticket)return window.cfCapture28(r.name,capture);
+    capture()
+   };
    f.onchange=async()=>{
     const file=f.files[0];f.value='';if(!file||!card.isConnected)return;
     const text=button.textContent,fileKey=shotKey28();button.textContent='处理中…';
@@ -477,7 +482,7 @@ function draw28(){
       originals28.set(fileKey,file);next[field+'File']=fileKey;
       next[field]=c.toDataURL('image/jpeg',.91);if(next[field].length>4000000)next[field]=c.toDataURL('image/jpeg',.78);
       if(field==='live'){
-       next.time=time28();next.by=proj.worker;
+       next.fieldSubmission='';next.time=time28();next.by=proj.worker;
        const hash=await photoHash28(next.live);
        if(next.ticket){
         if(next.live===next.ref)throw Error('请上传实际现场照，不能直接使用参考图。');
@@ -525,7 +530,7 @@ function draw28(){
      requestChange(async()=>{
       if(v===1)await verifySource28();
       const next={...proj.rows[i],...clearReview};
-      if(v===2)Object.assign(next,{live:'',liveFile:null,liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
+      if(v===2)Object.assign(next,{live:'',liveFile:null,fieldSubmission:'',liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
       if(v===1||v===3)Object.assign(next,{manual:v,reviewer,basis,checked:time28()});
       return replaceRow(i,next)
      },r.name+' · '+title,{index:i})
@@ -560,7 +565,7 @@ $('export').onclick=async()=>{
  await updateFromDisk();if(!proj?.rows.length)return;
  saveFile('内部验收进度.csv',report(proj),'text/csv;charset=utf-8')
 };
-$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录、整改台账及留存原图？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
+$('clear').onclick=()=>{if(confirm('确定清空本机验收清单、点位照片、整改台账和签认记录？员工扫码审批记录单独保留，请先停用旧二维码。此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
 window.ready28=(async()=>{
  lock(true);$('saved').textContent='正在读取本机点位…';
  try{

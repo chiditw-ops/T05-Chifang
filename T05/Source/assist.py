@@ -2,6 +2,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import workspace_db
+from field28.service import Bridge
+FIELD=Bridge()
 from urllib.parse import urlsplit,unquote
 from http.client import HTTPSConnection, HTTPConnection
 from hashlib import sha256
@@ -15,7 +17,7 @@ ORIGIN=f'http://{HOST}:{PORT}'
 BUSY=threading.Lock()
 INSPECTION_SLOTS=threading.BoundedSemaphore(3)
 KEY=''
-BUILD='CF-PROJECTS-3'
+BUILD='CF-PROJECTS-4-FIELD28'
 TAG=sha256((ROOT/'T05.html').read_bytes()).hexdigest() if (ROOT/'T05.html').is_file() else ''
 DEFAULT_VISION_MODEL='qwen4-max'
 JOBS={
@@ -416,6 +418,8 @@ class Web(BaseHTTPRequestHandler):
         if not f.is_relative_to(ROOT) or f.suffix.lower() not in {'.html','.css','.js','.png','.jpg','.svg','.pdf','.csv','.ics','.txt'} or not f.is_file():return self.send({},code=404)
         self.send(f.read_bytes(),mimetypes.guess_type(str(f))[0] or 'application/octet-stream')
     def do_POST(self):
+        if self.path.startswith('/api/field28/'):
+            return FIELD.handle(self,ORIGIN)
         if self.path.startswith('/api/work/'):
             return workspace_db.handle(self,ORIGIN)
         if self.path=='/local/stop':
@@ -509,7 +513,7 @@ def main():
             break
         except OSError:
             if running_here(port):
-                url=f'http://{HOST}:{port}/'
+                url=f'http://{HOST}:{port}/T05.html'
                 print('已在运行',url,flush=True)
                 if not quiet and not open_window(url):alert('请在浏览器打开 '+url)
                 return 0
@@ -527,12 +531,14 @@ def main():
                 def ready():
                     for _ in range(34):
                         if running_here():
-                            if not open_window(ORIGIN+'/'):alert('服务已启动，请在浏览器打开 '+ORIGIN)
+                            if not open_window(ORIGIN+'/T05.html'):alert('服务已启动，请在浏览器打开 '+ORIGIN+'/T05.html')
                             return
                         time.sleep(.15)
                     alert('服务尚未就绪，请在浏览器打开 '+ORIGIN)
                 threading.Thread(target=ready,daemon=True).start()
-            server.serve_forever(poll_interval=.25)
+            threading.Thread(target=FIELD.resume,daemon=True).start()
+            try:server.serve_forever(poll_interval=.25)
+            finally:FIELD.close()
         except KeyboardInterrupt:pass
     return 0
 

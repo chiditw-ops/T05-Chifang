@@ -133,6 +133,128 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 
 #guidebox{max-height:89vh;overflow-y:auto}#assistOut{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}#assistOut button,#guidebox button{margin-top:8px}#assistOut img{max-width:100%;height:auto}
 @media screen and (max-width:650px){#guidebox{padding:18px}#guidebox input,#guidebox textarea{font-size:16px}#cfbar button{touch-action:manipulation}}
+/* Scoped controls for staff uploads and the supervisor's review desk. */
+@media screen {
+  #field28,.f28Modal {--f28soft:var(--raised,#f6f5fa);--f28ink:var(--violet,#5836c8);--f28tint:var(--tint,#f1eeff);--f28panel:var(--panel,#fff);color:var(--ink);overflow-wrap:anywhere}
+  #field28 {padding:15px 18px;margin:0 0 16px;border-radius:14px;background:var(--f28panel);border:1px solid var(--line)}
+  #field28 h2 {font-size:17px;margin:0}
+  #field28 .f28intro {display:flex;align-items:center;gap:13px;min-width:0;flex:1 1 260px}
+  #field28 .f28icon {background:var(--f28tint);color:var(--f28ink);padding:10px;border-radius:12px;width:46px;height:46px;flex:none}
+  #field28 .f28icon svg {width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  #field28 .f28actions,.f28actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #field28 button {font-size:14px;min-height:42px}
+  #f28Inbox span {margin-left:7px;display:inline-block;min-width:21px;border-radius:12px;padding-inline:5px;background:#ffffff29;color:#fff;font-size:13px}
+  #f28Pending[data-on="true"] {background:#e4ffb4;color:#211844}
+  #f28Status,#f28Status b {font-size:13px}
+  #f28Status b {color:var(--green,#0b704e)}
+  .f28Modal {border:0;border-radius:18px;padding:0;background:var(--f28panel);box-shadow:0 26px 110px #1d143944;max-height:92vh;max-height:92dvh;width:min(94vw,680px)}
+  .f28Modal::backdrop {background:#18132f88;backdrop-filter:blur(3px)}
+  .f28Modal[open] {display:flex;flex-direction:column}
+  .f28Modal .f28head {flex:none;border-bottom:1px solid var(--line);padding:16px 22px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .f28Modal .f28head h2 {font-size:19px;line-height:1.4}
+  .f28Modal .f28head small {display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+  .f28Modal .f28head button {min-width:42px;flex:none}
+  .f28Modal h3 {font-size:17px}
+  .f28Modal .f28error:not(:empty),#field28 .f28error:not(:empty) {margin-top:9px;color:var(--red,#992c1d);background:var(--negative,#fff0ec);border-radius:8px;padding:8px 12px;font-size:13px}
+  .f28Muted {font-size:13px;color:var(--muted);line-height:1.6}
+  .f28Modal button:disabled,#field28 button:disabled {cursor:not-allowed}
+  .f28Modal input,.f28Modal select,.f28Modal textarea {font-size:14px;padding:8px 10px}
+  .f28Modal input,.f28Modal textarea {font-weight:400}
+  .f28Modal .f28body {padding:20px 22px;overflow:auto;overscroll-behavior:contain}
+  .f28Modal .f28body>*+* {margin-top:14px}
+  .f28Modal #f28Presets {padding:12px 15px;border-radius:10px;background:var(--f28soft)}
+  #f28Points {font-size:13px;margin-top:5px;max-height:90px;overflow:auto;color:var(--muted)}
+  #f28Share {display:grid;grid-template-columns:238px minmax(0,1fr);align-items:center;gap:20px}
+  #f28Share>div>*+* {margin-top:8px}
+  #f28QR {background:#fff;color:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;aspect-ratio:1/1;border:1px solid var(--line)}
+  #f28QR svg {width:100%;height:auto;fill:#140f27}
+  #f28Address {font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+  #f28Link {color:var(--muted);font-size:13px;min-width:0;width:100%;margin-top:0}
+  #f28Link:focus {color:var(--ink)}
+  #f28Network {color:var(--green,#106645);font-weight:600;font-size:13px}
+  #f28Publish {margin-left:auto}
+  #f28Reject,#f28Revoke {color:var(--red,#a03926);border-color:var(--edge,#e7c5bd)}
+  #f28Reject:hover,#f28Revoke:hover {background:var(--negative,#ffefe7)}
+  #f28Approval {width:min(95vw,1030px);height:min(92vh,760px);height:min(92dvh,760px)}
+  #f28Approval .f28desk {display:grid;grid-template-columns:minmax(215px,30%) minmax(0,1fr);min-height:0;flex:auto}
+  #f28Approval .f28rail {background:var(--f28soft);border-right:1px solid var(--line);display:flex;min-height:0;flex-direction:column}
+  #f28Approval .f28filter {padding:14px;display:flex;gap:7px;align-items:center;flex:none}
+  #f28Filter {font-weight:600}
+  #f28Refresh {flex:none}
+  #f28Entries {padding:0 10px 12px;overflow:auto;overscroll-behavior:contain;flex:auto}
+  #f28Entries button {display:block;text-align:left;width:100%;padding:12px;background:transparent;border:1px solid transparent;border-bottom-color:var(--line);border-radius:0;box-shadow:none}
+  #f28Entries button:hover {background:var(--f28panel);border-color:var(--line);border-radius:10px}
+  #f28Entries button[aria-pressed=true] {border-radius:10px;background:var(--f28panel);border-color:var(--f28ink);box-shadow:inset 3px 0 var(--f28ink)}
+  #f28Entries button .f28title {font-size:14px;font-weight:700;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #f28Entries button small {margin-top:4px;display:block;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #f28Entries .line,#f28Detail .line {gap:8px}
+  .f28tag {padding:2px 8px;font-size:12px;font-weight:600;border-radius:6px;color:var(--amber,#854b12);background:var(--caution,#fff0d6)}
+  .f28tag[data-status=approved] {color:var(--green,#106645);background:var(--positive,#e3f7ef)}
+  .f28tag[data-status=rejected] {color:var(--red,#942e1f);background:var(--negative,#fff0ec)}
+  #f28Detail {padding:18px 22px 22px;overflow:auto;overscroll-behavior:contain;min-height:0}
+  #f28Detail>*+* {margin-top:10px}
+  #f28Note,#f28Decision {white-space:pre-wrap;overflow-wrap:anywhere}
+  #f28Decision {background:var(--f28soft);border-radius:9px;padding:12px}
+  #f28Pictures {display:grid;grid-template-columns:1fr;gap:10px}
+  #f28Pictures:has(#f28Reference:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #f28Pictures button {display:flex;flex-direction:column;padding:0;cursor:zoom-in;overflow:hidden;justify-content:space-between;background:var(--f28soft);border-color:var(--line)}
+  #f28Pictures button:hover {border-color:var(--f28ink)}
+  #f28Pictures img {display:block;width:100%;height:clamp(160px,30vh,300px);max-height:none;object-fit:contain;margin:0}
+  #f28Pictures button span {width:100%;text-align:center;background:var(--f28panel);padding:5px 0;font-weight:500;font-size:12px;color:var(--muted)}
+  #f28DecisionForm {display:grid;grid-template-columns:minmax(120px,28%) minmax(0,1fr);gap:12px;align-items:start}
+  #f28DecisionForm>* {margin:0}
+  #f28DecisionForm label {font-weight:600}
+  #f28Comment {display:block;min-height:42px;line-height:24px}
+  #f28DecisionForm .f28actions {grid-column:1/-1;justify-content:flex-end}
+  #f28DecisionForm .f28actions small {margin-right:auto}
+  #f28DecisionForm button {min-width:94px;min-height:41px}
+  .f28empty {text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+  #f28Empty {padding:36px 16px;align-self:center}
+  #f28Empty strong {display:block;font-size:18px;margin-bottom:8px;color:var(--ink)}
+  #f28ReviewMessage:not(:empty) {font-size:13px;color:var(--green,#0a6846);font-weight:600}
+  #f28PhotoDialog {width:min(96vw,1420px);max-height:96vh;max-height:96dvh}
+  #f28PhotoDialog .f28enlarge {padding:0;overflow:auto;max-width:100%;max-height:79vh;background:var(--f28soft)}
+  #f28PhotoDialog img {cursor:zoom-in;display:block;max-width:100%;max-height:79vh;object-fit:contain;margin:0 auto}
+  #f28PhotoDialog img[data-full="true"] {cursor:zoom-out;max-width:none;max-height:none}
+}
+@media screen and (max-width:720px) {
+  #field28 {padding:13px}
+  #field28 .f28actions {width:100%}
+  #field28 .f28actions button {flex:1;padding-inline:7px;font-size:13px}
+  #field28 .f28intro {gap:10px}
+  #field28 .f28icon {width:40px;height:40px;padding:8px}
+  .f28Modal .f28head {padding:12px 14px;gap:6px}
+  .f28Modal .f28head h2 {font-size:17px}
+  .f28Modal .f28head small {max-width:50vw}
+  .f28Modal .f28body,#f28Detail {padding:14px}
+  .f28Modal .f28head button {padding-inline:8px}
+  .f28Modal .f28head .f28actions {gap:5px}
+  .f28Modal input,.f28Modal select,.f28Modal textarea {font-size:16px}
+  #f28Share {grid-template-columns:1fr;gap:12px}
+  #f28QR {width:min(68vw,250px);margin:auto}
+  #f28Approval .f28desk {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #f28Approval .f28rail {border:0;border-bottom:1px solid var(--line)}
+  #f28Approval .f28filter {padding:8px 12px 6px}
+  #f28Filter {padding-block:5px;font-size:14px}
+  #f28Entries {display:flex;overflow:auto;padding:2px 12px 8px;gap:5px}
+  #f28Entries button {width:184px;flex:none;padding:7px 10px}
+  #f28Entries button small {margin-top:1px}
+  #f28Entries .f28empty {padding:4px}
+  #f28Pictures img {height:clamp(120px,23vh,260px)}
+  #f28DecisionForm {grid-template-columns:1fr;gap:9px}
+  #f28DecisionForm .f28actions small {width:100%}
+  #f28DecisionForm button {flex:1}
+}
+
+@media screen {
+  #f28SyncLine {grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:500;line-height:1.3;cursor:pointer}
+  #f28Sync {flex:none;width:17px;height:17px;margin:0}
+  #f28Inspect {border-radius:8px;line-height:1.5;padding:7px 10px;font-size:13px;overflow-wrap:anywhere;background:var(--f28soft);color:var(--muted)}
+  #f28Inspect[data-match=yes] {color:var(--green,#116449);background:var(--positive,#e6f9ee)}
+  #f28Inspect[data-match=no] {color:var(--amber,#754419);background:var(--caution,#fff4e1)}
+  #f28DeskAlert:not(:empty) {margin:0;border-radius:0}
+  #f28DecisionForm textarea {resize:vertical}
+}
 </style><style data-cf-appearance>/* The shared control and palette are used in the suite and by the LAN room.
    All dark colors are screen-only. Exported proposals and print keep paper colors. */
 @media print { #cfAppearance { display:none!important } }
@@ -523,9 +645,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 </script><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
 <main class="wrap">
 <div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button class="primary" id="export">导出进度表</button></div></div>
-<details class="noPrint" id="crewInfo"><summary>多人手机打卡与进度汇总</summary>
-<p>当前页为本机模式。多人打卡时，在项目电脑解压交付包，进入 Source 文件夹，双击 PHONE.cmd。负责人在本机发布 场地方案导出的施工交接单，各班组使用同一可信 Wi-Fi 扫码加入。</p>
-<p>施工交接单包含各点位的设计示意，未包含报价或场地照片。现场照只在拍摄设备处理，进度文字同步给负责人。请在关闭服务前导出汇总表。</p></details>
+<section id="field28" class="noPrint"></section>
 <section class="card" id="editor" hidden><h2 id="editorTitle28">填写项目资料</h2><div class="fields"><label>活动名称<input id="event" maxlength="48" placeholder="请输入活动名称" autocomplete="off"></label><label>施工人员或班组<input id="worker" maxlength="20" placeholder="填写人员或班组名称" autocomplete="off"></label></div><div class="line"><button id="chooseCsv28" onclick="document.getElementById('csv28').click()">导入点位 CSV</button><input id="csv28" type="file" accept=".csv,.txt"><span id="csv28Msg">支持 #27 底表，仅取「点位」列。</span></div><label>验收点位 · 每行一个，最多 80 个<span id="editHint28" hidden>。更换项目名会清空原记录，改名的点位需重新打卡。</span><textarea id="points" rows="4" maxlength="3359" placeholder="直接输入点位名称，或从上方导入清单。"></textarea></label><div class="line"><button class="primary" id="apply">保存清单</button><button id="cancel">取消</button></div></section>
 <div id="progress28" hidden><div class="hero"><div class="line" id="counts"></div><div class="meter"><div id="bar"></div></div></div>
 <section id="check28" class="noPrint">
@@ -533,7 +653,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
 <div id="taskList28"></div>
 <div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
-<p id="ai28Warning"><b>照片外发提醒</b>　真实项目请使用本机核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
+<p id="ai28Warning"><b>照片外发提醒</b>　员工扫码提交的照片只在公司工作台核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
 </section>
 <section id="rectBoard28" class="card noPrint">
 <div class="line"><div><h2>整改台账</h2><small id="rectSummary28"></small></div>
@@ -542,9 +662,9 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <details hidden><summary id="rectEventCount28">查看操作记录</summary><ol id="rectLog28"></ol></details>
 </section>
 <div class="line section"><nav id="tabs" aria-label="按验收结果筛选"></nav><small id="saved" role="status"></small></div>
-<p class="note section">照片仅限项目内部。请对齐取景，打卡后自动核对。进度表不含图，尺寸与最终验收须现场确认。</p>
+<p class="note section">手机提交的现场照仅供项目内部审批和本机比对，不会发给外部模型。进度表不含图，尺寸与最终验收须现场确认。</p>
 </div><div id="announce" role="status" aria-live="polite"></div><section class="grid" id="cards"></section>
-<footer>本机单用户 · 点图查看原件 · 未授权时不向模型发送照片 · 完成率按已完成点位计算</footer>
+<footer>手机提交 · 电脑审批 · 点图查看原件 · 未授权时不向模型发送照片 · 完成率按已完成点位计算</footer>
 <dialog id="zoom"><div class="line"><b id="caption"></b><button id="close">关闭</button></div><img alt="点位照片" id="photo"></dialog>
 </main>
 <dialog id="rectDialog28" aria-labelledby="rectTitle28">
@@ -558,7 +678,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <p id="rectError28" role="alert"></p>
 <div class="buttons"><button id="rectCancel28" type="button">取消</button><button type="submit" id="rectSubmit28" class="primary">确认</button></div>
 </form></dialog>
-<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 真实项目请使用本机核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 员工扫码提交的照片只在公司工作台核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
 <div id="sheet28"></div>
 <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -1048,7 +1168,12 @@ function draw28(){
    const button=document.createElement('button'),f=document.createElement('input');f.type='file';f.accept='image/jpeg,image/png,image/webp';
    button.textContent=field==='live'?(r.ticket?'整改复拍':r.live?'重新打卡':'拍照打卡'):(r.ref?'替换效果图':'上传效果图');
    if(field==='live')button.className='primary';
-   button.onclick=()=>{if(field==='live')f.setAttribute('capture','environment');f.click()};
+   button.onclick=()=>{
+    const capture=()=>{f.setAttribute('capture','environment');f.click()};
+    if(field!=='live')return f.click();
+    if(window.cfCapture28&&!r.ticket)return window.cfCapture28(r.name,capture);
+    capture()
+   };
    f.onchange=async()=>{
     const file=f.files[0];f.value='';if(!file||!card.isConnected)return;
     const text=button.textContent,fileKey=shotKey28();button.textContent='处理中…';
@@ -1058,7 +1183,7 @@ function draw28(){
       originals28.set(fileKey,file);next[field+'File']=fileKey;
       next[field]=c.toDataURL('image/jpeg',.91);if(next[field].length>4000000)next[field]=c.toDataURL('image/jpeg',.78);
       if(field==='live'){
-       next.time=time28();next.by=proj.worker;
+       next.fieldSubmission='';next.time=time28();next.by=proj.worker;
        const hash=await photoHash28(next.live);
        if(next.ticket){
         if(next.live===next.ref)throw Error('请上传实际现场照，不能直接使用参考图。');
@@ -1106,7 +1231,7 @@ function draw28(){
      requestChange(async()=>{
       if(v===1)await verifySource28();
       const next={...proj.rows[i],...clearReview};
-      if(v===2)Object.assign(next,{live:'',liveFile:null,liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
+      if(v===2)Object.assign(next,{live:'',liveFile:null,fieldSubmission:'',liveHash:'',ai:null,aiError:'',decision:null,wrongPoint:'',duplicate:'',diff:null,auto:2,reason:'尚未打卡',time:'',by:'',note:''});
       if(v===1||v===3)Object.assign(next,{manual:v,reviewer,basis,checked:time28()});
       return replaceRow(i,next)
      },r.name+' · '+title,{index:i})
@@ -1176,6 +1301,7 @@ function changed28(a,b){
  return !a||a.name!==b.name||a.rows.length!==b.rows.length||a.rows.some((r,i)=>r.name!==b.rows[i].name)
 }
 async function prepareAI28(r,run){
+ if(r.fieldSubmission)throw Error("员工照片仅限内部核对。");
  const local={status:({1:'match',2:'missing',3:'mismatch',4:'review'})[r.auto]||'review',reason:r.reason||'',diff:r.diff??null};
  const body={point:r.name,points:proj.rows.map(q=>q.name),reference:r.ref||'',live:r.live,consent:true,local};
  const controller=abort28=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
@@ -1200,8 +1326,8 @@ async function prepareAI28(r,run){
 }
 async function inspectBatch28(indices){
  if(!armed28||busy||active28||!proj)return;
- const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual);
- if(!selected.length){$('ai28Progress').textContent='当前没有可比对的打卡照。未打卡项已自动列为缺项。';return}
+ const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual&&!proj.rows[i].fieldSubmission);
+ if(!selected.length){$('ai28Progress').textContent='没有可发送的照片。员工扫码提交的照片只在本机比对。';return}
  const run=epoch28;let successes=0,errors=0;active28=true;lock(true);summary28();
  const log=$('ai28Progress');
  try{
@@ -1235,7 +1361,7 @@ $('ai28Run').onclick=async()=>{
  if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
  if(busy)return;
  $('ai28Allow').hidden=!go;
- const amount=proj.rows.filter(r=>r.live&&!r.manual).length;
+ const amount=proj.rows.filter(r=>r.live&&!r.manual&&!r.fieldSubmission).length;
  $('ai28Desc').textContent=go?
   '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
   provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':
@@ -1281,6 +1407,1702 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('summar
 checkProvider28();
 
 
+;;(() => {
+    'use strict';
+    const registry = Object.create(null);
+    const require = id => registry[id];
+    { const module = {};
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+      registry['./QRMode'] = module.exports;
+    }
+{ const module = {};
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+      registry['./QRMaskPattern'] = module.exports;
+    }
+{ const module = {};
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+      registry['./QRErrorCorrectLevel'] = module.exports;
+    }
+{ const module = {};
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+      registry['./QRMath'] = module.exports;
+    }
+{ const module = {};
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+      registry['./QRBitBuffer'] = module.exports;
+    }
+{ const module = {};
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+      registry['./QR8bitByte'] = module.exports;
+    }
+{ const module = {};
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+      registry['./QRPolynomial'] = module.exports;
+    }
+{ const module = {};
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+      registry['./QRRSBlock'] = module.exports;
+    }
+{ const module = {};
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+      registry['./QRUtil'] = module.exports;
+    }
+{ const module = {};
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+      registry['./index'] = module.exports;
+    }
+    const QRCode = require('./index');
+    const level = require('./QRErrorCorrectLevel').M;
+    window.cfFieldQR = function fieldQR(url) {
+      const address = new URL(url);
+      if (!['http:', 'https:'].includes(address.protocol) || address.username || address.password)
+        throw Error('请使用工作台生成的手机地址。');
+      const code = new QRCode(0, level);
+      code.addData(address.href);
+      code.make();
+      const size = code.getModuleCount();
+      const width = size + 8; // four white modules on every side
+      let path = '';
+      for (let y = 0; y < size; ++y) {
+        for (let x = 0; x < size;) {
+          if (!code.isDark(y, x)) { ++x; continue; }
+          const start = x;
+          do { ++x; } while (x < size && code.isDark(y, x));
+          path += 'M' + (start + 4) + ' ' + (y + 4) + 'h' + (x - start) + 'v1H' + (start + 4) + 'Z';
+        }
+      }
+      // Interpolate only geometry derived from the module matrix, never input text.
+      return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="员工扫码拍照上传" viewBox="0 0 ' + width + ' ' + width + '" shape-rendering="crispEdges">' +
+        '<rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="' + path + '"/></svg>';
+    };
+  })();
+;// Runs inside 28.js. The manager API is only reachable through the local workspace.
+(()=>{
+ const host=$('field28');
+ if(!host)return;
+ host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片审批</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="f28Inbox">审批收件箱<span id="f28Pending">0</span></button></div></div><p class="f28error" id="f28Notice" role="status"></p>';
+ if(!window.cfDB?.enabled){
+  $('f28Inbox').disabled=true;
+  $('f28Status').textContent='请从「一键启动T05」进入本机工作台，才能接收手机照片。';
+  return
+ }
+ function modal(id,title,body,more=''){
+  const dlg=document.createElement('dialog');dlg.className='f28Modal noPrint';dlg.id=id;
+  dlg.setAttribute('aria-labelledby',id+'Name');
+  dlg.innerHTML='<div class="f28head"><div><h2 id="'+id+'Name">'+title+'</h2><small id="'+id+'Hint"></small></div><div class="f28actions">'+more+'<button type="button" data-dismiss>关闭</button></div></div>'+body;
+  dlg.querySelector('[data-dismiss]').onclick=()=>dlg.close();
+  document.body.append(dlg);return dlg
+ }
+ let pointName='',captureLocal=null;
+ const share=modal('f28Invitation','拍照打卡',`
+ <div class="f28body">
+  <div class="line" style="margin-bottom:14px;gap:10px"><strong id="f28ThisPoint"></strong><button id="f28Local">本机拍照</button></div>
+  <div id="f28Share" hidden>
+   <div id="f28QR" role="img" aria-label="员工现场拍照上传二维码"></div>
+   <div>
+    <label>扫码地址<select id="f28Address"></select></label>
+    <p id="f28Network"></p>
+    <p id="f28NetworkHelp" class="f28Muted"></p>
+    <input id="f28Link" readonly aria-label="员工上传链接">
+    <div class="f28actions"><button id="f28Copy">复制链接</button><button id="f28SaveQR">保存二维码</button></div>
+    <small role="status" id="f28Copied"></small>
+   </div>
+  </div>
+  <div id="f28Presets"><strong id="f28PointCount"></strong><p id="f28Points"></p></div>
+  <p id="f28Privacy" class="f28Muted"></p>
+  <p id="f28ShareNotice" class="f28error" role="status"></p>
+  <p id="f28ShareError" class="f28error" role="alert"></p>
+  <div class="f28actions"><button id="f28Revoke" hidden>停用二维码</button><button id="f28Publish" class="primary" disabled>生成员工二维码</button></div>
+ </div>`);
+ const desk=modal('f28Approval','现场照片审批',`
+ <div class="f28desk">
+  <div class="f28rail">
+   <div class="f28filter"><select id="f28Filter" aria-label="按审批状态筛选"><option value="pending">待审批</option><option value="approved">已通过</option><option value="rejected">已退回</option><option value="all">全部记录</option></select><button id="f28Refresh">刷新</button></div>
+   <div id="f28Entries" aria-label="提交记录"></div>
+  </div>
+  <div id="f28Empty" class="f28empty"><strong></strong><p></p></div>
+  <div id="f28Detail" hidden>
+   <div class="line"><h3 id="f28PointName"></h3><span id="f28State" class="f28tag"></span></div>
+   <p class="f28Muted" id="f28Sender"></p><p id="f28Note"></p>
+   <div id="f28Pictures" hidden>
+    <button id="f28Reference" hidden><img alt="点位参考图" id="f28Ref"><span>参考图 · 放大</span></button>
+    <button id="f28Expand"><img id="f28Photo" alt="员工提交的现场照片"><span>现场照片 · 放大</span></button>
+   </div>
+   <p id="f28Inspect" role="status"></p>
+   <p id="f28Decision" hidden></p>
+   <form id="f28DecisionForm" hidden>
+    <label>审批人<input id="f28Reviewer" maxlength="20" placeholder="填写姓名" autocomplete="off" required></label>
+    <label>审批意见<textarea id="f28Comment" rows="1" maxlength="300" placeholder="退回时请说明重拍要求"></textarea></label>
+    <label id="f28SyncLine"><input type="checkbox" id="f28Sync">通过后同步到验收点位</label>
+    <div class="f28actions"><small>审批结果将同步至员工手机</small><button type="button" id="f28Reject">退回重拍</button><button type="button" id="f28Accept" class="primary">通过</button></div>
+   </form>
+   <p id="f28ReviewMessage" role="status"></p>
+   <p id="f28ReviewError" class="f28error" role="alert"></p>
+   <div class="f28actions"><button id="f28Import" hidden>同步到验收点位</button><button id="f28Next" class="primary" hidden>审批下一张</button></div>
+   <p id="f28ImportHint" class="f28Muted"></p>
+  </div>
+ </div>
+ <p id="f28DeskAlert" class="f28error" role="alert"></p>`,'<button id="f28CSV">导出记录</button>');
+ const viewer=modal('f28PhotoDialog','照片详情','<div class="f28enlarge"><img id="f28Large" alt="放大查看" tabindex="0" role="button" aria-label="切换原始尺寸"></div>');
+ const label={pending:'待审批',approved:'已通过',rejected:'已退回',all:'全部记录'};
+ const fmt=(s)=>s?stamp28(s):'';
+ const names=()=>proj?.rows?.length?proj.rows.map(r=>r.name):['现场全景'];
+ const nameOf=s=>s.pointName||store.points.find(p=>p.id===s.point)?.name||'现场全景';
+ const match=s=>proj?.rows?.find(r=>r.name===nameOf(s));
+ const txt=(id,value)=>{$(id).textContent=value||''};
+ const hide=(id,yes=true)=>{$(id).hidden=!!yes};
+ const count=status=>store.submissions.filter(s=>s.status===status).length;
+ let store={links:[],points:[],submissions:[]},known=false,workspaceName='',selected='',loaded=null,choice='',version=0,reading=false,saving=false,photoSeq=0;
+ let qrKey='',renderKey='',photoKey='',draftTitle='',draftNames=[];
+ const current=()=>store.submissions.find(s=>s.id===selected);
+ async function call(op,params={}){
+  let res;
+  try{
+   res=await fetch('/api/field28/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Chifang':'workspace'},body:JSON.stringify({project:scope28,...params}),cache:'no-store',signal:AbortSignal.timeout(30000)})
+  }catch{throw Error('无法连接工作台。请检查本机服务后重试。')}
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.error||!data)throw Error(data?.error||'请关闭旧服务后重新启动最新版工作台。');
+  return data
+ }
+ function setError(s){
+  for(const id of ['f28Notice','f28DeskAlert','f28ShareError'])txt(id,s)
+ }
+ function usedNames(){return store.points.map(p=>p.name)}
+ function outdated(){return store.active&&JSON.stringify(usedNames())!==JSON.stringify(names())}
+ function refreshSummary(){
+  const pending=count('pending'),active=store.active&&store.links.length>0;
+  txt('f28Pending',String(pending));$('f28Pending').dataset.on=String(pending>0);
+  const status=$('f28Status');
+  if(known){
+   const intro=store.archived?'已归档 · 仅查看':active?'扫码上传已开启':store.active?'待连接上传服务':'在点位的「拍照打卡」中生成员工二维码';
+   const extra=store.submissions.length?' · 待审批 '+pending+' · 已通过 '+count('approved')+' · 已退回 '+count('rejected'):'';
+   const key=intro+extra;
+   if(status.textContent!==key){
+    status.replaceChildren();const s=document.createElement(active?'b':'span');s.textContent=intro;status.append(s,extra)
+   }
+  }
+  txt('f28Notice',outdated()?'验收点位已更改，重新生成二维码后员工才能看到新清单。':store.active&&!active?store.notice||'暂时没有可用的扫码地址，请检查网络。':'');
+ }
+ function applyState(data){
+  if(!Array.isArray(data.submissions))throw Error('未能读取审批记录，请重新打开工作台。');
+  store={links:[],points:[],...data};known=true;
+  txt('f28DeskAlert','');refreshSummary();
+  if(share.open)paintQR();
+  if(desk.open)paintDesk()
+ }
+ async function refresh(force=false){
+  if(saving||(!force&&(reading||document.hidden||window.frameElement?.hidden)))return;
+  const seq=++version;reading=true;
+  try{
+   const data=await call('list');
+   if(seq===version)applyState(data)
+  }catch(e){if(seq===version){setError(e.message);if(!known)txt('f28Status','暂未连接审批服务')}}
+  finally{if(seq===version)reading=false}
+ }
+ function pendingAction(on){
+  saving=on;
+  if(on){version++;reading=false}
+  for(const id of ['f28DecisionForm','f28Entries','f28Filter','f28Refresh','f28Import','f28Revoke','f28Publish','f28Next'])$(id).inert=on;
+  for(const el of [desk,share])el.querySelector('[data-dismiss]').disabled=on
+ }
+ for(const el of [desk,share])el.oncancel=e=>{if(saving)e.preventDefault()};
+ function newPlan(){
+  draftNames=names();draftTitle=proj?.name||workspaceName||scope28
+ }
+ function paintQR(){
+  const links=store.links||[],active=store.active&&links.length&&!store.archived&&usedNames().includes(pointName);
+  const fresh=outdated();
+  const currentTitle=store.active?store.title||draftTitle:draftTitle;
+  txt('f28InvitationHint',currentTitle+' · '+scope28);
+  $('f28Publish').disabled=!known||!!store.archived||!proj;
+  txt('f28Publish',store.archived?'项目已归档':store.active?'重新生成二维码':'生成员工二维码');
+  hide('f28Revoke',!store.active||store.archived);hide('f28Share',!active);
+  const currentPoints=store.active?usedNames():draftNames;
+  txt('f28PointCount',(store.active?'已发布':'将发布')+' · '+currentPoints.length+' 个点位');
+  txt('f28Points',currentPoints.join('、')+(!proj?.rows?.length&&!store.active?'。如需分点验收，请先保存下方点位清单。':''));
+  txt('f28Privacy',store.archived?'项目已归档，请恢复后再接收新照片。':active?
+   '扫码后自动选中当前点位。请仅向项目员工分享二维码。员工可在原手机浏览器查看审批结果。停止或更换二维码后，旧链接失效，已上传的照片仍可审批。':
+   '二维码有效期为 24 小时。持码人可查看项目名称和点位、提交照片并查询自己的审批结果。请仅向项目员工分享。');
+  txt('f28ShareNotice',[store.notice,fresh?'清单已改变。重新生成将发布当前 '+names().length+' 个点位，旧码随即失效。':''].filter(Boolean).join(' '));
+  const k=JSON.stringify([active,links,store.expires]);
+  if(qrKey===k)return;
+  qrKey=k;
+  $('f28Address').replaceChildren();$('f28QR').replaceChildren();$('f28Link').value='';txt('f28Copied','');
+  if(!active)return;
+  for(const [i,link] of links.entries()){
+   const opt=document.createElement('option');opt.value=String(i);
+   const host=new URL(link.url).host;
+   opt.textContent=(link.label||'扫码入口')+(link.label?.includes(host)?'':' · '+host);
+   opt.selected=choice?host===choice:i===0;
+   $('f28Address').append(opt)
+  }
+  showLink()
+ }
+ function showLink(){
+  const item=store.links[Number($('f28Address').value)];if(!item)return;
+  const url=new URL(item.url);choice=url.host;const point=store.points.find(p=>p.name===pointName);if(!point)return;url.hash+='&point='+point.id;
+  const secure=url.protocol==='https:';
+  txt('f28Copied','');txt('f28Network','有效至 '+fmt(store.expires));
+  txt('f28NetworkHelp',secure?'员工可在手机浏览器打开公司上传地址，拍照后提交。':'手机和电脑请连接同一可信的局域网，并保持工作台运行。若有多个地址，请选择手机可访问的网卡。');
+  $('f28Link').value=url.href;
+  $('f28QR').replaceChildren();
+  try{$('f28QR').innerHTML=window.cfFieldQR(url.href);$('f28SaveQR').disabled=false}
+  catch{txt('f28QR','请复制链接发给员工');$('f28SaveQR').disabled=true}
+ }
+ $('f28Address').onchange=showLink;
+ $('f28Local').onclick=()=>{const action=captureLocal;share.close();action?.()};
+ window.cfCapture28=async(name,capture)=>{
+  pointName=name;captureLocal=capture;txt('f28ThisPoint',name+' · 手机扫码打卡');
+  txt('f28ShareError','');qrKey='';newPlan();share.showModal();paintQR();
+  try{await window.ready28;if(!workspaceName)workspaceName=await cfDB.projectName();newPlan();await refresh(true)}
+  catch(e){txt('f28ShareError',e.message)}
+ };
+ share.onclose=()=>{$('f28QR').replaceChildren();$('f28Link').value='';qrKey=''};
+ $('f28Copy').onclick=async()=>{
+  const link=$('f28Link');
+  try{await navigator.clipboard.writeText(link.value);txt('f28Copied','员工链接已复制。')}
+  catch{link.focus();link.select();txt('f28Copied','请按 Ctrl+C 复制选中的链接。')}
+ };
+ $('f28SaveQR').onclick=async()=>{
+  const el=$('f28QR').querySelector('svg');if(!el)return;
+  const img=new Image(),canvas=document.createElement('canvas');
+  const svg=el.cloneNode(true);svg.setAttribute('width','1024');svg.setAttribute('height','1024');
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  try{
+   img.src=url;await img.decode();canvas.width=canvas.height=1024;
+   const context=canvas.getContext('2d');context.fillStyle='#ffffff';context.fillRect(0,0,1024,1024);context.drawImage(img,0,0,1024,1024);
+   const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!file)throw Error();
+   saveFile(scope28+'-点位'+(store.points.findIndex(p=>p.name===pointName)+1)+'-员工上传二维码.png',file,'image/png');txt('f28Copied','已生成二维码图片，请仅在项目内部分享。')
+  }catch{txt('f28Copied','未能保存图片，请复制员工链接。')}
+  finally{URL.revokeObjectURL(url)}
+ };
+ async function changeInvite(op){
+  if(saving||store.archived)return;
+  const publish=op==='publish';
+  if(store.active&&!confirm((publish?'重新生成后，员工需要扫描新二维码。':'停用后，员工将无法继续使用原二维码。')+'其他点位的旧码也会失效，已提交的照片和审批记录会保留。是否继续？'))return;
+  pendingAction(true);txt('f28ShareError','');
+  try{
+   if(publish){
+    await window.ready28;await pendingNotes;await updateFromDisk();
+    if(busy||noteError||cfDB.dirty)throw Error('请先确认验收清单已保存，再发布二维码。');
+    newPlan()
+   }
+   const data=await call(op,publish?{title:draftTitle,points:draftNames}:{});
+   qrKey='';applyState(data);
+   if(publish&&store.active&&store.links.length)$('f28Share').scrollIntoView({block:'nearest'})
+  }catch(e){txt('f28ShareError',e.message)}
+  finally{pendingAction(false)}
+ }
+ $('f28Publish').onclick=()=>changeInvite('publish');
+ $('f28Revoke').onclick=()=>changeInvite('revoke');
+
+ function paintDesk(){
+  txt('f28ApprovalHint',(store.title||proj?.name||scope28)+' · '+count('pending')+' 张待审批');
+  const filter=$('f28Filter');
+  for(const opt of filter.options)opt.textContent=label[opt.value]+' · '+(opt.value==='all'?store.submissions.length:count(opt.value));
+  $('f28CSV').disabled=!store.submissions.length;
+  const rows=store.submissions.filter(s=>filter.value==='all'||filter.value===s.status);
+  if(!rows.some(s=>s.id===selected))selected=rows[0]?.id||'';
+  const list=$('f28Entries');
+  const key=JSON.stringify([filter.value,selected,rows.map(s=>[s.id,s.status])]);
+  if(renderKey!==key){
+   renderKey=key;
+   const scroll=[list.scrollLeft,list.scrollTop];list.replaceChildren();
+   for(const row of rows){
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(selected===row.id));
+    b.innerHTML='<span class="line"><span class="f28title">'+esc(nameOf(row))+'</span><span class="f28tag" data-status="'+esc(row.status)+'">'+esc(label[row.status])+'</span></span><small>'+esc(row.by)+' · '+esc(fmt(row.created))+'</small>';
+    b.onclick=()=>{if(!saving){selected=row.id;paintDesk()}};
+    list.append(b)
+   }
+   list.scrollLeft=scroll[0];list.scrollTop=scroll[1]
+  }
+  const s=current();
+  hide('f28Detail',!s);hide('f28Empty',!!s);
+  if(!s){
+   photoSeq++;loaded=null;photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+   $('f28Empty').querySelector('strong').textContent=!known?'正在连接工作台…':filter.value==='pending'?'没有待审批的照片':'尚无匹配记录';
+   $('f28Empty').querySelector('p').textContent=store.submissions.length?'切换左侧筛选可查看其他记录。':store.active?'员工上传后，照片会自动出现在这里。':'在点位的「拍照打卡」中生成二维码，员工扫码后即可拍照上传。';
+   return
+  }
+  const newKey=JSON.stringify([s.id,s.status,store.archived]);
+  if(photoKey!==newKey){
+   const previousID=loaded?.id;photoKey=newKey;photoSeq++;
+   if(previousID!==s.id){loaded=null;$('f28Comment').value='';txt('f28ReviewMessage','');txt('f28ReviewError','');$('f28Detail').scrollTop=0}
+   txt('f28PointName',nameOf(s));txt('f28Sender',s.by+' · '+fmt(s.created)+' 提交');txt('f28Note',s.note?'现场说明　'+s.note:'');hide('f28Note',!s.note);
+   txt('f28State',label[s.status]);$('f28State').dataset.status=s.status;
+   const pending=s.status==='pending';
+   hide('f28DecisionForm',!pending||store.archived);hide('f28Decision',pending&&!store.archived);
+   txt('f28Decision',pending?'项目已归档，恢复后可继续审批。':[s.reviewer,fmt(s.reviewed),label[s.status]].join(' · ')+(s.comment?'\n'+s.comment:''));
+   $('f28Accept').disabled=$('f28Reject').disabled=true;
+   hide('f28SyncLine');hide('f28Import');txt('f28ImportHint','');
+   if(loaded?.id===s.id)showPhoto(s);else fetchPhoto(s,photoSeq)
+  }else if(loaded&&(loaded.row!==match(s)||loaded.rev!==rev)){
+   loaded=null;photoSeq++;fetchPhoto(s,photoSeq)
+  }
+  hide('f28Next',s.status==='pending'||!count('pending')||store.archived)
+ }
+ function showPhoto(s){
+  const {photo,result,row}=loaded;
+  $('f28Photo').src=photo;
+  if(row?.ref)$('f28Ref').src=row.ref;else $('f28Ref').removeAttribute('src');
+  hide('f28Reference',!row?.ref);hide('f28Pictures',false);
+  const text=result?'本机初筛 · '+result.reason+(result.diff!=null?'　差异指数 '+result.diff+'/100':''):'清单中暂无此点位，仍可直接审批照片。';
+  txt('f28Inspect',text);$('f28Inspect').dataset.match=result?.auto===1?'yes':'no';
+  const canSync=row&&!row.ticket&&!store.archived&&row.fieldSubmission!==s.id;
+  const autoSync=canSync&&!row.live&&!row.note&&!row.manual;
+  hide('f28SyncLine',s.status!=='pending'||!autoSync);
+  $('f28Sync').checked=!!autoSync;
+  hide('f28Import',s.status!=='approved'||!canSync);
+  txt('f28Import',row?.live?'替换点位现场照':'同步到验收点位');
+  txt('f28ImportHint',store.archived||s.status==='rejected'?'':!row?'如需计入验收进度，请先保存同名点位，再从已通过的记录中同步。':
+    row.fieldSubmission===s.id?'已同步到本机验收清单。':row.ticket?'此点位有关联的整改工单。审批照片不会改变工单，请在整改台账中处理。':
+    !autoSync?'点位已有照片或记录，通过后可手动选择是否替换。':'现场照片仅在本机核对，审批通过后可计入验收进度。');
+  $('f28Accept').disabled=$('f28Reject').disabled=false
+ }
+ async function fetchPhoto(s,seq){
+  hide('f28Pictures');hide('f28SyncLine');hide('f28Import');txt('f28ImportHint','');
+  $('f28Accept').disabled=$('f28Reject').disabled=true;
+  $('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+  $('f28Inspect').dataset.match='';txt('f28Inspect','正在读取现场照并与点位清单比对…');
+  try{
+   const {photo}=await call('photo',{id:s.id});
+   if(seq!==photoSeq)return;
+   if(!photo?.startsWith('data:image/jpeg;base64,'))throw Error('现场照片格式异常。');
+   const image=new Image();image.src=photo;await image.decode();
+   const row=match(s),result=row?{name:row.name,ref:row.ref,live:photo}:null,at=rev;
+   if(result){
+    await examine(result);
+    await matchChecklist28(result,proj.rows,proj.rows.indexOf(row))
+   }
+   if(seq!==photoSeq||selected!==s.id)return;
+   loaded={id:s.id,photo,result,row,rev:at};showPhoto(s)
+  }catch(e){
+   if(seq!==photoSeq)return;
+   txt('f28Inspect','照片暂时无法读取，请刷新后重试。');txt('f28ReviewError',e.message)
+  }
+ }
+ function toggleFull(){
+  const el=$('f28Large');el.dataset.full=String(el.dataset.full!=='true');
+  $('f28PhotoDialog').querySelector('.f28enlarge').scrollTo(0,0)
+ }
+ $('f28Large').onclick=toggleFull;
+ $('f28Large').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggleFull()}};
+ viewer.onclose=()=>$('f28Large').removeAttribute('src');
+ function enlarge(ref){
+  const s=current();if(!loaded||!s||s.id!==loaded.id)return;
+  const src=ref?loaded.row?.ref:loaded.photo;if(!src)return;
+  txt('f28PhotoDialogName',nameOf(s)+' · '+(ref?'参考图':'现场照片'));txt('f28PhotoDialogHint','点击图片切换原始尺寸');
+  $('f28Large').src=src;$('f28Large').dataset.full='false';viewer.showModal()
+ }
+ $('f28Expand').onclick=()=>enlarge(false);$('f28Reference').onclick=()=>enlarge(true);
+ async function syncPoint(s,picture,manual){
+  if(s.status!=='approved'||store.archived||!picture||s.id!==picture.id)throw Error('请重新选择已通过的照片。');
+  const expected=picture.row;
+  if(!expected||expected.ticket||expected!==match(s)||picture.rev!==rev)throw Error('点位已更新，请刷新审批记录再同步。');
+  if(expected.fieldSubmission===s.id)return;
+  if(expected.live||expected.note||expected.manual){
+   if(!manual)throw Error('点位已有记录，请核对后手动同步。');
+   if(!confirm('同步将替换「'+expected.name+'」现有现场照、备注与复核记录。原手机提交记录仍保留。确认替换？'))return false
+  }
+  const i=proj.rows.indexOf(expected),fileKey=shotKey28();
+  try{
+   await change(async()=>{
+    await verifySource28();
+    if(proj.rows[i]!==expected||rev!==picture.rev||match(s)!==expected||!picture.result)throw Error('清单已更新，请刷新重试。');
+    const binary=atob(picture.photo.slice(picture.photo.indexOf(',')+1)),bytes=new Uint8Array(binary.length);
+    for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);
+    const file=new Blob([bytes],{type:'image/jpeg'});originals28.set(fileKey,file);
+    const next={...expected,...clearReview,fieldSubmission:s.id,manual:1,reviewer:s.reviewer,checked:fmt(s.reviewed),basis:s.comment||'现场照片审批通过',time:fmt(s.created),by:s.by,note:(s.note||'').replace(/[\r\n\t]+/g,' ').slice(0,100),live:picture.photo,liveFile:fileKey,liveHash:await photoHash28(picture.photo),decision:null,wrongPoint:'',duplicate:'',ai:null,aiError:''};
+    await examine(next);await matchChecklist28(next,proj.rows,i);
+    return replaceRow(i,next)
+   },expected.name+' · 手机照片已同步，审批通过。');
+   picture.row=match(s);picture.rev=rev;
+   return true
+  }finally{if(proj?.rows[i]?.liveFile!==fileKey)originals28.delete(fileKey)}
+ }
+ async function decide(status){
+  const s=current(),picture=loaded;
+  if(!s||s.status!=='pending'||saving||store.archived||!picture||s.id!==picture.id)return;
+  txt('f28ReviewError','');txt('f28ReviewMessage','');
+  const reviewer=$('f28Reviewer').value.trim(),comment=$('f28Comment').value.trim(),accept=status==='approved';
+  if(!reviewer){txt('f28ReviewError','请填写审批人姓名。');$('f28Reviewer').focus();return}
+  if(!accept&&!comment){txt('f28ReviewError','请填写退回原因和重拍要求。');$('f28Comment').focus();return}
+  const sync=accept&&!$('f28SyncLine').hidden&&$('f28Sync').checked;
+  if(accept&&(picture.row!==match(s)||picture.rev!==rev)){txt('f28ReviewError','点位已变化，请刷新记录并核对新参考图。');return}
+  if(accept&&picture.result?.auto===3&&!confirm('本机初筛发现差异。请确认已核实现场，仍要通过这张照片吗？'))return;
+  pendingAction(true);
+  try{
+   const data=await call('review',{id:s.id,reviewer,comment,status});
+   const recorded=data.submissions.find(r=>r.id===s.id);
+   let note=accept?'已通过审批。':'已退回，员工可在原手机浏览器查看意见并重拍。',warning='';
+   if(sync){
+    try{if(await syncPoint(recorded,picture,false))note='审批已通过，现场照已同步至验收点位。'}
+    catch(e){warning='审批已保存，点位尚未同步。'+e.message}
+   }
+   $('f28Filter').value='all';applyState(data);
+   txt('f28ReviewMessage',note);txt('f28ReviewError',warning)
+  }catch(e){txt('f28ReviewError',e.message)}
+  finally{pendingAction(false)}
+ }
+ $('f28DecisionForm').onsubmit=e=>e.preventDefault();
+ $('f28Accept').onclick=()=>decide('approved');
+ $('f28Reject').onclick=()=>decide('rejected');
+ $('f28Import').onclick=async()=>{
+  if(saving)return;
+  pendingAction(true);txt('f28ReviewError','');
+  try{
+   if(await syncPoint(current(),loaded,true)){showPhoto(current());txt('f28ReviewMessage','已同步到验收点位。')}
+  }catch(e){txt('f28ReviewError',e.message)}
+  finally{pendingAction(false)}
+ };
+ $('f28CSV').onclick=()=>{
+  const records=[['项目编号','点位','提交人','提交时间','现场说明','审批状态','审批人','审批时间','审批意见','提交单号'],...store.submissions.map(s=>[scope28,nameOf(s),s.by,fmt(s.created),s.note,label[s.status],s.reviewer,fmt(s.reviewed),s.comment,s.id])];
+  saveFile(scope28+'-现场照片审批记录.csv','\uFEFF'+records.map(row=>row.map(safeCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+ };
+ $('f28Next').onclick=()=>{$('f28Filter').value='pending';selected='';paintDesk()};
+ $('f28Filter').onchange=()=>{selected='';paintDesk()};
+ $('f28Refresh').onclick=async()=>{if(!loaded)photoKey='';txt('f28ReviewError','');await refresh(true)};
+ $('f28Inbox').onclick=()=>{
+  selected='';renderKey='';photoKey='';
+  $('f28Filter').value=count('pending')||!store.submissions.length?'pending':'all';
+  desk.showModal();paintDesk();refresh(true)
+ };
+ desk.onclose=()=>{
+  photoSeq++;loaded=null;selected='';photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+  $('f28Comment').value='';$('f28Reviewer').value=''
+ };
+ const start=()=>refresh(true);
+ queueMicrotask(()=>Promise.resolve(window.ready28).then(start,start));
+ setInterval(()=>refresh(),4500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ window.addEventListener('focus',()=>refresh())
+})();
+
 $('actions').innerHTML='<button id="clear" hidden>清空项目</button>';
 $('close').onclick=()=>$('zoom').close();
 $('zoom').onclose=()=>$('photo').removeAttribute('src');
@@ -1304,7 +3126,7 @@ $('export').onclick=async()=>{
  await updateFromDisk();if(!proj?.rows.length)return;
  saveFile('内部验收进度.csv',report(proj),'text/csv;charset=utf-8')
 };
-$('clear').onclick=()=>{if(confirm('确定删除当前项目的点位、照片及复核记录、整改台账及留存原图？此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
+$('clear').onclick=()=>{if(confirm('确定清空本机验收清单、点位照片、整改台账和签认记录？员工扫码审批记录单独保留，请先停用旧二维码。此操作不可撤销。请先导出需要保留的进度。'))requestChange(emptyProject28,'本机项目已清空。',{clear:true})};
 window.ready28=(async()=>{
  lock(true);$('saved').textContent='正在读取本机点位…';
  try{
@@ -1339,7 +3161,7 @@ const short=['提案','报价','验收','印刷'];
 const tips=[
 ['选择「上传场地照片」，使用能看到远墙和地面的横向照片。没有合适照片时，可选择仅用尺寸规划。','录入场地实测尺寸，蓝框对准远墙，橙框保护门窗和立柱。若出现待确认提示，重画蓝框并核实边界。','选择按人数排座、指定席数或仅站席。调节排距、椅间净距和过道宽度后重新排座，核实出入口和禁布区。','生成方案后，对照原图、点位图与物料报价。报价交接单含单价和税率，施工交接单仅附点位名称和示意图。'],
 ['在点位与价格底表填入约定规格、件数和单价，也可导入 UTF-8 编码的 CSV。','导入待核报价明细，或根据底表新建报价。请核对两张表所用的点位和物料名称。','打开待复核清单，逐项核实差异。回到金额汇总，检查税率、税额和人民币大写。','复核通过后导出 CSV，或打印存成 PDF。报价保留在本机，请及时导出备份。'],
-['在项目与点位中录入清单，或导入施工交接单，核实各点位的参考图。多人协作请在可信的内部网络运行 Source 目录下的 PHONE.cmd。','选择现场打卡照片，尽可能与参考图保持相同角度。使用异常筛选检查错点、重复照片与缺项。','使用 AI 核对清单之前，请确认项目有外部处理授权。需要人工复核时，填写依据与复核人再签认。','进度表不附照片，仍含人员、时间与备注，仅供内部使用。更换项目会清除旧图，请先另存所需资料。'],
+['在项目与点位中录入清单，或导入施工交接单，核实各点位的参考图。在「员工二维码」发布点位，选择局域网或已连接的公司异地入口。','员工扫码填写姓名、选择点位，拍照并提交。打开「审批收件箱」，查看照片后通过或写明原因退回重拍。','员工扫码上传的照片仅在本机比对。通过时可同步到对应点位，员工在原手机页面查看结果。','进度表不附照片，仍含人员、时间与备注，仅供内部使用。更换项目会清除旧图，请先另存所需资料。'],
 ['导入 UTF-8 编码的尺寸表，宽高填写裁切后的成品尺寸，出血按单边计算。','按订单编号命名设计稿，批量选择 JPG、PNG 或 WebP 文件。确认每项物料的材质和有效分辨率。','对比原稿和印刷版，检查裁切位置、出血、编号和裁切标记。有效分辨率低于 300 ppi 时，请换用高清稿。','检查通过后按编号批量下载 PDF。请与印厂核对纸张、色彩和文件标准，刷新前请保存需要的文件。']
 ];
 const el=(tag,value,id)=>{const a=document.createElement(tag);a.textContent=value;if(id)a.id=id;return a};

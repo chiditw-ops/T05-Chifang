@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>尺方 · 现场拍照报验</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211c37;--sub:#68617b;--line:#e4e2ed;--purple:#5637c5;--lav:#f2efff;--ok:#166345;--bad:#a13223;--paper:white;--bg:#f6f6fb;--field:#fff;--active:#eddfff;--green:#e2f4eb;--red:#ffede9;--amber:#875106;--honey:#fff3d9}
+html{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+body,h1,h2,p,fieldset{margin:0}body{padding:env(safe-area-inset-top) 0 max(32px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.3;font-size:14px;font-weight:600;min-height:44px;padding:9px 12px;color:var(--purple);-webkit-tap-highlight-color:transparent}
+button:active:enabled{transform:translateY(1px);filter:brightness(.94)}button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid #9a87ef;outline-offset:2px}
+input,select,textarea{padding:10px;width:100%;min-height:46px;display:block}
+input::placeholder,textarea::placeholder{color:var(--sub);opacity:1}
+textarea{resize:vertical;line-height:1.4}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+svg{flex:none;display:block;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{width:min(100%,570px);margin:auto;padding:0 16px}
+.line{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+header .wrap{min-height:56px}
+header svg{width:29px;height:29px;stroke:none}
+header b{letter-spacing:1px;font-size:18px}
+header span{border-left:1px solid var(--line);padding-left:10px;color:var(--sub);font-size:14px}
+#network{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:var(--sub)}
+#network:before{content:"";width:7px;height:7px;border-radius:50%;background:#928bac}
+#network[data-ok="yes"]:before{background:#21986d}
+#network[data-ok="no"]:before{background:#d97533}
+.caption,small{font-size:12px;font-weight:400;color:var(--sub)}
+.intro{padding:20px 2px 16px}
+.intro small{color:var(--purple);font-weight:600;letter-spacing:.06em}
+h1{font-size:23px;line-height:1.3;margin-top:3px;letter-spacing:-.025em}
+h2{font-size:17px}
+fieldset{border:0;min-width:0;padding:0}
+form,.receipt{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 4px #21204d04}
+.fields{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px}
+label,.label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field{margin-top:15px}
+.field .line label,.field .line .label{margin:0}
+#point{padding-right:23px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
+.select{position:relative}
+.select svg{width:16px;position:absolute;top:13px;right:7px;pointer-events:none;color:var(--sub)}
+#pointInfo,#status,#alert,#storageWarn,#guide{font-size:13px;line-height:1.55;margin-top:10px}
+#pointInfo,#status,#alert,#storageWarn{padding:10px 12px;border-radius:10px;background:var(--lav)}
+#status:empty,#pointInfo:empty,#alert:empty,#storageWarn:empty{display:none}
+#alert,#storageWarn{margin:0 0 12px}
+#status.good{background:var(--green);color:var(--ok)}
+#status.error,#alert,#storageWarn,#pointInfo.error{background:var(--red);color:var(--bad)}
+#guide{color:var(--sub);margin:9px 2px 0}
+#shot{display:flex;position:relative;flex-direction:column;width:100%;margin-top:7px;border-radius:14px;border:1px dashed #b4a7ec;background:var(--lav);min-height:142px;gap:5px;font-size:16px}
+#shot:before,#shot:after{position:absolute;content:"";width:14px;height:14px;border:solid var(--purple);opacity:.55}
+#shot:before{left:13px;top:13px;border-width:2px 0 0 2px;border-radius:5px 0 0}
+#shot:after{right:13px;bottom:13px;border-width:0 2px 2px 0;border-radius:0 0 5px}
+#shot .icon{display:grid;place-items:center;width:44px;height:44px;background:var(--paper);border-radius:50%;box-shadow:0 2px 10px #37257612;margin-bottom:3px}
+#shot svg{width:24px;height:24px}
+#preview{width:100%;height:min(37vh,310px);display:block;object-fit:contain;border-radius:12px;background:#181723;margin-top:8px}
+.mediaActions{display:flex;justify-content:center;gap:10px;margin-top:4px}
+.mediaActions button,.link{padding:5px 8px;border:none;background:transparent}
+.mediaActions button{font-size:14px}
+#note{margin-top:7px}
+#send{background:#5637c5;color:white;box-shadow:0 3px 8px #381d8b20;border:1px solid #4b31b7;width:100%;font-size:16px;min-height:49px;margin:16px 0 0;border-radius:12px}
+#send:disabled{box-shadow:none}
+progress{height:7px;border:0;width:100%;display:block;margin-top:9px;accent-color:var(--purple)}
+#historyArea{margin-top:16px}
+#history{display:grid;gap:10px;margin-top:5px}
+#empty{font-size:13px;color:var(--sub);padding:12px 0}
+#refresh{gap:6px;padding-right:0}
+.receipt{border-radius:14px;padding:14px 15px;scroll-margin:12px}
+.receipt b{font-size:16px}.receipt .caption{margin-top:5px}
+.receipt .badge{border-radius:7px;padding:4px 8px;white-space:nowrap;font-size:13px;background:var(--honey);color:var(--amber);font-weight:600}
+.receipt[data-status="approved"] .badge{color:var(--ok);background:var(--green)}
+.receipt[data-status="rejected"] .badge{color:var(--bad);background:var(--red)}
+.receipt .note{font-size:14px;line-height:1.5;margin-top:8px;white-space:pre-wrap}
+.receipt .review{border-top:1px solid var(--line);margin-top:10px;padding-top:5px}
+.reshoot{margin-top:12px;width:100%;background:var(--lav);border-color:transparent}
+footer{font-size:12px;color:var(--sub);padding:16px 2px}
+footer span{display:block;margin-top:4px}
+@media(max-width:355px){.wrap{padding:0 11px}form{padding:12px}.fields{grid-template-columns:1fr;gap:10px}header .wrap{gap:6px}header span{padding-left:6px}#shot{min-height:122px}}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#f5f2ff;--sub:#bbb8d0;--line:#413e54;--purple:#c4b2ff;--lav:#322854;--paper:#222030;--bg:#161521;--field:#1a1928;--ok:#87e4b1;--bad:#ffb6a2;--green:#1d3e35;--red:#492a32;--amber:#ffd580;--honey:#4e3e21}
+#send{background:#6948d9}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap line">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5637c5"/><path d="M9 31V9H31V15H15V31Z" fill="white"/><path fill="#d7ffa1" d="M21 21H31V31H21Z"/></svg>
+  <b>尺方</b><span>现场报验</span><small id="network" role="status">连接中</small>
+</div></header>
+<main class="wrap">
+  <div class="intro"><small id="project">施工现场</small><h1 id="fieldTitle">正在读取报验项目…</h1></div>
+  <p id="alert" role="alert"></p>
+  <p id="storageWarn"></p>
+  <form id="report" hidden novalidate>
+    <fieldset id="entry">
+      <div class="fields">
+        <div><label for="by">姓名</label><input id="by" maxlength="20" required autocomplete="name" placeholder="填写姓名"></div>
+        <div><label for="point">验收点位</label><div class="select"><select id="point" required><option value="">请选择点位</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+      </div>
+      <p id="pointInfo" aria-live="polite"></p>
+      <div class="field">
+        <div class="line between"><span class="label">现场照片</span><small id="size">必填 · 1 张</small></div>
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+        <input id="album" type="file" accept="image/*" hidden>
+        <button id="shot" type="button">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5h2l1.7-3h6.6l1.7 3h2.5A2.5 2.5 0 0 1 22 9v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18V9a2.5 2.5 0 0 1 2.5-2.5Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+          拍摄现场照片<small>请拍清点位全貌和施工细节</small>
+        </button>
+        <img id="preview" hidden alt="待提交的现场照片">
+        <div class="mediaActions">
+          <button id="retake" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1.5 8"/></svg>重新拍摄</button>
+          <button id="pick" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m3 18 5-5 3.5 3.5 5-6 4.5 5"/></svg>从相册选择</button>
+        </div>
+      </div>
+      <div>
+        <div class="line between"><label for="note">现场说明 <small>选填</small></label><small id="count">0 / 300</small></div>
+        <textarea id="note" maxlength="300" rows="2" placeholder="补充施工进度或整改情况"></textarea>
+      </div>
+    </fieldset>
+    <p id="guide">确认后，照片和填写内容将发送到公司工作台。请避开人脸和无关的敏感信息。</p>
+    <button id="send" type="submit">提交审批</button>
+    <progress id="progress" value="0" max="100" aria-label="上传进度" hidden></progress>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+  <section id="historyArea" aria-labelledby="historyTitle">
+    <div class="line between"><h2 id="historyTitle">我的报验记录</h2>
+      <button type="button" id="refresh" class="link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16.5 1M20 15a8.5 8.5 0 0 1-16.5-1"/></svg>刷新</button>
+    </div>
+    <div id="history" aria-live="polite"></div><p id="empty" hidden>还没有提交记录。上传后可在这里查看审批结果。</p>
+  </section>
+  <footer id="foot" hidden>仅显示本机当前浏览器的报验记录。查看进度时，请用原浏览器重新扫描项目二维码。<span id="expires"></span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const token=location.hash.slice(1).split(/[?&]/)[0];
+const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+let device=randomId();
+try{
+  const key='chifang.field28.device.v1', saved=localStorage.getItem(key);
+  if(saved&&/^[0-9a-f]{32}$/.test(saved))device=saved;
+  else localStorage.setItem(key,device);
+}catch{
+  $('storageWarn').textContent='当前浏览器无法保存设备记录。请保留此页面查看审批结果。';
+}
+const labels={pending:'待审批',approved:'已通过',rejected:'已退回'};
+let points=[], records=[], photo='', nonce='', posting=false, preparing=false, loading=false, invalid=false;
+let pointSignature='', historySignature='', activeProject='', generation=0;
+const by=()=>$('by').value.trim();
+const selected=()=>points.find(p=>String(p.id)===$('point').value);
+const samePoint=(record,value)=>String(record.point)===String(value);
+const latest=point=>records.find(r=>samePoint(r,point));
+function stamp(value){
+  if(!value)return '';
+  const d=new Date(value), two=n=>String(n).padStart(2,'0');
+  if(!Number.isFinite(d.getTime()))return '';
+  return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes());
+}
+function node(tag,value,cls){
+  const el=document.createElement(tag);
+  if(value!=null)el.textContent=value;
+  if(cls)el.className=cls;
+  return el;
+}
+function feedback(msg,cls=''){
+  $('status').textContent=msg;
+  $('status').className=cls;
+}
+function network(text,ok){
+  $('network').textContent=text;
+  $('network').dataset.ok=ok?'yes':'no';
+}
+function update(){
+  const point=selected(), last=point&&latest(point.id,by());
+  const blocked=last&&last.status!=='rejected';
+  const hint=$('pointInfo');
+  hint.className='';
+  hint.textContent=point&&point.name.length>9?point.name:'';
+  if(last){
+    const message=last.status==='pending'?'已提交，正在等待审批。':last.status==='approved'?'已通过审批，无需重复提交。':'请整改后重新拍照。'+(last.comment||'');
+    hint.textContent=point.name+' · '+message;
+    if(last.status==='rejected')hint.className='error';
+  }
+  $('entry').disabled=posting||invalid;
+  for(const id of ['pick','retake','shot'])$(id).disabled=preparing;
+  $('send').disabled=posting||preparing||invalid||!!blocked;
+  if(!posting)$('send').textContent=invalid?'二维码已失效':preparing?'正在处理照片…':blocked?labels[last.status]:nonce?'重试提交':last?'重新提交审批':'提交审批';
+}
+function changed(){
+  nonce='';
+  $('count').textContent=$('note').value.length+' / 300';
+  feedback('');
+  update();
+}
+$('by').oninput=$('point').onchange=$('note').oninput=changed;
+function displayPhoto(url){
+  photo=url;
+  if(url)$('preview').src=url;
+  else $('preview').removeAttribute('src');
+  $('preview').hidden=$('retake').hidden=!url;
+  $('shot').hidden=!!url;
+  $('size').textContent=url?Math.ceil((url.length-23)*.75/1024)+' KB':'必填 · 1 张';
+}
+function reshoot(r){
+  if(posting||preparing||invalid)return;
+  if((photo||$('note').value.trim())&& !confirm('改为重新拍摄这个点位？当前未提交的内容会清除。'))return;
+  $('point').value=String(r.point);
+  $('by').value=r.by;
+  $('note').value='';
+  displayPhoto('');
+  changed();
+  $('report').scrollIntoView({block:'start'});
+  $('shot').focus({preventScroll:true});
+}
+function renderHistory(){
+  const signature=JSON.stringify([points,records,invalid]);
+  if(signature===historySignature)return;
+  historySignature=signature;
+  $('history').textContent='';
+  $('empty').hidden=!!records.length;
+  for(const r of records){
+    const point=points.find(p=>samePoint(r,p.id));
+    const card=node('article',null,'receipt'), head=node('div',null,'line between');
+    card.dataset.status=r.status;
+    head.append(node('b',point?point.name:'已移除点位'),node('span',labels[r.status]||'待核对','badge'));
+    card.append(head,node('p',r.by+' · '+stamp(r.created),'caption'));
+    if(r.note)card.append(node('p',r.note,'note'));
+    if(r.status!=='pending'){
+      const review=node('div',null,'review');
+      review.append(node('p',[r.reviewer||'审批人',stamp(r.reviewed)].filter(Boolean).join(' · '),'caption'));
+      if(r.comment)review.append(node('p',r.comment,'note'));
+      card.append(review);
+    }
+    if(!invalid&&point&&r.status==='rejected'&&latest(r.point,r.by)===r){
+      const retry=node('button','整改后重新拍照','reshoot');
+      retry.type='button';
+      retry.onclick=()=>reshoot(r);
+      card.append(retry);
+    }
+    $('history').append(card);
+  }
+}
+function request(action,values,onProgress){
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST','/field/api/'+action);
+    xhr.timeout=action==='info'?14000:100000;
+    xhr.setRequestHeader('Content-Type','application/json');
+    if(onProgress)xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100))};
+    xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject(Error('暂时无法连接公司工作台，请检查网络后重试。'));
+    xhr.onload=()=>{
+      let reply;
+      try{reply=JSON.parse(xhr.responseText)}catch{}
+      if(xhr.status>=200&&xhr.status<300&&reply)return resolve(reply);
+      const err=Error((reply&&reply.error)||(xhr.status===413?'照片太大，请重拍后再试。':'公司工作台暂时无法处理，请稍后再试。'));
+      err.status=xhr.status;
+      reject(err);
+    };
+    xhr.send(JSON.stringify({token,device,...values}));
+  });
+}
+function acceptReceipt(){
+  displayPhoto('');
+  nonce='';
+  $('note').value='';
+  $('count').textContent='0 / 300';
+  $('point').value='';
+  feedback('已提交到公司工作台。请在下方查看审批进度。','good');
+}
+async function refresh(){
+  if(loading||posting||!token)return;
+  loading=true;
+  $('refresh').disabled=true;
+  const turn=generation;
+  try{
+    const info=await request('info',{});
+    if(turn!==generation)return;
+    if(!Array.isArray(info.points)||!Array.isArray(info.submissions))throw Error('工作台返回的数据不完整，请刷新重试。');
+    if(activeProject&&activeProject!==info.project){
+      invalid=true;
+      throw Error('项目已切换，请重新扫码。');
+    }
+    activeProject=info.project;
+    invalid=false;
+    points=info.points;
+    records=info.submissions.slice().sort((a,b)=>Date.parse(b.created)-Date.parse(a.created));
+    $('fieldTitle').textContent=info.title;
+    $('project').textContent=info.project;
+    const expiry=stamp(info.expires);
+    $('expires').textContent=expiry?'二维码有效至 '+expiry:'';
+    $('alert').textContent='';
+    $('report').hidden=$('foot').hidden=false;
+    const signature=JSON.stringify(points);
+    if(signature!==pointSignature){
+      const previous=$('point').value||new URLSearchParams(location.hash.split('&').slice(1).join('&')).get('point')||'';
+      $('point').length=1;
+      for(const p of points)$('point').add(new Option(p.name,String(p.id)));
+      if(points.some(p=>String(p.id)===previous))$('point').value=previous;
+      else if(points.length===1)$('point').value=points[0].id;
+      else if(previous){nonce='';feedback('点位已变更，请重新选择。','error')}
+      pointSignature=signature;
+    }
+    if(nonce&&records.some(r=>r.nonce===nonce))acceptReceipt();
+    if(!points.length)$('alert').textContent='当前项目尚未设置点位，请联系负责人。';
+    network('已连接',true);
+    renderHistory();
+    update();
+  }catch(e){
+    if(turn!==generation)return;
+    if([401,403,410].includes(e.status))invalid=true;
+    network(invalid?'已失效':'未连接',false);
+    $('alert').textContent=e.message;
+    if($('report').hidden)$('fieldTitle').textContent='暂时无法打开项目';
+    update();
+  }finally{
+    loading=false;
+    $('refresh').disabled=false;
+    if(turn!==generation&&!posting)refresh();
+  }
+}
+// Modern webviews apply EXIF orientation during decode. Re-encoding the pixels
+// also discards the original file name, GPS and other EXIF fields.
+async function jpeg(file){
+  if(!file.size||file.size>40*1024*1024)throw Error('请选择小于 40 MB 的有效照片。');
+  if((file.type&&!file.type.startsWith('image/'))||file.type==='image/svg+xml'||/\.svgz?$/i.test(file.name))throw Error('请选择相机拍摄的照片。');
+  let image,objectUrl;
+  const canvas=document.createElement('canvas');
+  try{
+    if(typeof createImageBitmap==='function'){
+      try{image=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
+    }
+    if(!image){
+      objectUrl=URL.createObjectURL(file);
+      image=await new Promise((resolve,reject)=>{
+        const img=new Image();
+        img.onload=()=>resolve(img);
+        img.onerror=()=>reject(Error('无法读取照片，请使用 JPG 或 PNG 格式。'));
+        img.src=objectUrl;
+      });
+    }
+    const w=image.naturalWidth||image.width, h=image.naturalHeight||image.height;
+    if(!(w>0&&h>0))throw Error('照片没有有效画面，请重新拍照。');
+    let scale=Math.min(1,1920/Math.max(w,h));
+    for(const quality of [.89,.78,.68,.62]){
+      canvas.width=Math.max(1,Math.round(w*scale));
+      canvas.height=Math.max(1,Math.round(h*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});
+      if(!ctx)throw Error('手机内存不足，请选择尺寸较小的照片。');
+      ctx.fillStyle='#fff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const result=canvas.toDataURL('image/jpeg',quality);
+      if(result.startsWith('data:image/jpeg;base64,')&&(result.length-23)*.75<=2500000)return result;
+      scale*=.84;
+    }
+    throw Error('照片压缩失败，请重新拍摄。');
+  }finally{
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    if(image&&image.close)image.close();
+    canvas.width=canvas.height=1;
+  }
+}
+async function choose(e){
+  const input=e.target, file=input.files[0];
+  input.value='';
+  if(!file||posting||preparing||invalid)return;
+  preparing=true;
+  update();
+  try{
+    displayPhoto(await jpeg(file));
+    changed();
+  }catch(err){
+    displayPhoto('');
+    nonce='';
+    feedback(err.message||'照片处理失败，请重拍。','error');
+  }finally{preparing=false;update()}
+}
+$('camera').onchange=$('album').onchange=choose;
+$('shot').onclick=$('retake').onclick=()=>$('camera').click();
+$('pick').onclick=()=>$('album').click();
+$('report').onsubmit=async e=>{
+  e.preventDefault();
+  if(posting||preparing||invalid)return;
+  const point=selected();
+  const fail=(id,msg)=>{feedback(msg,'error');$(id).focus()};
+  if(!by())return fail('by','请填写姓名。');
+  if(!point)return fail('point','请选择验收点位。');
+  if(!photo)return fail('shot','请先拍摄或选择一张现场照片。');
+  const last=latest(point.id,by());
+  if(last&&last.status!=='rejected')return;
+  if(!nonce)nonce=randomId();
+  posting=true;
+  generation++;
+  update();
+  $('progress').hidden=false;
+  $('progress').value=0;
+  $('send').textContent='正在上传…';
+  feedback('请保留当前页面，等待公司工作台确认接收。');
+  try{
+    const result=await request('upload',{nonce,by:by(),point:point.id,note:$('note').value.trim(),photo},n=>{
+      $('progress').value=n;
+      $('send').textContent=n===100?'正在确认接收…':'正在上传 '+n+'%';
+    });
+    if(!result.ok)throw Error('尚未确认接收，请重试。');
+    records.unshift({id:result.id,point:point.id,status:'pending',note:$('note').value.trim(),created:new Date().toISOString(),by:by(),nonce});
+    acceptReceipt();
+    renderHistory();
+  }catch(err){
+    if([401,403,410].includes(err.status))invalid=true;
+    feedback(err.message+(invalid?' 请联系负责人重新扫码。':' 照片已保留在本页。'),'error');
+  }finally{
+    posting=false;
+    $('progress').hidden=true;
+    update();
+    refresh();
+  }
+};
+$('refresh').onclick=refresh;
+if(token){
+  refresh();
+  setInterval(()=>{if(!document.hidden&&!invalid)refresh()},8000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  window.addEventListener('online',refresh);
+}else{
+  $('fieldTitle').textContent='请扫描项目二维码';
+  $('alert').textContent='缺少报验链接，请向负责人索取当前项目的完整二维码。';
+  $('historyArea').hidden=true;
+  network('未连接',false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+// Runs inside 28.js. The manager API is only reachable through the local workspace.
+(()=>{
+ const host=$('field28');
+ if(!host)return;
+ host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片审批</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="f28Inbox">审批收件箱<span id="f28Pending">0</span></button></div></div><p class="f28error" id="f28Notice" role="status"></p>';
+ if(!window.cfDB?.enabled){
+  $('f28Inbox').disabled=true;
+  $('f28Status').textContent='请从「一键启动T05」进入本机工作台，才能接收手机照片。';
+  return
+ }
+ function modal(id,title,body,more=''){
+  const dlg=document.createElement('dialog');dlg.className='f28Modal noPrint';dlg.id=id;
+  dlg.setAttribute('aria-labelledby',id+'Name');
+  dlg.innerHTML='<div class="f28head"><div><h2 id="'+id+'Name">'+title+'</h2><small id="'+id+'Hint"></small></div><div class="f28actions">'+more+'<button type="button" data-dismiss>关闭</button></div></div>'+body;
+  dlg.querySelector('[data-dismiss]').onclick=()=>dlg.close();
+  document.body.append(dlg);return dlg
+ }
+ let pointName='',captureLocal=null;
+ const share=modal('f28Invitation','拍照打卡',`
+ <div class="f28body">
+  <div class="line" style="margin-bottom:14px;gap:10px"><strong id="f28ThisPoint"></strong><button id="f28Local">本机拍照</button></div>
+  <div id="f28Share" hidden>
+   <div id="f28QR" role="img" aria-label="员工现场拍照上传二维码"></div>
+   <div>
+    <label>扫码地址<select id="f28Address"></select></label>
+    <p id="f28Network"></p>
+    <p id="f28NetworkHelp" class="f28Muted"></p>
+    <input id="f28Link" readonly aria-label="员工上传链接">
+    <div class="f28actions"><button id="f28Copy">复制链接</button><button id="f28SaveQR">保存二维码</button></div>
+    <small role="status" id="f28Copied"></small>
+   </div>
+  </div>
+  <div id="f28Presets"><strong id="f28PointCount"></strong><p id="f28Points"></p></div>
+  <p id="f28Privacy" class="f28Muted"></p>
+  <p id="f28ShareNotice" class="f28error" role="status"></p>
+  <p id="f28ShareError" class="f28error" role="alert"></p>
+  <div class="f28actions"><button id="f28Revoke" hidden>停用二维码</button><button id="f28Publish" class="primary" disabled>生成员工二维码</button></div>
+ </div>`);
+ const desk=modal('f28Approval','现场照片审批',`
+ <div class="f28desk">
+  <div class="f28rail">
+   <div class="f28filter"><select id="f28Filter" aria-label="按审批状态筛选"><option value="pending">待审批</option><option value="approved">已通过</option><option value="rejected">已退回</option><option value="all">全部记录</option></select><button id="f28Refresh">刷新</button></div>
+   <div id="f28Entries" aria-label="提交记录"></div>
+  </div>
+  <div id="f28Empty" class="f28empty"><strong></strong><p></p></div>
+  <div id="f28Detail" hidden>
+   <div class="line"><h3 id="f28PointName"></h3><span id="f28State" class="f28tag"></span></div>
+   <p class="f28Muted" id="f28Sender"></p><p id="f28Note"></p>
+   <div id="f28Pictures" hidden>
+    <button id="f28Reference" hidden><img alt="点位参考图" id="f28Ref"><span>参考图 · 放大</span></button>
+    <button id="f28Expand"><img id="f28Photo" alt="员工提交的现场照片"><span>现场照片 · 放大</span></button>
+   </div>
+   <p id="f28Inspect" role="status"></p>
+   <p id="f28Decision" hidden></p>
+   <form id="f28DecisionForm" hidden>
+    <label>审批人<input id="f28Reviewer" maxlength="20" placeholder="填写姓名" autocomplete="off" required></label>
+    <label>审批意见<textarea id="f28Comment" rows="1" maxlength="300" placeholder="退回时请说明重拍要求"></textarea></label>
+    <label id="f28SyncLine"><input type="checkbox" id="f28Sync">通过后同步到验收点位</label>
+    <div class="f28actions"><small>审批结果将同步至员工手机</small><button type="button" id="f28Reject">退回重拍</button><button type="button" id="f28Accept" class="primary">通过</button></div>
+   </form>
+   <p id="f28ReviewMessage" role="status"></p>
+   <p id="f28ReviewError" class="f28error" role="alert"></p>
+   <div class="f28actions"><button id="f28Import" hidden>同步到验收点位</button><button id="f28Next" class="primary" hidden>审批下一张</button></div>
+   <p id="f28ImportHint" class="f28Muted"></p>
+  </div>
+ </div>
+ <p id="f28DeskAlert" class="f28error" role="alert"></p>`,'<button id="f28CSV">导出记录</button>');
+ const viewer=modal('f28PhotoDialog','照片详情','<div class="f28enlarge"><img id="f28Large" alt="放大查看" tabindex="0" role="button" aria-label="切换原始尺寸"></div>');
+ const label={pending:'待审批',approved:'已通过',rejected:'已退回',all:'全部记录'};
+ const fmt=(s)=>s?stamp28(s):'';
+ const names=()=>proj?.rows?.length?proj.rows.map(r=>r.name):['现场全景'];
+ const nameOf=s=>s.pointName||store.points.find(p=>p.id===s.point)?.name||'现场全景';
+ const match=s=>proj?.rows?.find(r=>r.name===nameOf(s));
+ const txt=(id,value)=>{$(id).textContent=value||''};
+ const hide=(id,yes=true)=>{$(id).hidden=!!yes};
+ const count=status=>store.submissions.filter(s=>s.status===status).length;
+ let store={links:[],points:[],submissions:[]},known=false,workspaceName='',selected='',loaded=null,choice='',version=0,reading=false,saving=false,photoSeq=0;
+ let qrKey='',renderKey='',photoKey='',draftTitle='',draftNames=[];
+ const current=()=>store.submissions.find(s=>s.id===selected);
+ async function call(op,params={}){
+  let res;
+  try{
+   res=await fetch('/api/field28/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Chifang':'workspace'},body:JSON.stringify({project:scope28,...params}),cache:'no-store',signal:AbortSignal.timeout(30000)})
+  }catch{throw Error('无法连接工作台。请检查本机服务后重试。')}
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.error||!data)throw Error(data?.error||'请关闭旧服务后重新启动最新版工作台。');
+  return data
+ }
+ function setError(s){
+  for(const id of ['f28Notice','f28DeskAlert','f28ShareError'])txt(id,s)
+ }
+ function usedNames(){return store.points.map(p=>p.name)}
+ function outdated(){return store.active&&JSON.stringify(usedNames())!==JSON.stringify(names())}
+ function refreshSummary(){
+  const pending=count('pending'),active=store.active&&store.links.length>0;
+  txt('f28Pending',String(pending));$('f28Pending').dataset.on=String(pending>0);
+  const status=$('f28Status');
+  if(known){
+   const intro=store.archived?'已归档 · 仅查看':active?'扫码上传已开启':store.active?'待连接上传服务':'在点位的「拍照打卡」中生成员工二维码';
+   const extra=store.submissions.length?' · 待审批 '+pending+' · 已通过 '+count('approved')+' · 已退回 '+count('rejected'):'';
+   const key=intro+extra;
+   if(status.textContent!==key){
+    status.replaceChildren();const s=document.createElement(active?'b':'span');s.textContent=intro;status.append(s,extra)
+   }
+  }
+  txt('f28Notice',outdated()?'验收点位已更改，重新生成二维码后员工才能看到新清单。':store.active&&!active?store.notice||'暂时没有可用的扫码地址，请检查网络。':'');
+ }
+ function applyState(data){
+  if(!Array.isArray(data.submissions))throw Error('未能读取审批记录，请重新打开工作台。');
+  store={links:[],points:[],...data};known=true;
+  txt('f28DeskAlert','');refreshSummary();
+  if(share.open)paintQR();
+  if(desk.open)paintDesk()
+ }
+ async function refresh(force=false){
+  if(saving||(!force&&(reading||document.hidden||window.frameElement?.hidden)))return;
+  const seq=++version;reading=true;
+  try{
+   const data=await call('list');
+   if(seq===version)applyState(data)
+  }catch(e){if(seq===version){setError(e.message);if(!known)txt('f28Status','暂未连接审批服务')}}
+  finally{if(seq===version)reading=false}
+ }
+ function pendingAction(on){
+  saving=on;
+  if(on){version++;reading=false}
+  for(const id of ['f28DecisionForm','f28Entries','f28Filter','f28Refresh','f28Import','f28Revoke','f28Publish','f28Next'])$(id).inert=on;
+  for(const el of [desk,share])el.querySelector('[data-dismiss]').disabled=on
+ }
+ for(const el of [desk,share])el.oncancel=e=>{if(saving)e.preventDefault()};
+ function newPlan(){
+  draftNames=names();draftTitle=proj?.name||workspaceName||scope28
+ }
+ function paintQR(){
+  const links=store.links||[],active=store.active&&links.length&&!store.archived&&usedNames().includes(pointName);
+  const fresh=outdated();
+  const currentTitle=store.active?store.title||draftTitle:draftTitle;
+  txt('f28InvitationHint',currentTitle+' · '+scope28);
+  $('f28Publish').disabled=!known||!!store.archived||!proj;
+  txt('f28Publish',store.archived?'项目已归档':store.active?'重新生成二维码':'生成员工二维码');
+  hide('f28Revoke',!store.active||store.archived);hide('f28Share',!active);
+  const currentPoints=store.active?usedNames():draftNames;
+  txt('f28PointCount',(store.active?'已发布':'将发布')+' · '+currentPoints.length+' 个点位');
+  txt('f28Points',currentPoints.join('、')+(!proj?.rows?.length&&!store.active?'。如需分点验收，请先保存下方点位清单。':''));
+  txt('f28Privacy',store.archived?'项目已归档，请恢复后再接收新照片。':active?
+   '扫码后自动选中当前点位。请仅向项目员工分享二维码。员工可在原手机浏览器查看审批结果。停止或更换二维码后，旧链接失效，已上传的照片仍可审批。':
+   '二维码有效期为 24 小时。持码人可查看项目名称和点位、提交照片并查询自己的审批结果。请仅向项目员工分享。');
+  txt('f28ShareNotice',[store.notice,fresh?'清单已改变。重新生成将发布当前 '+names().length+' 个点位，旧码随即失效。':''].filter(Boolean).join(' '));
+  const k=JSON.stringify([active,links,store.expires]);
+  if(qrKey===k)return;
+  qrKey=k;
+  $('f28Address').replaceChildren();$('f28QR').replaceChildren();$('f28Link').value='';txt('f28Copied','');
+  if(!active)return;
+  for(const [i,link] of links.entries()){
+   const opt=document.createElement('option');opt.value=String(i);
+   const host=new URL(link.url).host;
+   opt.textContent=(link.label||'扫码入口')+(link.label?.includes(host)?'':' · '+host);
+   opt.selected=choice?host===choice:i===0;
+   $('f28Address').append(opt)
+  }
+  showLink()
+ }
+ function showLink(){
+  const item=store.links[Number($('f28Address').value)];if(!item)return;
+  const url=new URL(item.url);choice=url.host;const point=store.points.find(p=>p.name===pointName);if(!point)return;url.hash+='&point='+point.id;
+  const secure=url.protocol==='https:';
+  txt('f28Copied','');txt('f28Network','有效至 '+fmt(store.expires));
+  txt('f28NetworkHelp',secure?'员工可在手机浏览器打开公司上传地址，拍照后提交。':'手机和电脑请连接同一可信的局域网，并保持工作台运行。若有多个地址，请选择手机可访问的网卡。');
+  $('f28Link').value=url.href;
+  $('f28QR').replaceChildren();
+  try{$('f28QR').innerHTML=window.cfFieldQR(url.href);$('f28SaveQR').disabled=false}
+  catch{txt('f28QR','请复制链接发给员工');$('f28SaveQR').disabled=true}
+ }
+ $('f28Address').onchange=showLink;
+ $('f28Local').onclick=()=>{const action=captureLocal;share.close();action?.()};
+ window.cfCapture28=async(name,capture)=>{
+  pointName=name;captureLocal=capture;txt('f28ThisPoint',name+' · 手机扫码打卡');
+  txt('f28ShareError','');qrKey='';newPlan();share.showModal();paintQR();
+  try{await window.ready28;if(!workspaceName)workspaceName=await cfDB.projectName();newPlan();await refresh(true)}
+  catch(e){txt('f28ShareError',e.message)}
+ };
+ share.onclose=()=>{$('f28QR').replaceChildren();$('f28Link').value='';qrKey=''};
+ $('f28Copy').onclick=async()=>{
+  const link=$('f28Link');
+  try{await navigator.clipboard.writeText(link.value);txt('f28Copied','员工链接已复制。')}
+  catch{link.focus();link.select();txt('f28Copied','请按 Ctrl+C 复制选中的链接。')}
+ };
+ $('f28SaveQR').onclick=async()=>{
+  const el=$('f28QR').querySelector('svg');if(!el)return;
+  const img=new Image(),canvas=document.createElement('canvas');
+  const svg=el.cloneNode(true);svg.setAttribute('width','1024');svg.setAttribute('height','1024');
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  try{
+   img.src=url;await img.decode();canvas.width=canvas.height=1024;
+   const context=canvas.getContext('2d');context.fillStyle='#ffffff';context.fillRect(0,0,1024,1024);context.drawImage(img,0,0,1024,1024);
+   const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!file)throw Error();
+   saveFile(scope28+'-点位'+(store.points.findIndex(p=>p.name===pointName)+1)+'-员工上传二维码.png',file,'image/png');txt('f28Copied','已生成二维码图片，请仅在项目内部分享。')
+  }catch{txt('f28Copied','未能保存图片，请复制员工链接。')}
+  finally{URL.revokeObjectURL(url)}
+ };
+ async function changeInvite(op){
+  if(saving||store.archived)return;
+  const publish=op==='publish';
+  if(store.active&&!confirm((publish?'重新生成后，员工需要扫描新二维码。':'停用后，员工将无法继续使用原二维码。')+'其他点位的旧码也会失效，已提交的照片和审批记录会保留。是否继续？'))return;
+  pendingAction(true);txt('f28ShareError','');
+  try{
+   if(publish){
+    await window.ready28;await pendingNotes;await updateFromDisk();
+    if(busy||noteError||cfDB.dirty)throw Error('请先确认验收清单已保存，再发布二维码。');
+    newPlan()
+   }
+   const data=await call(op,publish?{title:draftTitle,points:draftNames}:{});
+   qrKey='';applyState(data);
+   if(publish&&store.active&&store.links.length)$('f28Share').scrollIntoView({block:'nearest'})
+  }catch(e){txt('f28ShareError',e.message)}
+  finally{pendingAction(false)}
+ }
+ $('f28Publish').onclick=()=>changeInvite('publish');
+ $('f28Revoke').onclick=()=>changeInvite('revoke');
+
+ function paintDesk(){
+  txt('f28ApprovalHint',(store.title||proj?.name||scope28)+' · '+count('pending')+' 张待审批');
+  const filter=$('f28Filter');
+  for(const opt of filter.options)opt.textContent=label[opt.value]+' · '+(opt.value==='all'?store.submissions.length:count(opt.value));
+  $('f28CSV').disabled=!store.submissions.length;
+  const rows=store.submissions.filter(s=>filter.value==='all'||filter.value===s.status);
+  if(!rows.some(s=>s.id===selected))selected=rows[0]?.id||'';
+  const list=$('f28Entries');
+  const key=JSON.stringify([filter.value,selected,rows.map(s=>[s.id,s.status])]);
+  if(renderKey!==key){
+   renderKey=key;
+   const scroll=[list.scrollLeft,list.scrollTop];list.replaceChildren();
+   for(const row of rows){
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(selected===row.id));
+    b.innerHTML='<span class="line"><span class="f28title">'+esc(nameOf(row))+'</span><span class="f28tag" data-status="'+esc(row.status)+'">'+esc(label[row.status])+'</span></span><small>'+esc(row.by)+' · '+esc(fmt(row.created))+'</small>';
+    b.onclick=()=>{if(!saving){selected=row.id;paintDesk()}};
+    list.append(b)
+   }
+   list.scrollLeft=scroll[0];list.scrollTop=scroll[1]
+  }
+  const s=current();
+  hide('f28Detail',!s);hide('f28Empty',!!s);
+  if(!s){
+   photoSeq++;loaded=null;photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+   $('f28Empty').querySelector('strong').textContent=!known?'正在连接工作台…':filter.value==='pending'?'没有待审批的照片':'尚无匹配记录';
+   $('f28Empty').querySelector('p').textContent=store.submissions.length?'切换左侧筛选可查看其他记录。':store.active?'员工上传后，照片会自动出现在这里。':'在点位的「拍照打卡」中生成二维码，员工扫码后即可拍照上传。';
+   return
+  }
+  const newKey=JSON.stringify([s.id,s.status,store.archived]);
+  if(photoKey!==newKey){
+   const previousID=loaded?.id;photoKey=newKey;photoSeq++;
+   if(previousID!==s.id){loaded=null;$('f28Comment').value='';txt('f28ReviewMessage','');txt('f28ReviewError','');$('f28Detail').scrollTop=0}
+   txt('f28PointName',nameOf(s));txt('f28Sender',s.by+' · '+fmt(s.created)+' 提交');txt('f28Note',s.note?'现场说明　'+s.note:'');hide('f28Note',!s.note);
+   txt('f28State',label[s.status]);$('f28State').dataset.status=s.status;
+   const pending=s.status==='pending';
+   hide('f28DecisionForm',!pending||store.archived);hide('f28Decision',pending&&!store.archived);
+   txt('f28Decision',pending?'项目已归档，恢复后可继续审批。':[s.reviewer,fmt(s.reviewed),label[s.status]].join(' · ')+(s.comment?'\n'+s.comment:''));
+   $('f28Accept').disabled=$('f28Reject').disabled=true;
+   hide('f28SyncLine');hide('f28Import');txt('f28ImportHint','');
+   if(loaded?.id===s.id)showPhoto(s);else fetchPhoto(s,photoSeq)
+  }else if(loaded&&(loaded.row!==match(s)||loaded.rev!==rev)){
+   loaded=null;photoSeq++;fetchPhoto(s,photoSeq)
+  }
+  hide('f28Next',s.status==='pending'||!count('pending')||store.archived)
+ }
+ function showPhoto(s){
+  const {photo,result,row}=loaded;
+  $('f28Photo').src=photo;
+  if(row?.ref)$('f28Ref').src=row.ref;else $('f28Ref').removeAttribute('src');
+  hide('f28Reference',!row?.ref);hide('f28Pictures',false);
+  const text=result?'本机初筛 · '+result.reason+(result.diff!=null?'　差异指数 '+result.diff+'/100':''):'清单中暂无此点位，仍可直接审批照片。';
+  txt('f28Inspect',text);$('f28Inspect').dataset.match=result?.auto===1?'yes':'no';
+  const canSync=row&&!row.ticket&&!store.archived&&row.fieldSubmission!==s.id;
+  const autoSync=canSync&&!row.live&&!row.note&&!row.manual;
+  hide('f28SyncLine',s.status!=='pending'||!autoSync);
+  $('f28Sync').checked=!!autoSync;
+  hide('f28Import',s.status!=='approved'||!canSync);
+  txt('f28Import',row?.live?'替换点位现场照':'同步到验收点位');
+  txt('f28ImportHint',store.archived||s.status==='rejected'?'':!row?'如需计入验收进度，请先保存同名点位，再从已通过的记录中同步。':
+    row.fieldSubmission===s.id?'已同步到本机验收清单。':row.ticket?'此点位有关联的整改工单。审批照片不会改变工单，请在整改台账中处理。':
+    !autoSync?'点位已有照片或记录，通过后可手动选择是否替换。':'现场照片仅在本机核对，审批通过后可计入验收进度。');
+  $('f28Accept').disabled=$('f28Reject').disabled=false
+ }
+ async function fetchPhoto(s,seq){
+  hide('f28Pictures');hide('f28SyncLine');hide('f28Import');txt('f28ImportHint','');
+  $('f28Accept').disabled=$('f28Reject').disabled=true;
+  $('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+  $('f28Inspect').dataset.match='';txt('f28Inspect','正在读取现场照并与点位清单比对…');
+  try{
+   const {photo}=await call('photo',{id:s.id});
+   if(seq!==photoSeq)return;
+   if(!photo?.startsWith('data:image/jpeg;base64,'))throw Error('现场照片格式异常。');
+   const image=new Image();image.src=photo;await image.decode();
+   const row=match(s),result=row?{name:row.name,ref:row.ref,live:photo}:null,at=rev;
+   if(result){
+    await examine(result);
+    await matchChecklist28(result,proj.rows,proj.rows.indexOf(row))
+   }
+   if(seq!==photoSeq||selected!==s.id)return;
+   loaded={id:s.id,photo,result,row,rev:at};showPhoto(s)
+  }catch(e){
+   if(seq!==photoSeq)return;
+   txt('f28Inspect','照片暂时无法读取，请刷新后重试。');txt('f28ReviewError',e.message)
+  }
+ }
+ function toggleFull(){
+  const el=$('f28Large');el.dataset.full=String(el.dataset.full!=='true');
+  $('f28PhotoDialog').querySelector('.f28enlarge').scrollTo(0,0)
+ }
+ $('f28Large').onclick=toggleFull;
+ $('f28Large').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggleFull()}};
+ viewer.onclose=()=>$('f28Large').removeAttribute('src');
+ function enlarge(ref){
+  const s=current();if(!loaded||!s||s.id!==loaded.id)return;
+  const src=ref?loaded.row?.ref:loaded.photo;if(!src)return;
+  txt('f28PhotoDialogName',nameOf(s)+' · '+(ref?'参考图':'现场照片'));txt('f28PhotoDialogHint','点击图片切换原始尺寸');
+  $('f28Large').src=src;$('f28Large').dataset.full='false';viewer.showModal()
+ }
+ $('f28Expand').onclick=()=>enlarge(false);$('f28Reference').onclick=()=>enlarge(true);
+ async function syncPoint(s,picture,manual){
+  if(s.status!=='approved'||store.archived||!picture||s.id!==picture.id)throw Error('请重新选择已通过的照片。');
+  const expected=picture.row;
+  if(!expected||expected.ticket||expected!==match(s)||picture.rev!==rev)throw Error('点位已更新，请刷新审批记录再同步。');
+  if(expected.fieldSubmission===s.id)return;
+  if(expected.live||expected.note||expected.manual){
+   if(!manual)throw Error('点位已有记录，请核对后手动同步。');
+   if(!confirm('同步将替换「'+expected.name+'」现有现场照、备注与复核记录。原手机提交记录仍保留。确认替换？'))return false
+  }
+  const i=proj.rows.indexOf(expected),fileKey=shotKey28();
+  try{
+   await change(async()=>{
+    await verifySource28();
+    if(proj.rows[i]!==expected||rev!==picture.rev||match(s)!==expected||!picture.result)throw Error('清单已更新，请刷新重试。');
+    const binary=atob(picture.photo.slice(picture.photo.indexOf(',')+1)),bytes=new Uint8Array(binary.length);
+    for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);
+    const file=new Blob([bytes],{type:'image/jpeg'});originals28.set(fileKey,file);
+    const next={...expected,...clearReview,fieldSubmission:s.id,manual:1,reviewer:s.reviewer,checked:fmt(s.reviewed),basis:s.comment||'现场照片审批通过',time:fmt(s.created),by:s.by,note:(s.note||'').replace(/[\r\n\t]+/g,' ').slice(0,100),live:picture.photo,liveFile:fileKey,liveHash:await photoHash28(picture.photo),decision:null,wrongPoint:'',duplicate:'',ai:null,aiError:''};
+    await examine(next);await matchChecklist28(next,proj.rows,i);
+    return replaceRow(i,next)
+   },expected.name+' · 手机照片已同步，审批通过。');
+   picture.row=match(s);picture.rev=rev;
+   return true
+  }finally{if(proj?.rows[i]?.liveFile!==fileKey)originals28.delete(fileKey)}
+ }
+ async function decide(status){
+  const s=current(),picture=loaded;
+  if(!s||s.status!=='pending'||saving||store.archived||!picture||s.id!==picture.id)return;
+  txt('f28ReviewError','');txt('f28ReviewMessage','');
+  const reviewer=$('f28Reviewer').value.trim(),comment=$('f28Comment').value.trim(),accept=status==='approved';
+  if(!reviewer){txt('f28ReviewError','请填写审批人姓名。');$('f28Reviewer').focus();return}
+  if(!accept&&!comment){txt('f28ReviewError','请填写退回原因和重拍要求。');$('f28Comment').focus();return}
+  const sync=accept&&!$('f28SyncLine').hidden&&$('f28Sync').checked;
+  if(accept&&(picture.row!==match(s)||picture.rev!==rev)){txt('f28ReviewError','点位已变化，请刷新记录并核对新参考图。');return}
+  if(accept&&picture.result?.auto===3&&!confirm('本机初筛发现差异。请确认已核实现场，仍要通过这张照片吗？'))return;
+  pendingAction(true);
+  try{
+   const data=await call('review',{id:s.id,reviewer,comment,status});
+   const recorded=data.submissions.find(r=>r.id===s.id);
+   let note=accept?'已通过审批。':'已退回，员工可在原手机浏览器查看意见并重拍。',warning='';
+   if(sync){
+    try{if(await syncPoint(recorded,picture,false))note='审批已通过，现场照已同步至验收点位。'}
+    catch(e){warning='审批已保存，点位尚未同步。'+e.message}
+   }
+   $('f28Filter').value='all';applyState(data);
+   txt('f28ReviewMessage',note);txt('f28ReviewError',warning)
+  }catch(e){txt('f28ReviewError',e.message)}
+  finally{pendingAction(false)}
+ }
+ $('f28DecisionForm').onsubmit=e=>e.preventDefault();
+ $('f28Accept').onclick=()=>decide('approved');
+ $('f28Reject').onclick=()=>decide('rejected');
+ $('f28Import').onclick=async()=>{
+  if(saving)return;
+  pendingAction(true);txt('f28ReviewError','');
+  try{
+   if(await syncPoint(current(),loaded,true)){showPhoto(current());txt('f28ReviewMessage','已同步到验收点位。')}
+  }catch(e){txt('f28ReviewError',e.message)}
+  finally{pendingAction(false)}
+ };
+ $('f28CSV').onclick=()=>{
+  const records=[['项目编号','点位','提交人','提交时间','现场说明','审批状态','审批人','审批时间','审批意见','提交单号'],...store.submissions.map(s=>[scope28,nameOf(s),s.by,fmt(s.created),s.note,label[s.status],s.reviewer,fmt(s.reviewed),s.comment,s.id])];
+  saveFile(scope28+'-现场照片审批记录.csv','\uFEFF'+records.map(row=>row.map(safeCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+ };
+ $('f28Next').onclick=()=>{$('f28Filter').value='pending';selected='';paintDesk()};
+ $('f28Filter').onchange=()=>{selected='';paintDesk()};
+ $('f28Refresh').onclick=async()=>{if(!loaded)photoKey='';txt('f28ReviewError','');await refresh(true)};
+ $('f28Inbox').onclick=()=>{
+  selected='';renderKey='';photoKey='';
+  $('f28Filter').value=count('pending')||!store.submissions.length?'pending':'all';
+  desk.showModal();paintDesk();refresh(true)
+ };
+ desk.onclose=()=>{
+  photoSeq++;loaded=null;selected='';photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
+  $('f28Comment').value='';$('f28Reviewer').value=''
+ };
+ const start=()=>refresh(true);
+ queueMicrotask(()=>Promise.resolve(window.ready28).then(start,start));
+ setInterval(()=>refresh(),4500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ window.addEventListener('focus',()=>refresh())
+})();

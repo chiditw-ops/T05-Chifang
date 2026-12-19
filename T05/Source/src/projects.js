@@ -8,7 +8,7 @@
    history.replaceState(null,'',location.pathname+'?project='+code+location.hash)
  }
  window.cfProject=code;
- const $=el, names={26:'提案',27:'报价',28:'验收',29:'印刷',field:'现场'},cards=Array.from(document.querySelectorAll('.cards button'));
+ const $=el, names={26:'提案',27:'报价',28:'验收',29:'印刷',field:'现场',inbox28:'照片审批'},cards=Array.from(document.querySelectorAll('.cards button'));
  const node=(tag,text,klass='')=>{const a=document.createElement(tag);a.textContent=text;a.className=klass;return a};
  const stamp=iso=>iso?new Date(iso).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'';
  const money=v=>v==null?'待核算':'¥'+(Number(v)/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -38,6 +38,10 @@
    $('boardTitle').textContent='项目进度';
    $('editProject').disabled=$('readField').disabled=!!p.archived;
    const blocks=[];actions=[];
+   const photo=d.photoInbox||{};
+   if(photo.pending)blocks.push([28,photo.pending+' 张员工照片待审批','inbox28']);
+   $('mobileSummary28').textContent=photo.total?'待审批 '+photo.pending+' 张　·　已通过 '+photo.approved+' 张　·　已退回 '+photo.rejected+' 张':'员工扫码上传，负责人在验收工具中审批。';
+   $('mobileReview28').disabled=!!p.archived;
    for(const id of [27,28,29,'field'])if(j[id]?.outdated)blocks.push([id,'提案已更新，请'+(id==='field'?'重新发布清单并导入新回执':'从最新方案重新交接'),26]);
    if(!plan)actions.push([26,'填写场地和人数，生成第一版提案']);
    else if(plan.shortage||plan.excess)blocks.unshift([26,[plan.shortage?'缺 '+plan.shortage+' 席':'',plan.excess?'单场超出规划容量 '+plan.excess+' 人':''].filter(Boolean).join('，')+'，请调整排布或场次。']);
@@ -58,7 +62,7 @@
    const info=[
     plan?.placed!=null?[plan.batches+' 场 · 每场 '+plan.placed+' 席',plan.shortage?'缺 '+plan.shortage+' 席':plan.points+' 个点位 · '+money(plan.total)]:['排座与动线','录入场地、人数与物料'],
     price?.amount!=null?[money(price.amount),'含税差额 '+money(price.delta)+' · '+price.issues+' 处待核']:['复核报价','检查漏报、重复与单价'],
-    site?[site.done+' / '+site.total+' 已验收',site.missing+' 缺图 · '+site.wrong+' 异常 · '+site.review+' 待核']:['核对点位','上传现场照与参考图'],
+    site?[site.done+' / '+site.total+' 已验收',site.missing+' 缺图 · '+site.wrong+' 异常 · '+site.review+' 待核']:['现场照片审批','员工扫码打卡 · 核对点位'],
     press?.ready!=null?[press.ready+' / '+press.total+' 可印',press.issued+' 项已出片 · '+press.reprints+' 次补印']:['印前检查','核对尺寸、出血与清晰度']
    ];
    output=[['项目编号','项目名称','客户','交付日','环节','摘要','说明','本机存档','状态']];
@@ -99,7 +103,7 @@
    }
    const all=[...blocks,...actions];$('taskList').replaceChildren();
    $('taskTitle').textContent=blocks.length?'优先处理 '+blocks.length+' 项':all.length?'下一步':'当前记录暂无待办';
-   function open(id){if(id==='field')$('readField').scrollIntoView({block:'center'});else jump(id)}
+   function open(id){if(id==='inbox28')return mobile28('f28Inbox');if(id==='field'){$('readField').closest('details').open=true;$('readField').scrollIntoView({block:'center'})}else jump(id)}
    for(const [idx,[id,label,dest]] of all.entries()){
      const urgent=idx<blocks.length;
      item('taskList',names[id],label,p.archived?'归档':(dest===26&&id!==26?'去提案':'查看')+' →',p.archived?null:()=>open(dest||id),urgent);
@@ -137,7 +141,17 @@
      return false
    }
  }
+ async function mobile28(btn){
+   jump(28);
+   const f=cache[28];
+   if(!f.contentWindow.ready28)await new Promise(resolve=>f.addEventListener('load',resolve,{once:true}));
+   await f.contentWindow.ready28;
+   if(!f.hidden)f.contentDocument.getElementById(btn)?.click()
+ }
+
+ $('mobileReview28').onclick=()=>mobile28('f28Inbox');
  window.dashboardRefresh=refresh;
+ setInterval(()=>{if(data&&!document.hidden&&!document.body.classList.contains('open')&&!document.querySelector('dialog[open]')&&!$('taskList').contains(document.activeElement)&&!current().some(s=>s.dirty))refresh()},10000);
  window.cfJobSaved=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!document.body.classList.contains('open'))refresh()},220)};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.body.classList.contains('open')&&!document.querySelector('dialog[open]'))refresh()});
  $('refreshHub').onclick=refresh;

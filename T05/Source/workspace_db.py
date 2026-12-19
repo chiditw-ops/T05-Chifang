@@ -223,6 +223,10 @@ def portfolio(db,code,msg):
         v["outdated"]=bool(job!="26" and v.get("sourceRev") and (v["sourceRev"]!=rev and ("26" in jobs or db.execute("SELECT 1 FROM jobs WHERE project=? AND job='26'",(code,)).fetchone())))
     result={"project":item,"jobs":jobs,"sourceRev":rev,"linked":bool(db.execute("SELECT 1 FROM jobs WHERE project=? AND job='26'",(code,)).fetchone())}
     if op=="check":return 200,result
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='field28_receipts'").fetchone():
+        counts={k:0 for k in ('approved','pending','rejected')}
+        counts.update(dict(db.execute('SELECT status,count(*) FROM field28_receipts WHERE project=? GROUP BY status',(code,))))
+        result['photoInbox']={**counts,'total':sum(counts.values())}
     if rev:
         # Most recent distinct version, regardless of later non-plan edits or repeated saves.
         for prior, in db.execute("SELECT detail FROM project_log WHERE project=? AND job='26' ORDER BY id DESC LIMIT 250",(code,)):

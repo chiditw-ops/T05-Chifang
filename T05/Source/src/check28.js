@@ -57,6 +57,7 @@ function changed28(a,b){
  return !a||a.name!==b.name||a.rows.length!==b.rows.length||a.rows.some((r,i)=>r.name!==b.rows[i].name)
 }
 async function prepareAI28(r,run){
+ if(r.fieldSubmission)throw Error("员工照片仅限内部核对。");
  const local={status:({1:'match',2:'missing',3:'mismatch',4:'review'})[r.auto]||'review',reason:r.reason||'',diff:r.diff??null};
  const body={point:r.name,points:proj.rows.map(q=>q.name),reference:r.ref||'',live:r.live,consent:true,local};
  const controller=abort28=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
@@ -81,8 +82,8 @@ async function prepareAI28(r,run){
 }
 async function inspectBatch28(indices){
  if(!armed28||busy||active28||!proj)return;
- const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual);
- if(!selected.length){$('ai28Progress').textContent='当前没有可比对的打卡照。未打卡项已自动列为缺项。';return}
+ const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual&&!proj.rows[i].fieldSubmission);
+ if(!selected.length){$('ai28Progress').textContent='没有可发送的照片。员工扫码提交的照片只在本机比对。';return}
  const run=epoch28;let successes=0,errors=0;active28=true;lock(true);summary28();
  const log=$('ai28Progress');
  try{
@@ -116,7 +117,7 @@ $('ai28Run').onclick=async()=>{
  if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
  if(busy)return;
  $('ai28Allow').hidden=!go;
- const amount=proj.rows.filter(r=>r.live&&!r.manual).length;
+ const amount=proj.rows.filter(r=>r.live&&!r.manual&&!r.fieldSubmission).length;
  $('ai28Desc').textContent=go?
   '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
   provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':

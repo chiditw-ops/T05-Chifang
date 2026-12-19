@@ -15,14 +15,14 @@ const modules = {
   26: 'window.studioTextures26=' + JSON.stringify(textures) + ';\n' +
     ['vision26.js','render26.js','photo26.js','refs26.js','26.js'].map(get).join('\n'),
   27: '',
-  28: '' + get('28.js').replace('/*__CHECK28__*/', () => get('check28.js')),
+  28: '' + get('28.js').replace('/*__CHECK28__*/', () => [get('check28.js'),require('./field28/qr-bundle.cjs')(),get('field28.js')].join('\n;')),
   29: '' + get('29.js')
 };
 const pages = {};
 for (const n of [26, 27, 28, 29]) {
   const policy = "default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src " +
     "'self'" + "; base-uri 'none'; form-action 'none'";
-  const css = (n === 27 ? get('look.css') : common) + (n === 26 ? get('photo26.css') : '');
+  const css = (n === 27 ? get('look.css') : common) + (n === 26 ? get('photo26.css') : n === 28 ? get('field28.css') : '');
   const script = (n === 27 ? '' : get('studio.js') + '\n' + modules[n]) + '\n;' + navigation + '\n;' + (n === 27 ? '' : zoom);
   const page = get(n + '.html')
     .replace('<body>', '<body data-job="' + n + '"><script>' + get('workspace.js') + '</script>')
