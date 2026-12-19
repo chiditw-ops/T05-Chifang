@@ -124,7 +124,7 @@ footer span{display:block;margin-top:4px}
       </div>
     </fieldset>
     <p id="guide">确认后，照片和填写内容将发送到公司工作台。请避开人脸和无关的敏感信息。</p>
-    <button id="send" type="submit">提交审批</button>
+    <button id="send" type="submit">提交 AI 审核</button>
     <progress id="progress" value="0" max="100" aria-label="上传进度" hidden></progress>
     <p id="status" role="status" aria-live="polite"></p>
   </form>
@@ -149,7 +149,7 @@ try{
 }catch{
   $('storageWarn').textContent='当前浏览器无法保存设备记录。请保留此页面查看审批结果。';
 }
-const labels={pending:'待审批',approved:'已通过',rejected:'已退回'};
+const labels={pending:'待 AI 核对',approved:'已通过',rejected:'已退回'};
 let points=[], records=[], photo='', nonce='', posting=false, preparing=false, loading=false, invalid=false;
 let pointSignature='', historySignature='', activeProject='', generation=0;
 const by=()=>$('by').value.trim();
@@ -183,14 +183,14 @@ function update(){
   hint.className='';
   hint.textContent=point&&point.name.length>9?point.name:'';
   if(last){
-    const message=last.status==='pending'?'已提交，正在等待审批。':last.status==='approved'?'已通过审批，无需重复提交。':'请整改后重新拍照。'+(last.comment||'');
+    const message=last.status==='pending'?'已提交，正在等待 AI 核对。':last.status==='approved'?'已通过审批，无需重复提交。':'请整改后重新拍照。'+(last.comment||'');
     hint.textContent=point.name+' · '+message;
     if(last.status==='rejected')hint.className='error';
   }
   $('entry').disabled=posting||invalid;
   for(const id of ['pick','retake','shot'])$(id).disabled=preparing;
   $('send').disabled=posting||preparing||invalid||!!blocked;
-  if(!posting)$('send').textContent=invalid?'二维码已失效':preparing?'正在处理照片…':blocked?labels[last.status]:nonce?'重试提交':last?'重新提交审批':'提交审批';
+  if(!posting)$('send').textContent=invalid?'二维码已失效':preparing?'正在处理照片…':blocked?labels[last.status]:nonce?'重试提交':last?'重新提交 AI 审核':'提交 AI 审核';
 }
 function changed(){
   nonce='';

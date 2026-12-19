@@ -1384,7 +1384,7 @@ $('ai28Run').onclick=async()=>{
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
  $('ai28Dialog').dataset.version=String(epoch28);
  $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
- $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从审批收件箱同步照片。';$('ai28Dialog').showModal()
+ $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从AI 审核记录同步照片。';$('ai28Dialog').showModal()
 };
 $('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked||!$('chooseAI28').querySelector('input:checked')};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
@@ -2722,9 +2722,9 @@ module.exports = QRCode;
 (()=>{
  const host=$('field28');
  if(!host)return;
- host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片审批</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button id="f28Settings">异地上传设置</button><button class="primary" id="f28Inbox">审批收件箱<span id="f28Pending">0</span></button></div></div><p class="f28error" id="f28Notice" role="status"></p>';
+ host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片 AI 审核</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="auto28">开启 AI 自动审核</button><button id="f28Settings">异地上传设置</button><button class="primary" id="f28Inbox">AI 审核记录<span id="f28Pending">0</span></button></div></div><p id="autoMsg28" role="status">开启后自动对照效果图，匹配通过，其余退回补拍。请保持本页打开。</p><p class="f28error" id="f28Notice" role="status"></p>';
  if(!window.cfDB?.enabled){
-  $('f28Settings').disabled=$('f28Inbox').disabled=true;
+  $('auto28').disabled=$('f28Settings').disabled=$('f28Inbox').disabled=true;
   $('f28Status').textContent='请从「一键启动T05」进入本机工作台，才能接收手机照片。';
   return
  }
@@ -2756,10 +2756,10 @@ module.exports = QRCode;
   <p id="f28ShareError" class="f28error" role="alert"></p>
   <div class="f28actions"><button id="f28Revoke" hidden>停用二维码</button><button id="f28Publish" class="primary" disabled>生成员工二维码</button></div>
  </div>`);
- const desk=modal('f28Approval','现场照片审批',`
+ const desk=modal('f28Approval','现场照片 AI 审核',`
  <div class="f28desk">
   <div class="f28rail">
-   <div class="f28filter"><select id="f28Filter" aria-label="按审批状态筛选"><option value="pending">待审批</option><option value="approved">已通过</option><option value="rejected">已退回</option><option value="all">全部记录</option></select><button id="f28Refresh">刷新</button></div>
+   <div class="f28filter"><select id="f28Filter" aria-label="按审批状态筛选"><option value="pending">待 AI 核对</option><option value="approved">已通过</option><option value="rejected">已退回</option><option value="all">全部记录</option></select><button id="f28Refresh">刷新</button></div>
    <div id="f28Entries" aria-label="提交记录"></div>
   </div>
   <div id="f28Empty" class="f28empty"><strong></strong><p></p></div>
@@ -2780,13 +2780,13 @@ module.exports = QRCode;
    </form>
    <p id="f28ReviewMessage" role="status"></p>
    <p id="f28ReviewError" class="f28error" role="alert"></p>
-   <div class="f28actions"><button id="f28Import" hidden>同步到验收点位</button><button id="f28Next" class="primary" hidden>审批下一张</button></div>
+   <div class="f28actions"><button id="f28Import" hidden>同步到验收点位</button><button id="f28Next" class="primary" hidden>查看下一张</button></div>
    <p id="f28ImportHint" class="f28Muted"></p>
   </div>
  </div>
  <p id="f28DeskAlert" class="f28error" role="alert"></p>`,'<button id="f28CSV">导出记录</button>');
  const viewer=modal('f28PhotoDialog','照片详情','<div class="f28enlarge"><img id="f28Large" alt="放大查看" tabindex="0" role="button" aria-label="切换原始尺寸"></div>');
- const label={pending:'待审批',approved:'已通过',rejected:'已退回',all:'全部记录'};
+ const label={pending:'待 AI 核对',approved:'已通过',rejected:'已退回',all:'全部记录'};
  const fmt=(s)=>s?stamp28(s):'';
  const names=()=>proj?.rows?.length?proj.rows.map(r=>r.name):['现场全景'];
  const nameOf=s=>s.pointName||store.points.find(p=>p.id===s.point)?.name||'现场全景';
@@ -2817,7 +2817,7 @@ module.exports = QRCode;
   const status=$('f28Status');
   if(known){
    const intro=store.archived?'已归档 · 仅查看':active?'扫码上传已开启':store.active?'待连接上传服务':'在点位的「拍照打卡」中生成员工二维码';
-   const extra=store.submissions.length?' · 待审批 '+pending+' · 已通过 '+count('approved')+' · 已退回 '+count('rejected'):'';
+   const extra=store.submissions.length?' · 待 AI 核对 '+pending+' · 已通过 '+count('approved')+' · 已退回 '+count('rejected'):'';
    const key=intro+extra;
    if(status.textContent!==key){
     status.replaceChildren();const s=document.createElement(active?'b':'span');s.textContent=intro;status.append(s,extra)
@@ -2837,7 +2837,7 @@ module.exports = QRCode;
   const seq=++version;reading=true;
   try{
    const data=await call('list');
-   if(seq===version)applyState(data)
+   if(seq===version){applyState(data);if(autoOn)drain28()}
   }catch(e){if(seq===version){setError(e.message);if(!known)txt('f28Status','暂未连接审批服务')}}
   finally{if(seq===version)reading=false}
  }
@@ -2939,7 +2939,7 @@ module.exports = QRCode;
  $('f28Revoke').onclick=()=>changeInvite('revoke');
 
  function paintDesk(){
-  txt('f28ApprovalHint',(store.title||proj?.name||scope28)+' · '+count('pending')+' 张待审批');
+  txt('f28ApprovalHint',(store.title||proj?.name||scope28)+' · '+count('pending')+' 张待 AI 核对');
   const filter=$('f28Filter');
   for(const opt of filter.options)opt.textContent=label[opt.value]+' · '+(opt.value==='all'?store.submissions.length:count(opt.value));
   $('f28CSV').disabled=!store.submissions.length;
@@ -2962,7 +2962,7 @@ module.exports = QRCode;
   hide('f28Detail',!s);hide('f28Empty',!!s);
   if(!s){
    photoSeq++;loaded=null;photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
-   $('f28Empty').querySelector('strong').textContent=!known?'正在连接工作台…':filter.value==='pending'?'没有待审批的照片':'尚无匹配记录';
+   $('f28Empty').querySelector('strong').textContent=!known?'正在连接工作台…':filter.value==='pending'?'没有待 AI 核对的照片':'尚无匹配记录';
    $('f28Empty').querySelector('p').textContent=store.submissions.length?'切换左侧筛选可查看其他记录。':store.active?'员工上传后，照片会自动出现在这里。':'在点位的「拍照打卡」中生成二维码，员工扫码后即可拍照上传。';
    return
   }
@@ -2973,8 +2973,8 @@ module.exports = QRCode;
    txt('f28PointName',nameOf(s));txt('f28Sender',s.by+' · '+fmt(s.created)+' 提交');txt('f28Note',s.note?'现场说明　'+s.note:'');hide('f28Note',!s.note);
    txt('f28State',label[s.status]);$('f28State').dataset.status=s.status;
    const pending=s.status==='pending';
-   hide('f28DecisionForm',!pending||store.archived);hide('f28Decision',pending&&!store.archived);
-   txt('f28Decision',pending?'项目已归档，恢复后可继续审批。':[s.reviewer,fmt(s.reviewed),label[s.status]].join(' · ')+(s.comment?'\n'+s.comment:''));
+   hide('f28DecisionForm',true);hide('f28Decision',false);
+   txt('f28Decision',pending?'等待 AI 核对，请在验收页开启自动审核。':[s.reviewer,fmt(s.reviewed),label[s.status]].join(' · ')+(s.comment?'\n'+s.comment:''));
    $('f28Accept').disabled=$('f28Reject').disabled=true;
    hide('f28SyncLine');hide('f28Import');txt('f28ImportHint','');
    if(loaded?.id===s.id)showPhoto(s);else fetchPhoto(s,photoSeq)
@@ -2992,11 +2992,11 @@ module.exports = QRCode;
   txt('f28Inspect',text);$('f28Inspect').dataset.match=result?.auto===1?'yes':'no';
   const canSync=row&&!row.ticket&&!store.archived&&row.fieldSubmission!==s.id;
   const autoSync=canSync&&!row.live&&!row.note&&!row.manual;
-  hide('f28SyncLine',s.status!=='pending'||!autoSync);
+  hide('f28SyncLine');
   $('f28Sync').checked=!!autoSync;
-  hide('f28Import',s.status!=='approved'||!canSync);
+  hide('f28Import');
   txt('f28Import',row?.live?'替换点位现场照':'同步到验收点位');
-  txt('f28ImportHint',store.archived||s.status==='rejected'?'':!row?'如需计入验收进度，请先保存同名点位，再从已通过的记录中同步。':
+  txt('f28ImportHint',true||s.status==='rejected'?'':!row?'如需计入验收进度，请先保存同名点位，再从已通过的记录中同步。':
     row.fieldSubmission===s.id?'已同步到本机验收清单。':row.ticket?'此点位有关联的整改工单。审批照片不会改变工单，请在整改台账中处理。':
     !autoSync?'点位已有照片或记录，通过后可手动选择是否替换。':'现场照片仅在本机核对，审批通过后可计入验收进度。');
   $('f28Accept').disabled=$('f28Reject').disabled=false
@@ -3054,7 +3054,7 @@ module.exports = QRCode;
     const binary=atob(picture.photo.slice(picture.photo.indexOf(',')+1)),bytes=new Uint8Array(binary.length);
     for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);
     const file=new Blob([bytes],{type:'image/jpeg'});originals28.set(fileKey,file);
-    const next={...expected,...clearReview,fieldSubmission:s.id,manual:1,reviewer:s.reviewer,checked:fmt(s.reviewed),basis:s.comment||'现场照片审批通过',time:fmt(s.created),by:s.by,note:(s.note||'').replace(/[\r\n\t]+/g,' ').slice(0,100),live:picture.photo,liveFile:fileKey,liveHash:await photoHash28(picture.photo),decision:null,wrongPoint:'',duplicate:'',ai:null,aiError:''};
+    const next={...expected,...clearReview,fieldSubmission:s.id,manual:1,reviewer:s.reviewer,checked:fmt(s.reviewed),basis:s.comment||'现场照片 AI 审核通过',time:fmt(s.created),by:s.by,note:(s.note||'').replace(/[\r\n\t]+/g,' ').slice(0,100),live:picture.photo,liveFile:fileKey,liveHash:await photoHash28(picture.photo),decision:null,wrongPoint:'',duplicate:'',ai:null,aiError:''};
     await examine(next);await matchChecklist28(next,proj.rows,i);
     return replaceRow(i,next)
    },expected.name+' · 手机照片已同步，审批通过。');
@@ -3099,7 +3099,7 @@ module.exports = QRCode;
  };
  $('f28CSV').onclick=()=>{
   const records=[['项目编号','点位','提交人','提交时间','现场说明','审批状态','审批人','审批时间','审批意见','提交单号'],...store.submissions.map(s=>[scope28,nameOf(s),s.by,fmt(s.created),s.note,label[s.status],s.reviewer,fmt(s.reviewed),s.comment,s.id])];
-  saveFile(scope28+'-现场照片审批记录.csv','\uFEFF'+records.map(row=>row.map(safeCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+  saveFile(scope28+'-现场照片 AI 审核记录.csv','\uFEFF'+records.map(row=>row.map(safeCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
  };
  $('f28Next').onclick=()=>{$('f28Filter').value='pending';selected='';paintDesk()};
  $('f28Filter').onchange=()=>{selected='';paintDesk()};
@@ -3174,9 +3174,55 @@ module.exports = QRCode;
  $('netTest28').onclick=()=>netAction28(false);$('netSave28').onclick=()=>netAction28(true);
 
 
+
+ let autoOn=false,running=false;
+ const backoff=new Map(),msg=t=>txt('autoMsg28',t);
+ $('auto28').onclick=async()=>{
+  if(autoOn){autoOn=false;txt('auto28','开启 AI 自动审核');msg('已暂停。已发出的请求可能仍会完成。');return}
+  await checkProvider28();
+  if(!provider28?.configured||provider28.private||provider28.mode!=='vision')return msg('请先允许项目外发并配置视觉模型。');
+  if(!confirm('本次打开的项目「'+proj.name+'」将把待核对和后续扫码照片、效果图及点位名称发送给已配置的视觉模型。请确认已获授权且照片不含敏感信息。AI 将直接通过或退回，无需人工审批。关闭或刷新页面即停止。'))return;
+  autoOn=true;backoff.clear();txt('auto28','暂停 AI 自动审核');msg('自动审核已开启，等待员工上传。');refresh(true)
+ };
+ async function drain28(){
+  if(running||busy||active28||saving||store.archived||!proj||!$('editor').hidden)return;
+  const s=store.submissions.filter(x=>x.status==='pending'&&!(backoff.get(x.id)>Date.now())).sort((a,b)=>String(a.created).localeCompare(String(b.created)))[0];
+  if(!s)return;
+  running=true;
+  try{
+   await updateFromDisk();
+   const row=match(s),i=proj.rows.indexOf(row);
+   if(!row?.ref)throw Error('请先补齐同名点位及效果图');
+   if(!autoOn||busy||active28)return;
+   msg('AI 正在核对 · '+row.name);
+   let verdict=row;
+   if(row.fieldSubmission!==s.id||!row.ai){
+    const {photo}=await call('photo',{id:s.id});
+    if(!autoOn||active28||busy)return;
+    await change(async()=>{
+     await verifySource28();
+     if(match(s)!==row||!autoOn||!await cfDB.checkExternal())throw Error('项目已变化或禁止外发');
+     const next={...row,...clearReview,live:photo,liveHash:await photoHash28(photo),liveFile:null,fieldSubmission:s.id,by:s.by,time:fmt(s.created),note:[row.note,s.note].filter(Boolean).join(' ').slice(0,100),ai:null,aiError:'',decision:null,duplicate:'',wrongPoint:''};
+     await examine(next);await matchChecklist28(next,proj.rows,i);
+     if(!autoOn)throw Error('已暂停');
+     const answer=await prepareAI28(next,epoch28);
+     if(answer?.ai?.mode!=='vision'||!autoOn)throw Error('未取得有效的视觉核对结果');
+     Object.assign(next,answer);
+     if(next.duplicate||next.liveHash&&next.liveHash===await photoHash28(next.ref)){next.decision=3;next.ai.reason='照片重复或与效果图完全相同，请重新实拍。'}
+     verdict=next;
+     if(row.ticket||row.manual)return replaceRow(i,row);
+     return replaceRow(i,next)
+    },row.name+' · AI 核对完成')
+   }
+   const pass=verdict.decision===1,comment=((pass?'匹配。':'请重新拍摄。')+(verdict.wrongPoint||verdict.duplicate||verdict.ai.reason)).slice(0,290);
+   const data=await call('review',{id:s.id,reviewer:'AI视觉核对',status:pass?'approved':'rejected',comment});
+   applyState(data);msg(row.name+' · '+comment+(row.ticket||row.manual?'（保留已有工单或人工结论）':'')+' · 自动审核中')
+  }catch(e){backoff.set(s.id,Date.now()+60000);msg(nameOf(s)+' · '+e.message+'，1 分钟后重试。')}
+  finally{running=false}
+ }
  const start=()=>refresh(true);
  queueMicrotask(()=>Promise.resolve(window.ready28).then(start,start));
- setInterval(()=>refresh(),4500);
+ setInterval(()=>{if(!reading)refresh(autoOn)},4500);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  window.addEventListener('focus',()=>refresh())
 })();
@@ -3301,7 +3347,7 @@ const short=['提案','报价','验收','印刷'];
 const tips=[
 ['选择「上传场地照片」，使用能看到远墙和地面的横向照片。没有合适照片时，可选择仅用尺寸规划。','录入场地实测尺寸，蓝框对准远墙，橙框保护门窗和立柱。若出现待确认提示，重画蓝框并核实边界。','选择按人数排座、指定席数或仅站席。调节排距、椅间净距和过道宽度后重新排座，核实出入口和禁布区。','生成方案后，对照原图、点位图与物料报价。报价交接单含单价和税率，施工交接单仅附点位名称和示意图。'],
 ['在点位与价格底表填入约定规格、件数和单价，也可导入 UTF-8 编码的 CSV。','导入待核报价明细，或根据底表新建报价。请核对两张表所用的点位和物料名称。','打开待复核清单，逐项核实差异。回到金额汇总，检查税率、税额和人民币大写。','复核通过后导出 CSV，或打印存成 PDF。报价保留在本机，请及时导出备份。'],
-['在项目与点位中录入清单，或导入施工交接单，核实各点位的参考图。在「员工二维码」发布点位，选择局域网或已连接的公司异地入口。','员工扫码填写姓名、选择点位，拍照并提交。打开「审批收件箱」，查看照片后通过或写明原因退回重拍。','员工扫码上传的照片仅在本机比对。通过时可同步到对应点位，员工在原手机页面查看结果。','进度表不附照片，仍含人员、时间与备注，仅供内部使用。更换项目会清除旧图，请先另存所需资料。'],
+['在项目与点位中录入清单，或导入施工交接单，核实各点位的参考图。在「员工二维码」发布点位，选择局域网或已连接的公司异地入口。','员工扫码填写姓名、选择点位，拍照并提交。开启 AI 自动审核后，保持验收页打开。','AI 自动核对现场照并反馈结果，员工在原手机页面查看结果。','进度表不附照片，仍含人员、时间与备注，仅供内部使用。更换项目会清除旧图，请先另存所需资料。'],
 ['导入 UTF-8 编码的尺寸表，宽高填写裁切后的成品尺寸，出血按单边计算。','按订单编号命名设计稿，批量选择 JPG、PNG 或 WebP 文件。确认每项物料的材质和有效分辨率。','对比原稿和印刷版，检查裁切位置、出血、编号和裁切标记。有效分辨率低于 300 ppi 时，请换用高清稿。','检查通过后按编号批量下载 PDF。请与印厂核对纸张、色彩和文件标准，刷新前请保存需要的文件。']
 ];
 const el=(tag,value,id)=>{const a=document.createElement(tag);a.textContent=value;if(id)a.id=id;return a};

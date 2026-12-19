@@ -39,8 +39,8 @@
    $('editProject').disabled=$('readField').disabled=!!p.archived;
    const blocks=[];actions=[];
    const photo=d.photoInbox||{};
-   if(photo.pending)blocks.push([28,photo.pending+' 张员工照片待审批','inbox28']);
-   $('mobileSummary28').textContent=photo.total?'待审批 '+photo.pending+' 张　·　已通过 '+photo.approved+' 张　·　已退回 '+photo.rejected+' 张':'员工扫码上传，负责人在验收工具中审批。';
+   if(photo.pending)blocks.push([28,photo.pending+' 张员工照片待 AI 核对','inbox28']);
+   $('mobileSummary28').textContent=photo.total?'待 AI 核对 '+photo.pending+' 张　·　已通过 '+photo.approved+' 张　·　已退回 '+photo.rejected+' 张':'员工扫码上传，AI 自动对照效果图。';
    $('mobileReview28').disabled=!!p.archived;
    for(const id of [27,28,29,'field'])if(j[id]?.outdated)blocks.push([id,'提案已更新，请'+(id==='field'?'重新发布清单并导入新回执':'从最新方案重新交接'),26]);
    if(!plan)actions.push([26,'填写场地和人数，生成第一版提案']);
@@ -62,7 +62,7 @@
    const info=[
     plan?.placed!=null?[plan.batches+' 场 · 每场 '+plan.placed+' 席',plan.shortage?'缺 '+plan.shortage+' 席':plan.points+' 个点位 · '+money(plan.total)]:['排座与动线','录入场地、人数与物料'],
     price?.amount!=null?[money(price.amount),'含税差额 '+money(price.delta)+' · '+price.issues+' 处待核']:['复核报价','检查漏报、重复与单价'],
-    site?[site.done+' / '+site.total+' 已验收',site.missing+' 缺图 · '+site.wrong+' 异常 · '+site.review+' 待核']:['现场照片审批','员工扫码打卡 · 核对点位'],
+    site?[site.done+' / '+site.total+' 已验收',site.missing+' 缺图 · '+site.wrong+' 异常 · '+site.review+' 待核']:['现场照片 AI 审核','员工扫码打卡 · 核对点位'],
     press?.ready!=null?[press.ready+' / '+press.total+' 可印',press.issued+' 项已出片 · '+press.reprints+' 次补印']:['印前检查','核对尺寸、出血与清晰度']
    ];
    output=[['项目编号','项目名称','客户','交付日','环节','摘要','说明','本机存档','状态']];

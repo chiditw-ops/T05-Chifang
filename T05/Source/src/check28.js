@@ -128,7 +128,7 @@ $('ai28Run').onclick=async()=>{
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
  $('ai28Dialog').dataset.version=String(epoch28);
  $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
- $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从审批收件箱同步照片。';$('ai28Dialog').showModal()
+ $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从AI 审核记录同步照片。';$('ai28Dialog').showModal()
 };
 $('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked||!$('chooseAI28').querySelector('input:checked')};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
