@@ -105,10 +105,65 @@
   }
   txt('f28Notice',outdated()?'验收点位已更改，重新生成二维码后员工才能看到新清单。':store.active&&!active?store.notice||'暂时没有可用的扫码地址，请检查网络。':'');
  }
+ const recent=document.createElement('div');
+ recent.id='recent28';recent.setAttribute('aria-label','手机最新上传');host.append(recent);
+ const photos=new Map();
+ function receiptPhoto(s){
+  if(!photos.has(s.id)){
+   const task=call('photo',{id:s.id}).then(({photo})=>{
+    if(!photo?.startsWith('data:image/jpeg;base64,'))throw Error('现场照格式异常');
+    return photo
+   }).catch(e=>{photos.delete(s.id);throw e});
+   photos.set(s.id,task);
+   if(photos.size>12)photos.delete(photos.keys().next().value)
+  }
+  return photos.get(s.id)
+ }
+ let recentKey='',importing=false;
+ function preview(){
+  const latest=store.submissions.slice(0,6),key=JSON.stringify(latest.map(s=>[s.id,s.status]));
+  if(key===recentKey)return;
+  recentKey=key;recent.replaceChildren();
+  for(const s of latest){
+   const btn=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+   btn.type='button';img.alt='读取中';caption.textContent=nameOf(s)+' · '+label[s.status]+'\n'+s.by+' · '+fmt(s.created);
+   btn.append(img,caption);recent.append(btn);
+   receiptPhoto(s).then(photo=>{
+    img.alt=nameOf(s)+'现场照';img.src=photo;
+    btn.onclick=()=>large28({name:nameOf(s),live:photo},'live','手机现场照')
+   }).catch(()=>{img.alt='重新读取';recentKey=''})
+  }
+ }
+ async function receive(){
+  if(importing||running||busy||saving||active28||!proj||store.archived||!$('editor').hidden||document.activeElement?.matches('input,textarea'))return;
+  importing=true;
+  try{
+   const seen=new Set(),items=[];
+   for(const s of store.submissions){
+    const row=match(s);
+    if(!row||seen.has(row))continue;
+    seen.add(row);
+    if(s.status!=='pending'||row.fieldSubmission===s.id||row.ticket||row.manual)continue;
+    items.push({s,row});if(items.length===4)break
+   }
+   if(!items.length)return;
+   const updated=new Map();
+   for(const {s,row} of items){
+    const photo=await receiptPhoto(s);
+    updated.set(row,{...row,live:photo,liveFile:null,liveHash:await photoHash28(photo),fieldSubmission:s.id,by:s.by,time:fmt(s.created),note:(s.note||row.note||'').slice(0,100),ai:null,aiError:'',auto:4,decision:4,reason:'手机现场照已收到，待 AI 核对',diff:null,duplicate:'',wrongPoint:''})
+   }
+   if(busy||saving||active28||!$('editor').hidden||document.activeElement?.matches('input,textarea'))return;
+   await change(async()=>{
+    if(items.some(({s,row})=>match(s)!==row||store.submissions.find(x=>x.id===s.id)?.status!=='pending'))throw Error('记录已更新');
+    return {...proj,rows:proj.rows.map(row=>updated.get(row)||row)}
+   },'收到手机上传 · '+items.map(({row})=>row.name).join('、')+' · 待 AI 核对')
+  }catch(e){setError('照片已收，点位同步将重试。'+e.message)}
+  finally{importing=false}
+ }
  function applyState(data){
   if(!Array.isArray(data.submissions))throw Error('未能读取审批记录，请重新打开工作台。');
   store={links:[],points:[],...data};known=true;
-  txt('f28DeskAlert','');refreshSummary();
+  txt('f28DeskAlert','');refreshSummary();preview();
   if(share.open)paintQR();
   if(desk.open)paintDesk()
  }
@@ -117,7 +172,7 @@
   const seq=++version;reading=true;
   try{
    const data=await call('list');
-   if(seq===version){applyState(data);if(autoOn)drain28()}
+   if(seq===version){applyState(data);await receive();if(autoOn)drain28()}
   }catch(e){if(seq===version){setError(e.message);if(!known)txt('f28Status','暂未连接审批服务')}}
   finally{if(seq===version)reading=false}
  }
@@ -287,7 +342,7 @@
   $('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
   $('f28Inspect').dataset.match='';txt('f28Inspect','正在读取现场照并与点位清单比对…');
   try{
-   const {photo}=await call('photo',{id:s.id});
+   const photo=await receiptPhoto(s);
    if(seq!==photoSeq)return;
    if(!photo?.startsWith('data:image/jpeg;base64,'))throw Error('现场照片格式异常。');
    const image=new Image();image.src=photo;await image.decode();
@@ -477,12 +532,12 @@
    msg('AI 正在核对 · '+row.name);
    let verdict=row;
    if(row.fieldSubmission!==s.id||!row.ai){
-    const {photo}=await call('photo',{id:s.id});
+    const photo=await receiptPhoto(s);
     if(!autoOn||active28||busy)return;
     await change(async()=>{
      await verifySource28();
      if(match(s)!==row||!autoOn||!await cfDB.checkExternal())throw Error('项目已变化或禁止外发');
-     const next={...row,...clearReview,live:photo,liveHash:await photoHash28(photo),liveFile:null,fieldSubmission:s.id,by:s.by,time:fmt(s.created),note:[row.note,s.note].filter(Boolean).join(' ').slice(0,100),ai:null,aiError:'',decision:null,duplicate:'',wrongPoint:''};
+     const next={...row,...clearReview,live:photo,liveHash:await photoHash28(photo),liveFile:null,fieldSubmission:s.id,by:s.by,time:fmt(s.created),note:row.fieldSubmission===s.id?row.note:[row.note,s.note].filter(Boolean).join(' ').slice(0,100),ai:null,aiError:'',decision:null,duplicate:'',wrongPoint:''};
      await examine(next);await matchChecklist28(next,proj.rows,i);
      if(!autoOn)throw Error('已暂停');
      const answer=await prepareAI28(next,epoch28);
@@ -502,7 +557,7 @@
  }
  const start=()=>refresh(true);
  queueMicrotask(()=>Promise.resolve(window.ready28).then(start,start));
- setInterval(()=>{if(!reading)refresh(autoOn)},4500);
+ setInterval(()=>{if(!reading)refresh(autoOn)},1000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  window.addEventListener('focus',()=>refresh())
 })();

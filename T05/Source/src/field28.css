@@ -132,3 +132,8 @@
 #netState28,#netResult28{font-size:14px;color:var(--f28ink);font-weight:600}
 #netResult28:empty{display:none}
 #f28Config .f28actions{justify-content:flex-end}
+
+#recent28:not(:empty){display:flex;gap:12px;margin-top:12px;overflow-x:auto;padding-bottom:5px}
+#recent28 button{display:flex;align-items:center;gap:10px;min-width:260px;text-align:left;white-space:pre-line;line-height:1.6;padding:7px 12px 7px 7px;height:auto;flex-shrink:0}
+#recent28 img{width:102px;height:76px;object-fit:cover;border-radius:7px}
+#recent28 span{font-size:13px;max-width:190px;overflow-wrap:anywhere}

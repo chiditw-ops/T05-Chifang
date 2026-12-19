@@ -20,6 +20,7 @@ async function large28(r,field,label){
 }
 function result28(r){
  if(r.manual)return '人工复核';
+ if(r.fieldSubmission&&!r.ai&&r.reason==='手机现场照已收到，待 AI 核对')return '待 AI 核对';
  if(!r.live)return '未打卡';
  if(r.ai)return r.ai.mode==='vision'?'AI 视觉与本机核对':'AI 文字与本机初筛';
  return r.aiError?'本机初筛 · AI 未完成':'本机初筛'
