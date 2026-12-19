@@ -125,11 +125,12 @@ function imageInfo26(uri){
 }
 async function fullPhoto26(s){
  if(!s.original)return attached26(s).photo;
- return await new Promise((resolve,reject)=>{
+ const uri=await new Promise((resolve,reject)=>{
   const rd=new FileReader();
   rd.onload=()=>resolve(rd.result);rd.onerror=()=>reject(Error('原照片读取失败，请重新上传。'));
   rd.readAsDataURL(s.original)
- })
+ });
+ return s.view?.aiSource&&!s.view.prelabelled?labeledCopy26(uri,'AI 生成 · 场地底图','top-left'):uri
 }
 
 // Bind only to the live proposal. Exported HTML remains script-free.
@@ -215,7 +216,7 @@ function drawingTools26(s,alive){
   info().then(v=>{if(seen())note.textContent=v}).catch(()=>{});
   const raw=async()=>{
    const src=await fullPhoto26(s),{w,h}=await imageInfo26(src);
-   return show(src,'场地原图',printLimit26(w,h)+(s.original?'。原文件可能包含拍摄位置等信息，请仅限项目内部使用。':'。本机工作副本，原文件请另行备份。'),{illustration:!!s.view?.aiSource||!s.original})
+   return show(src,s.view?.aiSource?'AI 生成场地底图':s.original?'场地原图':'场地工作副本',printLimit26(w,h)+(s.original?'。原文件可能包含拍摄位置等信息，请仅限项目内部使用。':'。本机工作副本，原文件请另行备份。'),{illustration:!!s.view?.aiSource||!s.original})
   };
   const big=action(controls,'hd26','放大与打印',async()=>{
    if(fig.classList.contains('is-original'))return raw();

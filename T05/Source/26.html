@@ -142,7 +142,9 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 #compare26 button{font-size:12px;min-height:36px}
 #compare26 .buttons{gap:5px}
 #out .after26 img{display:block;max-height:68vh;object-fit:contain;background:#1b1731}
-#out .after26 figcaption{font-size:12px}#out .live26 figcaption,figure.after26.live26 figcaption{bottom:auto;top:10px;right:10px;left:auto}#out .live26.is-original figcaption{top:auto;bottom:10px}
+#out .after26 figcaption{font-size:12px}
+/* Keep the caption outside the image so neither the source nor the output label is covered. */
+.scene figure.after26.live26 figcaption{position:static;background:#211b38;color:white;border-radius:0;text-align:center;padding:5px 8px;line-height:1.45}
 #out .after26.is-original img{object-fit:contain}
 #msg{overflow-wrap:anywhere}#msg[data-error=yes]{color:#9b3119;font-weight:600}
 #side26,.split #sceneArea{min-width:0}
@@ -645,7 +647,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <p id="boardTip">蓝框应贴合远墙四边。拖动四角可校正，也可在照片上重新拉框。</p>
 <div id="board26"><canvas id="alignCanvas" aria-label="照片定位画布，蓝框标出远墙，橙框标出原图保留区"></canvas></div>
 <div id="protectionList"></div>
-<label class="source26"><input type="checkbox" id="aiSource26">这张场地底图由 AI 生成，合成效果图需保留标识</label>
+<label class="source26"><input type="checkbox" id="aiSource26">底图由 AI 生成。勾选后，导出的底图和效果图都会注明来源。</label>
 <details id="precise"><summary>精确调整边界与拍摄高度</summary>
 <div id="wallNums"></div>
 <label>镜头离地高度（米）<input id="photoEye" type="number" min="0.5" max="4" step="0.05" value="1.75"></label>
@@ -908,6 +910,35 @@ function jpeg300_26(uri){
   const n=uri.indexOf(',')+1,pre=atob(uri.slice(n,n+32));
   if(pre.slice(2,11)!=='\xff\xe0\x00\x10JFIF\x00')return uri;
   return uri.slice(0,n)+btoa(pre.slice(0,13)+'\x01\x01\x2c\x01\x2c'+pre.slice(18))+uri.slice(n+32)
+}
+
+// Use the same drawing pass for screen, download, HTML, hand-off and print.
+// Size the plate from the actual font metrics, including on portrait canvases.
+function markImage26(canvas,text,corner='bottom-right'){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const font='px "Microsoft YaHei","PingFang SC",sans-serif';
+  c.save();
+  try{
+    c.setTransform(1,0,0,1,0,0);
+    c.font='600 100'+font;
+    const em=c.measureText(text).width/100+1.34;
+    const size=Math.min(Math.max(12,Math.min(w/47,h/29)),w*.92/(em+1.1),h/4);
+    c.font='600 '+size+font;
+    const pad=.66*size,gap=.65*size,bw=c.measureText(text).width+pad*2,bh=1.84*size;
+    const left=corner.endsWith('left')?gap:w-gap-bw,top=corner.startsWith('top')?gap:h-gap-bh;
+    c.fillStyle='rgba(15,22,36,.84)';
+    c.beginPath();c.roundRect(left,top,bw,bh,size*.3);c.fill();
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';
+    c.fillText(text,left+pad,top+bh*.51,bw-pad*2);
+  }finally{c.restore()}
+  return canvas
+}
+
+// Only needed for proposals saved before per-image provenance was recorded.
+function legacyTextures26(s,g){
+  return g.seats.positions.length>0||g.items.some(({k})=>
+    k===1?g.style!==1&&!/无花|不要花|不放花|不摆花|不放摆件|无摆件|净台|空台|极简|不加装饰/.test(s.brief):
+    (k===5||k===2&&g.style!==1)&&!/无摆件|不放摆件|空台|空桌|不放道具|净台/.test(s.brief))
 }
 
 // Camera-aligned concept composite. The rear-wall rectangle is a calibration,
@@ -1408,21 +1439,18 @@ function paintVenue26(canvas,img,s,g,view={}){
     dest.save();dest.beginPath();dest.rect(Math.floor(m.x*canvas.width),Math.floor(m.y*canvas.height),Math.ceil(m.w*canvas.width)+1,Math.ceil(m.h*canvas.height)+1);
     dest.clip();dest.drawImage(img,0,0,canvas.width,canvas.height);dest.restore()
   }
+  // Loading the atlas alone is not use. Only painted chairs/props populate it.
+  const hasTextures=sprites.size>0;
   if(view.pointStudy){
     // A light imprint in the margin avoids a high-contrast rectangle in
     // the local difference detector. The full photograph is never passed here.
     const font=Math.max(13,Math.round(Math.max(canvas.width,canvas.height)/49));
     dest.save();dest.font='500 '+font+'px '+sans;dest.textAlign='right';
-    dest.fillStyle='#565960';dest.fillText('点位示意',canvas.width-font,canvas.height-font*.72);
+    dest.fillStyle='#424650';dest.fillText(hasTextures?'点位示意 · 含 AI 生成素材':'点位示意',canvas.width-font,canvas.height-font*.72);
     dest.restore();return canvas
   }
-  const size=Math.max(12,Math.min(canvas.width/46,canvas.height/30)),txt=view.aiSource?'AI 底图 · 布置效果示意｜非现场实景':'布置效果示意｜非现场实景';
-  dest.save();dest.font='500 '+size+'px '+sans;dest.textBaseline='middle';
-  const badgeW=dest.measureText(txt).width+size*1.55,badgeH=size*1.91;
-  const left=canvas.width-badgeW-size*.73,top=canvas.height-badgeH-size*.73;
-  dest.fillStyle='rgba(14,20,35,.82)';dest.beginPath();dest.roundRect(left,top,badgeW,badgeH,size*.29);dest.fill();
-  dest.fillStyle='white';dest.fillText(txt,left+size*.775,top+badgeH*.50);dest.restore();
-  return canvas
+  const provenance=view.aiSource?'AI 生成底图':hasTextures?'含 AI 生成素材':'';
+  return markImage26(canvas,provenance?provenance+' · 布置效果示意':'布置效果示意｜非现场实景')
 }
 
 // Reposition unanchored objects on a centimetre grid. The centre of projection
@@ -1536,6 +1564,52 @@ function pose26(file){
  return v&&Array.isArray(v.wall)&&v.wall.length===4&&v.wall.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&v.wall[2]-v.wall[0]>=.08&&v.wall[3]-v.wall[1]>=.07&&v.wall[3]<.995&&Array.isArray(v.masks)&&v.masks.length<=12&&v.masks.every(r=>[r.x,r.y,r.w,r.h].every(t=>Number.isFinite(t)&&t>=0&&t<=1)&&r.x+r.w<1.001&&r.y+r.h<1.001)&&Number.isFinite(v.eye)&&v.eye>=.5&&v.eye<=4
 }
 let atlasLoad26;
+// The packaged AI scene photos already carry a visible label. Recognise only
+// exact matches, never assume an uploaded photo is AI based on its filename.
+async function knownScene26(file){
+ const samples={
+  152585:'2f333ed75235c515e02ce21a919aa3fbdcaa6b0e033887d2595067a3367907de',
+  169276:'0a2efbb3b52b44bdeed6d0715ac7d9a8d8610d1d2126fba5d3cad0f241d97bf3',
+  440207:'31ec2c6daae61dee4d9610300db1d1c1ae53600466d29442d2c2f1b9c3f6c4e7',
+  518577:'5423d8086f2d81bcd60b1a63bd836c5ba56efd7903eb44cefb276be16de4a9ba',
+  450334:'0552714f5b64d3405f14a13bfcc606ace7b9b241e2e69254ac40492ed9312e7e',
+  467898:'1d35bb7b52a5866a2ce17ec7ad53c3585eba041b803c789a46be582fac206e0b'
+ };
+ if(!samples[file.size]||!crypto.subtle)return false;
+ const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+ return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')===samples[file.size]
+}
+
+// Mark a display/export copy only. The uploaded file, vision input, saved
+// database record and previous shared revisions remain byte-for-byte intact.
+const copies26=new WeakMap();
+async function labeledCopy26(uri,text,corner){
+ const im=new Image();im.src=uri;await im.decode();
+ const c=document.createElement('canvas');
+ try{
+  c.width=im.naturalWidth;c.height=im.naturalHeight;
+  const ctx=c.getContext('2d',{alpha:false});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0);
+  markImage26(c,text,corner);
+  const jpg=jpeg300_26(c.toDataURL('image/jpeg',.96));
+  if(!jpg.startsWith('data:image/jpeg;base64,')||ctx.isContextLost?.())throw Error('标识写入失败，请重新选择图片。');
+  return jpg
+ }finally{c.width=c.height=1}
+}
+async function prepareImages26(s){
+ if(!s.photo)return;
+ const copies={};
+ if(s.view?.aiSource&&!s.view.prelabelled)
+  copies.photo=await labeledCopy26(s.photo,'AI 生成 · 场地底图','top-left');
+ // Previous local composites said only “示意”. Label the old rendered
+ // pixels without rerendering the room from a lower-resolution backup.
+ const local=s.edited?s.local:s.shot;
+ if(!s.labelVersion&&local&&(s.view?.aiSource||legacyTextures26(s,generate(s)))){
+  copies.local=local;
+  copies.marked=await labeledCopy26(local,s.view?.aiSource?'AI 生成底图':'含 AI 生成素材','bottom-left')
+ }
+ copies26.set(s,copies)
+}
 function textures26(){
  if(!atlasLoad26)atlasLoad26=Promise.all((window.studioTextures26||[]).map(async uri=>{
   const i=new Image();i.src=uri;await i.decode();return i
@@ -1550,7 +1624,7 @@ function photoStudio26(onChange,apply,abandon){
  const sizes=['左边界 %','上边界 %','右边界 %','下边界 %'];
  precise.innerHTML=sizes.map((t,i)=>'<label>'+t+'<input type="number" id="bound'+i+'" min="0" max="100" step="0.1"></label>').join('');
  let src=null,scan=null,view=null,data='',seq=0,mode='wall',drag=null,draft=null,adjusted=false,fromCloud=false,waiting=Promise.resolve(),options={},active=null;
- let previous=null,sourceFile=null;
+ let previous=null,sourceFile=null,prelabelled=false;
  function scanPhoto(c){
   // Copy native pixels to a CPU-backed canvas before the detector creates
   // its 320 × 200 working image. GPU mipmapping can move structural lines.
@@ -1580,6 +1654,7 @@ function photoStudio26(onChange,apply,abandon){
   if(!src||!view)return;
   const W=canvas.width,H=canvas.height;
   ctx.drawImage(src,0,0,W,H);
+  if($('aiSource26').checked&&!prelabelled)markImage26(canvas,'AI 生成 · 场地底图','top-left');
   const px=Math.max(1,W/(board.clientWidth||780));ctx.lineWidth=px*2;
   const box=(q,color,title,anchors)=>{
    const [x,y,r,b]=[q[0]*W,q[1]*H,q[2]*W,q[3]*H];
@@ -1594,6 +1669,7 @@ function photoStudio26(onChange,apply,abandon){
   view.masks.forEach((r,i)=>box([r.x,r.y,r.x+r.w,r.y+r.h],'#b34e12','保护 '+(i+1)));
   if(draft)box(draft,mode==='wall'?'#3a44d4':'#b34e12','拖动中')
  }
+ $('aiSource26').addEventListener('change',render);
  function choose(m){
   mode=m;drag=draft=null;
   $('wallMode').setAttribute('aria-pressed',String(m==='wall'));$('maskMode').setAttribute('aria-pressed',String(m==='mask'));
@@ -1643,7 +1719,8 @@ function photoStudio26(onChange,apply,abandon){
  function inspect(file,preset){
   const id=++seq;onChange(true);
   const mark=$('aiSource26');
-  mark.checked=!!preset?.view?.aiSource;mark.disabled=false;drag=draft=null;panel.hidden=false;panel.dataset.status='review';$('analysisText').textContent='正在读取照片、分析空间边界…';$('assessTitle').textContent='核验场地照片';
+  prelabelled=!!preset?.view?.prelabelled;
+  mark.checked=!!preset?.view?.aiSource;mark.disabled=prelabelled;drag=draft=null;panel.hidden=false;panel.dataset.status='review';$('analysisText').textContent='正在读取照片、分析空间边界…';$('assessTitle').textContent='核验场地照片';
   $('planControls').hidden=$('placePhoto').hidden=true;$('visionButton').hidden=true;info('正在分析…');
   scan=view=src=null;data='';fromCloud=adjusted=false;previous=null;
   waiting=(async()=>{
@@ -1651,6 +1728,9 @@ function photoStudio26(onChange,apply,abandon){
     let c;
     if(typeof file==='string'){const im=await safeImage(file);c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0)}
     else{
+     const known=await knownScene26(file);
+     if(id!==seq)return;
+     if(known)prelabelled=mark.checked=mark.disabled=true;
      c=await imageFrom(file,1800);
      if(id!==seq)return;
     }
@@ -1680,7 +1760,7 @@ function photoStudio26(onChange,apply,abandon){
   if(!data||!view||!scan||scan.status==='reject')throw Error('当前照片未通过核验。请换一张场地照片，或明确选择「仅用尺寸规划」。');
   if(!pose26({view}))throw Error('请检查远墙范围，底部需留出地面。拍摄高度为 0.5–4 米。');
   if(scan.status==='review'&&(!adjusted||!$('confirmVenue').checked))throw Error('识别依据不足，请校正远墙并勾选人工确认。');
-  return {photo:data,original:sourceFile,view:{...structuredClone(view),aiSource:$('aiSource26').checked,confirmed:true,method:fromCloud?'vision':adjusted?'manual':'local'}}
+  return {photo:data,original:sourceFile,view:{...structuredClone(view),aiSource:prelabelled||$('aiSource26').checked,prelabelled,confirmed:true,method:fromCloud?'vision':adjusted?'manual':'local'}}
  }
  async function create(s,g){
   const raw=s.original?URL.createObjectURL(s.original):null;
@@ -1692,7 +1772,7 @@ function photoStudio26(onChange,apply,abandon){
    c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));
    s.view={...s.view,aspect:w/h,sourceW:w,sourceH:h};
    paintVenue26(c,im,s,g,{...s.view,textures});
-   s.shot=jpeg300_26(c.toDataURL('image/jpeg',.95));s.edited=false;
+   s.shot=jpeg300_26(c.toDataURL('image/jpeg',.95));s.edited=false;s.labelVersion=1;
    if(!s.shot||s.shot.length<2000)throw Error('照片渲染失败，请更换图片。')
   }finally{
    c.width=c.height=1;if(raw)URL.revokeObjectURL(raw)
@@ -1740,12 +1820,12 @@ function photoStudio26(onChange,apply,abandon){
   })
  };
  function refine(s,accept){
-  if(!options.edit)return remoteDialog('如何开启 AI 精修',explainCloud(),s.shot,'',null);
+  if(!options.edit)return remoteDialog('如何开启 AI 精修',explainCloud(),attached26(s).after,'',null);
   const g=generate(s),text=['活动 '+s.title,'需求 '+s.brief,'净宽、深、高 '+[s.w,s.h,s.z].join(' × ')+' m；'+s.n+' 人；配色 '+themes[g.style][3],'坐标以场地后方左角为原点，向右、向镜头为正，单位为米。仅布置以下物料，精细呈现现场透视、接触阴影、真实窗光与材质。',
     ...g.items.map(it=>it.name+' '+it.material+' 左上角 '+it.x+','+it.y+' 宽深高 '+[it.w,it.d,it.h].join(' × ')),
     seatInstruction26(g.seats),
     '场地图像保护区域（左、上、宽、高，相对照片比例）'+JSON.stringify(s.view.masks.map(m=>[m.x,m.y,m.w,m.h].map(t=>+t.toFixed(3))))].join('\n');
-  remoteDialog('按原图精修效果','原照将先发至 '+options.visionHost+' 复核，确认是场地后再将原照、下方设计说明'+(options.guide?'和本地合成图':'')+'发至 '+options.editHost+'。不发送单价、报价和底图。请确认场地方授权，并检查模型费用。',s.photo,'确认发送并精修',async signal=>{
+  remoteDialog('按原图精修效果','原照将先发至 '+options.visionHost+' 复核，确认是场地后再将原照、下方设计说明'+(options.guide?'和本地合成图':'')+'发至 '+options.editHost+'。不发送单价、报价和底图。请确认场地方授权，并检查模型费用。',attached26(s).photo,'确认发送并精修',async signal=>{
    const verdict=await api({kind:'vision',photo:s.photo,text:'核对活动场地'},signal);
    if(!verdict.venue)throw Error('AI 未确认场地，已取消精修');
    const layout=options.guide?await guide(s):null;
@@ -1755,10 +1835,11 @@ function photoStudio26(onChange,apply,abandon){
    const im=await safeImage(r.pic);if(im.width<500||im.height<280||im.width*im.height>36000000)throw Error('生成图尺寸不适用');
    if(Math.abs((im.width/im.height)/(s.view.aspect||1)-1)>.26)throw Error('生成图画幅变化过大，建议调整图像服务的输出比例');
    const c=document.createElement('canvas'),k=Math.min(1,6000/Math.max(im.width,im.height),Math.sqrt(16000000/(im.width*im.height)));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-   const x=c.getContext('2d'),f=Math.max(18,Math.round(c.width/62));x.drawImage(im,0,0,c.width,c.height);x.fillStyle='#100d26d9';x.fillRect(12,12,f*18,f*1.9);x.fillStyle='white';x.font='bold '+f+'px sans-serif';x.fillText('AI 生成 · 布置效果示意｜非现场实景',12+f/2,12+1.32*f);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   markImage26(c,'AI 生成 · 布置效果示意');
    const result=jpeg300_26(c.toDataURL('image/jpeg',.94));if(signal.aborted)return;
    remoteDialog('复核 AI 效果示意','请对照原照和点位图，核对座椅、建筑、门窗和品牌字样。采用后才会进入提案，不改变物料和价格。',result,'采用这张图',()=>{accept(result);remote.close()});
-   const orig=document.createElement('button');orig.textContent='对比原图';orig.onclick=()=>{const img=remote.querySelector('img');if(orig.textContent==='对比原图'){img.src=s.photo;orig.textContent='返回效果图'}else{img.src=result;orig.textContent='对比原图'}};remote.querySelector('.buttons').prepend(orig)
+   const orig=document.createElement('button');orig.textContent='对比原图';orig.onclick=()=>{const img=remote.querySelector('img');if(orig.textContent==='对比原图'){img.src=attached26(s).photo;orig.textContent='返回效果图'}else{img.src=result;orig.textContent='对比原图'}};remote.querySelector('.buttons').prepend(orig)
   },text)
  }
  return {cancel,inspect,selected,ready:()=>waiting,within,create,refine,info,preview:(img)=>remoteDialog('布置效果示意','可下载效果图或导出完整提案。',img,'下载 JPG',()=>saveFile('布置效果示意.jpg',Uint8Array.from(atob(img.split(',')[1]),c=>c.charCodeAt(0)),'image/jpeg'))}
@@ -1891,11 +1972,12 @@ function imageInfo26(uri){
 }
 async function fullPhoto26(s){
  if(!s.original)return attached26(s).photo;
- return await new Promise((resolve,reject)=>{
+ const uri=await new Promise((resolve,reject)=>{
   const rd=new FileReader();
   rd.onload=()=>resolve(rd.result);rd.onerror=()=>reject(Error('原照片读取失败，请重新上传。'));
   rd.readAsDataURL(s.original)
- })
+ });
+ return s.view?.aiSource&&!s.view.prelabelled?labeledCopy26(uri,'AI 生成 · 场地底图','top-left'):uri
 }
 
 // Bind only to the live proposal. Exported HTML remains script-free.
@@ -1981,7 +2063,7 @@ function drawingTools26(s,alive){
   info().then(v=>{if(seen())note.textContent=v}).catch(()=>{});
   const raw=async()=>{
    const src=await fullPhoto26(s),{w,h}=await imageInfo26(src);
-   return show(src,'场地原图',printLimit26(w,h)+(s.original?'。原文件可能包含拍摄位置等信息，请仅限项目内部使用。':'。本机工作副本，原文件请另行备份。'),{illustration:!!s.view?.aiSource||!s.original})
+   return show(src,s.view?.aiSource?'AI 生成场地底图':s.original?'场地原图':'场地工作副本',printLimit26(w,h)+(s.original?'。原文件可能包含拍摄位置等信息，请仅限项目内部使用。':'。本机工作副本，原文件请另行备份。'),{illustration:!!s.view?.aiSource||!s.original})
   };
   const big=action(controls,'hd26','放大与打印',async()=>{
    if(fig.classList.contains('is-original'))return raw();
@@ -2012,7 +2094,10 @@ const round=v=>Math.round((v+1e-9)*100)/100,coin=v=>'¥'+(v/100).toLocaleString(
 const seatSettings26={seatSpacing:'wide',rowPitch:1.5,chairGap:.32,aisleWidth:2};
 const seatBudget26={rounds:1,chairSource:'own',chairPrice:0};
 const defaults26=()=>({entry:'auto',obstacle:'auto',choices:stock.map(()=> 'auto'),comment:'',bounds:[0,0,1,1],seatMode:'auto',seatCount:0,...seatSettings26,...seatBudget26});
-function attached26(s){return {plan:s.plan,photo:s.photo,after:s.shot}}
+function attached26(s){
+ const copies=copies26.get(s);
+ return {plan:s.plan,photo:copies?.photo||s.photo,after:copies?.marked&&s.shot===copies.local?copies.marked:s.shot}
+}
 function wishes26(s){
  const brief=s.brief.replace(/\s/g,''),chunks=brief.split(/[，。；！,;!。\n]/);
  const wants=[/主背景|背板|背景墙|背景板/,/舞台|地台|台子/,/签到|接待台|登记/,/导视|指引牌|指示牌/,/打卡|合影|拍照墙/,/展示|展台|展品|展览|展会|市集|产品|展销|展位|展陈/];
@@ -2455,7 +2540,7 @@ function axon26(s,g){
 function scene26(s,g){
  const files=attached26(s);
  if(!files.after)return axon26(s,g);
- const label='布置效果示意｜非现场实景 · '+(s.shot?(s.edited?'AI 精修示意':s.view?.aiSource?'原图透视合成（AI 底图）':'原图透视合成'):'方案示意图');
+ const label='布置效果示意｜非现场实景 · '+(s.shot?(s.edited?'AI 生成（精修）':s.view?.aiSource?'AI 生成底图合成':'原图透视合成'):'方案示意图');
  return '<figure class="after26 '+(s.shot?'live26':'preset26')+'"><img src="'+esc(files.after)+'" alt="'+label+'"><figcaption>'+label+'</figcaption></figure>'
 }
 function render26(s){
@@ -2489,7 +2574,7 @@ function render26(s){
  ${sourcePlan?'<details class="extra26 noPrint"><summary>查看原始底图</summary><p class="note">原底图上的图标仅供比较，实际座位以上方点位图为准。</p><svg role="img" aria-label="原始场地平面图" style="max-height:75vh;margin:auto" viewBox="0 0 720 510"><image width="720" height="510" href="'+esc(files.plan)+'"/></svg></details>':''}
  <div class="legend">${g.items.map((r,i)=>`<div><b>${i+1}　${r.name}</b><small>左上 (${r.x}, ${r.y}) m</small><small>占地 ${r.w} × ${r.d} m</small></div>`).join('')}</div>
  ${g.blocks.map(r=>`<p class="note review26">斜线区域为${r.name}，左上 (${r.x}, ${r.y}) m，宽深 ${r.w} × ${r.d} m。请按现场复核边界及绕行路线。</p>`).join('')}
- <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="现场参考" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?'场地原图供对照。':''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}${chairText26(g)}施工前请按实际边界、设备和障碍物复核。</p></div></section>
+ <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="'+(s.view?.aiSource?'AI 生成底图':'现场参考')+'" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?(s.view?.aiSource?'AI 生成底图，仅供对照。':'场地原图供对照。'):''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}${chairText26(g)}施工前请按实际边界、设备和障碍物复核。</p></div></section>
  <section class="card scene" id="bill26"><h2>03　物料清单与报价</h2><p class="note">${hold?'草案 · 不可作正式交接。 ':''}${roundText26(s,g)}。${chairText26(g)}</p><div class="scroll"><table><thead><tr><th>点位</th><th>材质</th><th>宽 × 深 × 高 m</th><th>数量</th><th>计费量</th><th>单价</th><th>金额</th></tr></thead><tbody>${g.items.map((r,i)=>`<tr><td>${i+1} ${r.name}</td><td>${r.material}</td><td data-unit="宽 × 深 × 高（m）">${r.w} × ${r.d} × ${r.h}</td><td data-unit="数量">1 件</td><td data-unit="计费量">${r.qty} ${r.unit}</td><td data-unit="单价">${coin(Math.round(s.prices[r.k]*100))}</td><td data-unit="金额">${coin(r.cents)}</td></tr>`).join('')}${g.rental.cents?`<tr><td>${g.items.length+1} 座椅</td><td>座椅租赁</td><td data-unit="宽 × 深 × 高（m）">0.52 × 0.52 × 0.92</td><td data-unit="数量">${n} 把</td><td data-unit="计费量">${n} 件</td><td data-unit="单价">${coin(g.rental.unit)}</td><td data-unit="金额">${coin(g.rental.cents)}</td></tr>`:''}</tbody></table></div>
  <p class="note">主背景按宽 × 高、舞台按宽 × 深、打卡墙按深 × 高计费，面积保留两位小数。其余按件计价。费用未含场租、人工、运输和设备。</p>
  <p class="metrics">未税 ${coin(g.net)}　税额 ${s.tax}%　${coin(g.tax)}<br>含税合计　${coin(g.total)}</p><div class="appendix26"><h3>空间与点位对照 · 示意</h3>${axon26(s,g).replace(/(id="|href="#|url\(#)(room|platform|tile|seatAxonSymbol)/g,"$1print-$2")}<p class="note">以点位图及本页规格为准。进场前请复测尺寸，确认出入口、设备及现场障碍物。</p></div></section>`
@@ -2639,7 +2724,7 @@ async function init26(){
   $('usePhoto').textContent='重新校正照片';
   if(files.photo&&!size){
    const im=new Image();im.src=files.photo;im.alt='场地原图';
-   $('current26').append(im,document.createTextNode((current.view.aiSource?'AI 底图':'场地照片')+' · 已应用 '+current.view.masks.length+' 处保护'))
+   $('current26').append(im,document.createTextNode((current.view.aiSource?'AI 生成底图':'场地照片')+' · 已应用 '+current.view.masks.length+' 处保护'))
   }else $('current26').textContent='仅按尺寸绘制示意，未使用场地照片';
   $('assets').querySelector('summary').textContent='平面图与禁布区'+(files.plan&&!clearPlan?' · 已识别 '+planRegions26(current.red).length+' 处红区':'')
  }
@@ -2656,7 +2741,7 @@ async function init26(){
   const photo=fig.querySelector('img'),label=fig.querySelector('figcaption'),title=label.textContent;
   const sw=action('对比原图','toggle26',()=>{
    if(fig.classList.contains('is-original'))restore();
-   else{photo.src=files.photo;photo.alt='场地原图';label.textContent='场地原图';sw.textContent='返回布置效果';fig.classList.add('is-original')}
+   else{photo.src=files.photo;photo.alt=label.textContent=current.view?.aiSource?'AI 生成 · 场地底图':'场地原图';sw.textContent='返回布置效果';fig.classList.add('is-original')}
   });
   restore=()=>{if(fig.classList.contains('is-original')){photo.src=files.after;photo.alt=label.textContent=title;sw.textContent='对比原图';fig.classList.remove('is-original')}};
   action('下载效果 JPG','open26',()=>studio.preview(files.after));
@@ -2785,9 +2870,9 @@ async function init26(){
   else if(persist(key,current)){stored=structuredClone(current);state='尺寸方案已保存在本机。'}$('resume26').hidden=true;
   $('msg').textContent=note+state
  }
- function discard(obj){for(const field of ['plan','planSample','photo','demo','red','shot','edited','view','local','original'])delete obj[field]}
+ function discard(obj){for(const field of ['plan','planSample','photo','demo','red','shot','edited','view','local','original','labelVersion'])delete obj[field]}
  $('usePhoto').onclick=()=>{
-  const src=attached26(current).photo;if(!src)return;
+   const src=current.photo;if(!src)return;
   mode='recalibrate';studio.inspect(src,current);mode='keep'
  };
  $('forget').onclick=()=>{
@@ -2855,6 +2940,7 @@ async function init26(){
     note+=next.edited?'已保留精修图。':'已完成照片合成。'
    }
    if(next.plan)note+='底图识别 '+planRegions26(next.red).length+' 处红色禁布区。请核对数量和范围。';
+   await prepareImages26(next);if(token!==rev)return;
    current=next;draw26(note);$('out').scrollIntoView({block:'start'})
   }catch(err){if(token!==rev)return;const msg=err.name==='EncodingError'?'图片损坏或格式不支持，请更换图片。':err.message;notify(msg,true);alert(msg)}finally{busy=false}
  };
@@ -2872,12 +2958,21 @@ async function init26(){
   window.scrollTo(0,0)
  }
  $('new26').onclick=()=>{if(!busy&&confirm('新建方案会清空本页内容，请先导出需要保留的资料。'))reset26()};
- $('resume26').onclick=()=>{if(!busy&&confirm('恢复上次方案并替换本页内容？')){current=structuredClone(stored);draw26('',true);window.scrollTo(0,0)}};
+ async function reopen26(){
+  const next=structuredClone(stored),token=rev;busy=true;
+  try{
+   await prepareImages26(next);if(token!==rev)return;
+   current=next;draw26('',true);window.scrollTo(0,0)
+  }catch(e){notify('未能恢复图片标识，请重新打开项目。'+e.message,true)}
+  finally{busy=false}
+ }
+ $('resume26').onclick=()=>{if(!busy&&confirm('恢复上次方案并替换本页内容？'))return reopen26()};
  $('erase26').onclick=async()=>{
   if(busy||!confirm('清除当前方案与本机项目库中的场地图和提案？此操作不可撤销。'))return;
   busy=true;
   try{await cfDB.save(null);stored=null;reset26()}catch(e){notify(e.message,true)}finally{busy=false}
  };
+ window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('cfHDPrinting'))restore()});
  $('print').onclick=()=>{if(dirty||busy)return alert('请先更新提案。');restore();window.print()};
  $('download').onclick=()=>{
   if(dirty||busy)return alert('请先更新提案。');
@@ -2885,7 +2980,7 @@ async function init26(){
   saveFile(block26(generate(current))?'活动布置草案.html':'活动布置提案.html',export26(current,css),'text/html')
  };
  if(cfDB.enabled)stored=await cfDB.ready;
- reset26();if(cfDB.enabled&&valid26(stored)){current=structuredClone(stored);draw26('',true)}else {
+ reset26();if(cfDB.enabled&&valid26(stored)){await reopen26()}else {
    const name=await cfDB.projectName?.();
    if(name&&name!=='首个项目'&&!$('title').value)$('title').value=name.slice(0,34);
    queueMicrotask(()=>ready26(false))
@@ -2989,7 +3084,13 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  const run=async kind=>{if(!ctx.value.trim()||!await cfDB.checkExternal())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
  try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
  if(data.pic){
- const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))
+ if(n!==26)throw Error('此功能不接收图片');
+ const img=new Image();img.src=data.pic;await img.decode();
+ const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+ c.getContext('2d').drawImage(img,0,0);
+ markImage26(c,'AI 生成 · 舞台示意图');
+ img.alt='AI 生成 · 舞台示意图';img.src=png300_26(c.toDataURL('image/png'));await img.decode();
+ out.replaceChildren(img,button('下载示意图','',()=>saveFile('舞台示意.png',Uint8Array.from(atob(img.src.split(',')[1]),v=>v.charCodeAt(0)),'image/png')))
  }else{out.textContent=data.text;if(n===26)out.append(button('编辑后带入设计师说明','',()=>{const note=by('comment');if(!note)return;const msg=el('p','请复核下方建议并精简至 300 字，再带入方案。此操作将替换未提交的设计师说明。');const edit=el('textarea','');edit.value=data.text;edit.rows=7;edit.style.width='100%';const use=button('带入并返回编辑','',()=>{if(!edit.value.trim()||edit.value.length>300)return alert('请保留 1 至 300 个字符。');note.value=edit.value.trim();note.dispatchEvent(new Event('input',{bubbles:true}));by('layout').open=true;dialog.close();note.focus()});out.replaceChildren(msg,edit,use)}));out.append(button('保存草稿','',()=>saveFile('AI草稿.txt',data.text,'text/plain')))}
  }catch(e){out.textContent=e.message+'　可继续用本机功能。'}finally{for(let a of dialog.querySelectorAll('button'))a.disabled=false}
  };
@@ -2997,6 +3098,7 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  }))
 }
 })();
+
 ;/* Shared full-resolution viewer. The image is never downsampled for a download or a print. */
 ;(function(){
  if(window.openHD)return;

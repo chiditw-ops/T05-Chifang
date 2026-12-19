@@ -80,7 +80,9 @@
 #compare26 button{font-size:12px;min-height:36px}
 #compare26 .buttons{gap:5px}
 #out .after26 img{display:block;max-height:68vh;object-fit:contain;background:#1b1731}
-#out .after26 figcaption{font-size:12px}#out .live26 figcaption,figure.after26.live26 figcaption{bottom:auto;top:10px;right:10px;left:auto}#out .live26.is-original figcaption{top:auto;bottom:10px}
+#out .after26 figcaption{font-size:12px}
+/* Keep the caption outside the image so neither the source nor the output label is covered. */
+.scene figure.after26.live26 figcaption{position:static;background:#211b38;color:white;border-radius:0;text-align:center;padding:5px 8px;line-height:1.45}
 #out .after26.is-original img{object-fit:contain}
 #msg{overflow-wrap:anywhere}#msg[data-error=yes]{color:#9b3119;font-weight:600}
 #side26,.split #sceneArea{min-width:0}

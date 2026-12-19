@@ -7,7 +7,10 @@ const round=v=>Math.round((v+1e-9)*100)/100,coin=v=>'¥'+(v/100).toLocaleString(
 const seatSettings26={seatSpacing:'wide',rowPitch:1.5,chairGap:.32,aisleWidth:2};
 const seatBudget26={rounds:1,chairSource:'own',chairPrice:0};
 const defaults26=()=>({entry:'auto',obstacle:'auto',choices:stock.map(()=> 'auto'),comment:'',bounds:[0,0,1,1],seatMode:'auto',seatCount:0,...seatSettings26,...seatBudget26});
-function attached26(s){return {plan:s.plan,photo:s.photo,after:s.shot}}
+function attached26(s){
+ const copies=copies26.get(s);
+ return {plan:s.plan,photo:copies?.photo||s.photo,after:copies?.marked&&s.shot===copies.local?copies.marked:s.shot}
+}
 function wishes26(s){
  const brief=s.brief.replace(/\s/g,''),chunks=brief.split(/[，。；！,;!。\n]/);
  const wants=[/主背景|背板|背景墙|背景板/,/舞台|地台|台子/,/签到|接待台|登记/,/导视|指引牌|指示牌/,/打卡|合影|拍照墙/,/展示|展台|展品|展览|展会|市集|产品|展销|展位|展陈/];
@@ -450,7 +453,7 @@ function axon26(s,g){
 function scene26(s,g){
  const files=attached26(s);
  if(!files.after)return axon26(s,g);
- const label='布置效果示意｜非现场实景 · '+(s.shot?(s.edited?'AI 精修示意':s.view?.aiSource?'原图透视合成（AI 底图）':'原图透视合成'):'方案示意图');
+ const label='布置效果示意｜非现场实景 · '+(s.shot?(s.edited?'AI 生成（精修）':s.view?.aiSource?'AI 生成底图合成':'原图透视合成'):'方案示意图');
  return '<figure class="after26 '+(s.shot?'live26':'preset26')+'"><img src="'+esc(files.after)+'" alt="'+label+'"><figcaption>'+label+'</figcaption></figure>'
 }
 function render26(s){
@@ -484,7 +487,7 @@ function render26(s){
  ${sourcePlan?'<details class="extra26 noPrint"><summary>查看原始底图</summary><p class="note">原底图上的图标仅供比较，实际座位以上方点位图为准。</p><svg role="img" aria-label="原始场地平面图" style="max-height:75vh;margin:auto" viewBox="0 0 720 510"><image width="720" height="510" href="'+esc(files.plan)+'"/></svg></details>':''}
  <div class="legend">${g.items.map((r,i)=>`<div><b>${i+1}　${r.name}</b><small>左上 (${r.x}, ${r.y}) m</small><small>占地 ${r.w} × ${r.d} m</small></div>`).join('')}</div>
  ${g.blocks.map(r=>`<p class="note review26">斜线区域为${r.name}，左上 (${r.x}, ${r.y}) m，宽深 ${r.w} × ${r.d} m。请按现场复核边界及绕行路线。</p>`).join('')}
- <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="现场参考" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?'场地原图供对照。':''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}${chairText26(g)}施工前请按实际边界、设备和障碍物复核。</p></div></section>
+ <div class="photo26"${files.photo?'':' style="display:block"'}>${files.photo?'<img class="photo" alt="'+(s.view?.aiSource?'AI 生成底图':'现场参考')+'" src="'+esc(files.photo)+'">':''}<p class="note">${files.photo?(s.view?.aiSource?'AI 生成底图，仅供对照。':'场地原图供对照。'):''}${files.plan&&!sourcePlan?'底图按净尺寸铺满，请核对比例和入口，以叠加的座椅符号为准。':'图中网格为 1 m × 1 m。'}${chairText26(g)}施工前请按实际边界、设备和障碍物复核。</p></div></section>
  <section class="card scene" id="bill26"><h2>03　物料清单与报价</h2><p class="note">${hold?'草案 · 不可作正式交接。 ':''}${roundText26(s,g)}。${chairText26(g)}</p><div class="scroll"><table><thead><tr><th>点位</th><th>材质</th><th>宽 × 深 × 高 m</th><th>数量</th><th>计费量</th><th>单价</th><th>金额</th></tr></thead><tbody>${g.items.map((r,i)=>`<tr><td>${i+1} ${r.name}</td><td>${r.material}</td><td data-unit="宽 × 深 × 高（m）">${r.w} × ${r.d} × ${r.h}</td><td data-unit="数量">1 件</td><td data-unit="计费量">${r.qty} ${r.unit}</td><td data-unit="单价">${coin(Math.round(s.prices[r.k]*100))}</td><td data-unit="金额">${coin(r.cents)}</td></tr>`).join('')}${g.rental.cents?`<tr><td>${g.items.length+1} 座椅</td><td>座椅租赁</td><td data-unit="宽 × 深 × 高（m）">0.52 × 0.52 × 0.92</td><td data-unit="数量">${n} 把</td><td data-unit="计费量">${n} 件</td><td data-unit="单价">${coin(g.rental.unit)}</td><td data-unit="金额">${coin(g.rental.cents)}</td></tr>`:''}</tbody></table></div>
  <p class="note">主背景按宽 × 高、舞台按宽 × 深、打卡墙按深 × 高计费，面积保留两位小数。其余按件计价。费用未含场租、人工、运输和设备。</p>
  <p class="metrics">未税 ${coin(g.net)}　税额 ${s.tax}%　${coin(g.tax)}<br>含税合计　${coin(g.total)}</p><div class="appendix26"><h3>空间与点位对照 · 示意</h3>${axon26(s,g).replace(/(id="|href="#|url\(#)(room|platform|tile|seatAxonSymbol)/g,"$1print-$2")}<p class="note">以点位图及本页规格为准。进场前请复测尺寸，确认出入口、设备及现场障碍物。</p></div></section>`
@@ -634,7 +637,7 @@ async function init26(){
   $('usePhoto').textContent='重新校正照片';
   if(files.photo&&!size){
    const im=new Image();im.src=files.photo;im.alt='场地原图';
-   $('current26').append(im,document.createTextNode((current.view.aiSource?'AI 底图':'场地照片')+' · 已应用 '+current.view.masks.length+' 处保护'))
+   $('current26').append(im,document.createTextNode((current.view.aiSource?'AI 生成底图':'场地照片')+' · 已应用 '+current.view.masks.length+' 处保护'))
   }else $('current26').textContent='仅按尺寸绘制示意，未使用场地照片';
   $('assets').querySelector('summary').textContent='平面图与禁布区'+(files.plan&&!clearPlan?' · 已识别 '+planRegions26(current.red).length+' 处红区':'')
  }
@@ -651,7 +654,7 @@ async function init26(){
   const photo=fig.querySelector('img'),label=fig.querySelector('figcaption'),title=label.textContent;
   const sw=action('对比原图','toggle26',()=>{
    if(fig.classList.contains('is-original'))restore();
-   else{photo.src=files.photo;photo.alt='场地原图';label.textContent='场地原图';sw.textContent='返回布置效果';fig.classList.add('is-original')}
+   else{photo.src=files.photo;photo.alt=label.textContent=current.view?.aiSource?'AI 生成 · 场地底图':'场地原图';sw.textContent='返回布置效果';fig.classList.add('is-original')}
   });
   restore=()=>{if(fig.classList.contains('is-original')){photo.src=files.after;photo.alt=label.textContent=title;sw.textContent='对比原图';fig.classList.remove('is-original')}};
   action('下载效果 JPG','open26',()=>studio.preview(files.after));
@@ -780,9 +783,9 @@ async function init26(){
   else if(persist(key,current)){stored=structuredClone(current);state='尺寸方案已保存在本机。'}$('resume26').hidden=true;
   $('msg').textContent=note+state
  }
- function discard(obj){for(const field of ['plan','planSample','photo','demo','red','shot','edited','view','local','original'])delete obj[field]}
+ function discard(obj){for(const field of ['plan','planSample','photo','demo','red','shot','edited','view','local','original','labelVersion'])delete obj[field]}
  $('usePhoto').onclick=()=>{
-  const src=attached26(current).photo;if(!src)return;
+   const src=current.photo;if(!src)return;
   mode='recalibrate';studio.inspect(src,current);mode='keep'
  };
  $('forget').onclick=()=>{
@@ -850,6 +853,7 @@ async function init26(){
     note+=next.edited?'已保留精修图。':'已完成照片合成。'
    }
    if(next.plan)note+='底图识别 '+planRegions26(next.red).length+' 处红色禁布区。请核对数量和范围。';
+   await prepareImages26(next);if(token!==rev)return;
    current=next;draw26(note);$('out').scrollIntoView({block:'start'})
   }catch(err){if(token!==rev)return;const msg=err.name==='EncodingError'?'图片损坏或格式不支持，请更换图片。':err.message;notify(msg,true);alert(msg)}finally{busy=false}
  };
@@ -867,12 +871,21 @@ async function init26(){
   window.scrollTo(0,0)
  }
  $('new26').onclick=()=>{if(!busy&&confirm('新建方案会清空本页内容，请先导出需要保留的资料。'))reset26()};
- $('resume26').onclick=()=>{if(!busy&&confirm('恢复上次方案并替换本页内容？')){current=structuredClone(stored);draw26('',true);window.scrollTo(0,0)}};
+ async function reopen26(){
+  const next=structuredClone(stored),token=rev;busy=true;
+  try{
+   await prepareImages26(next);if(token!==rev)return;
+   current=next;draw26('',true);window.scrollTo(0,0)
+  }catch(e){notify('未能恢复图片标识，请重新打开项目。'+e.message,true)}
+  finally{busy=false}
+ }
+ $('resume26').onclick=()=>{if(!busy&&confirm('恢复上次方案并替换本页内容？'))return reopen26()};
  $('erase26').onclick=async()=>{
   if(busy||!confirm('清除当前方案与本机项目库中的场地图和提案？此操作不可撤销。'))return;
   busy=true;
   try{await cfDB.save(null);stored=null;reset26()}catch(e){notify(e.message,true)}finally{busy=false}
  };
+ window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('cfHDPrinting'))restore()});
  $('print').onclick=()=>{if(dirty||busy)return alert('请先更新提案。');restore();window.print()};
  $('download').onclick=()=>{
   if(dirty||busy)return alert('请先更新提案。');
@@ -880,7 +893,7 @@ async function init26(){
   saveFile(block26(generate(current))?'活动布置草案.html':'活动布置提案.html',export26(current,css),'text/html')
  };
  if(cfDB.enabled)stored=await cfDB.ready;
- reset26();if(cfDB.enabled&&valid26(stored)){current=structuredClone(stored);draw26('',true)}else {
+ reset26();if(cfDB.enabled&&valid26(stored)){await reopen26()}else {
    const name=await cfDB.projectName?.();
    if(name&&name!=='首个项目'&&!$('title').value)$('title').value=name.slice(0,34);
    queueMicrotask(()=>ready26(false))

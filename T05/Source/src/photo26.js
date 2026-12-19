@@ -21,6 +21,52 @@ function pose26(file){
  return v&&Array.isArray(v.wall)&&v.wall.length===4&&v.wall.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&v.wall[2]-v.wall[0]>=.08&&v.wall[3]-v.wall[1]>=.07&&v.wall[3]<.995&&Array.isArray(v.masks)&&v.masks.length<=12&&v.masks.every(r=>[r.x,r.y,r.w,r.h].every(t=>Number.isFinite(t)&&t>=0&&t<=1)&&r.x+r.w<1.001&&r.y+r.h<1.001)&&Number.isFinite(v.eye)&&v.eye>=.5&&v.eye<=4
 }
 let atlasLoad26;
+// The packaged AI scene photos already carry a visible label. Recognise only
+// exact matches, never assume an uploaded photo is AI based on its filename.
+async function knownScene26(file){
+ const samples={
+  152585:'2f333ed75235c515e02ce21a919aa3fbdcaa6b0e033887d2595067a3367907de',
+  169276:'0a2efbb3b52b44bdeed6d0715ac7d9a8d8610d1d2126fba5d3cad0f241d97bf3',
+  440207:'31ec2c6daae61dee4d9610300db1d1c1ae53600466d29442d2c2f1b9c3f6c4e7',
+  518577:'5423d8086f2d81bcd60b1a63bd836c5ba56efd7903eb44cefb276be16de4a9ba',
+  450334:'0552714f5b64d3405f14a13bfcc606ace7b9b241e2e69254ac40492ed9312e7e',
+  467898:'1d35bb7b52a5866a2ce17ec7ad53c3585eba041b803c789a46be582fac206e0b'
+ };
+ if(!samples[file.size]||!crypto.subtle)return false;
+ const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+ return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')===samples[file.size]
+}
+
+// Mark a display/export copy only. The uploaded file, vision input, saved
+// database record and previous shared revisions remain byte-for-byte intact.
+const copies26=new WeakMap();
+async function labeledCopy26(uri,text,corner){
+ const im=new Image();im.src=uri;await im.decode();
+ const c=document.createElement('canvas');
+ try{
+  c.width=im.naturalWidth;c.height=im.naturalHeight;
+  const ctx=c.getContext('2d',{alpha:false});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0);
+  markImage26(c,text,corner);
+  const jpg=jpeg300_26(c.toDataURL('image/jpeg',.96));
+  if(!jpg.startsWith('data:image/jpeg;base64,')||ctx.isContextLost?.())throw Error('标识写入失败，请重新选择图片。');
+  return jpg
+ }finally{c.width=c.height=1}
+}
+async function prepareImages26(s){
+ if(!s.photo)return;
+ const copies={};
+ if(s.view?.aiSource&&!s.view.prelabelled)
+  copies.photo=await labeledCopy26(s.photo,'AI 生成 · 场地底图','top-left');
+ // Previous local composites said only “示意”. Label the old rendered
+ // pixels without rerendering the room from a lower-resolution backup.
+ const local=s.edited?s.local:s.shot;
+ if(!s.labelVersion&&local&&(s.view?.aiSource||legacyTextures26(s,generate(s)))){
+  copies.local=local;
+  copies.marked=await labeledCopy26(local,s.view?.aiSource?'AI 生成底图':'含 AI 生成素材','bottom-left')
+ }
+ copies26.set(s,copies)
+}
 function textures26(){
  if(!atlasLoad26)atlasLoad26=Promise.all((window.studioTextures26||[]).map(async uri=>{
   const i=new Image();i.src=uri;await i.decode();return i
@@ -35,7 +81,7 @@ function photoStudio26(onChange,apply,abandon){
  const sizes=['左边界 %','上边界 %','右边界 %','下边界 %'];
  precise.innerHTML=sizes.map((t,i)=>'<label>'+t+'<input type="number" id="bound'+i+'" min="0" max="100" step="0.1"></label>').join('');
  let src=null,scan=null,view=null,data='',seq=0,mode='wall',drag=null,draft=null,adjusted=false,fromCloud=false,waiting=Promise.resolve(),options={},active=null;
- let previous=null,sourceFile=null;
+ let previous=null,sourceFile=null,prelabelled=false;
  function scanPhoto(c){
   // Copy native pixels to a CPU-backed canvas before the detector creates
   // its 320 × 200 working image. GPU mipmapping can move structural lines.
@@ -65,6 +111,7 @@ function photoStudio26(onChange,apply,abandon){
   if(!src||!view)return;
   const W=canvas.width,H=canvas.height;
   ctx.drawImage(src,0,0,W,H);
+  if($('aiSource26').checked&&!prelabelled)markImage26(canvas,'AI 生成 · 场地底图','top-left');
   const px=Math.max(1,W/(board.clientWidth||780));ctx.lineWidth=px*2;
   const box=(q,color,title,anchors)=>{
    const [x,y,r,b]=[q[0]*W,q[1]*H,q[2]*W,q[3]*H];
@@ -79,6 +126,7 @@ function photoStudio26(onChange,apply,abandon){
   view.masks.forEach((r,i)=>box([r.x,r.y,r.x+r.w,r.y+r.h],'#b34e12','保护 '+(i+1)));
   if(draft)box(draft,mode==='wall'?'#3a44d4':'#b34e12','拖动中')
  }
+ $('aiSource26').addEventListener('change',render);
  function choose(m){
   mode=m;drag=draft=null;
   $('wallMode').setAttribute('aria-pressed',String(m==='wall'));$('maskMode').setAttribute('aria-pressed',String(m==='mask'));
@@ -128,7 +176,8 @@ function photoStudio26(onChange,apply,abandon){
  function inspect(file,preset){
   const id=++seq;onChange(true);
   const mark=$('aiSource26');
-  mark.checked=!!preset?.view?.aiSource;mark.disabled=false;drag=draft=null;panel.hidden=false;panel.dataset.status='review';$('analysisText').textContent='正在读取照片、分析空间边界…';$('assessTitle').textContent='核验场地照片';
+  prelabelled=!!preset?.view?.prelabelled;
+  mark.checked=!!preset?.view?.aiSource;mark.disabled=prelabelled;drag=draft=null;panel.hidden=false;panel.dataset.status='review';$('analysisText').textContent='正在读取照片、分析空间边界…';$('assessTitle').textContent='核验场地照片';
   $('planControls').hidden=$('placePhoto').hidden=true;$('visionButton').hidden=true;info('正在分析…');
   scan=view=src=null;data='';fromCloud=adjusted=false;previous=null;
   waiting=(async()=>{
@@ -136,6 +185,9 @@ function photoStudio26(onChange,apply,abandon){
     let c;
     if(typeof file==='string'){const im=await safeImage(file);c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0)}
     else{
+     const known=await knownScene26(file);
+     if(id!==seq)return;
+     if(known)prelabelled=mark.checked=mark.disabled=true;
      c=await imageFrom(file,1800);
      if(id!==seq)return;
     }
@@ -165,7 +217,7 @@ function photoStudio26(onChange,apply,abandon){
   if(!data||!view||!scan||scan.status==='reject')throw Error('当前照片未通过核验。请换一张场地照片，或明确选择「仅用尺寸规划」。');
   if(!pose26({view}))throw Error('请检查远墙范围，底部需留出地面。拍摄高度为 0.5–4 米。');
   if(scan.status==='review'&&(!adjusted||!$('confirmVenue').checked))throw Error('识别依据不足，请校正远墙并勾选人工确认。');
-  return {photo:data,original:sourceFile,view:{...structuredClone(view),aiSource:$('aiSource26').checked,confirmed:true,method:fromCloud?'vision':adjusted?'manual':'local'}}
+  return {photo:data,original:sourceFile,view:{...structuredClone(view),aiSource:prelabelled||$('aiSource26').checked,prelabelled,confirmed:true,method:fromCloud?'vision':adjusted?'manual':'local'}}
  }
  async function create(s,g){
   const raw=s.original?URL.createObjectURL(s.original):null;
@@ -177,7 +229,7 @@ function photoStudio26(onChange,apply,abandon){
    c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));
    s.view={...s.view,aspect:w/h,sourceW:w,sourceH:h};
    paintVenue26(c,im,s,g,{...s.view,textures});
-   s.shot=jpeg300_26(c.toDataURL('image/jpeg',.95));s.edited=false;
+   s.shot=jpeg300_26(c.toDataURL('image/jpeg',.95));s.edited=false;s.labelVersion=1;
    if(!s.shot||s.shot.length<2000)throw Error('照片渲染失败，请更换图片。')
   }finally{
    c.width=c.height=1;if(raw)URL.revokeObjectURL(raw)
@@ -225,12 +277,12 @@ function photoStudio26(onChange,apply,abandon){
   })
  };
  function refine(s,accept){
-  if(!options.edit)return remoteDialog('如何开启 AI 精修',explainCloud(),s.shot,'',null);
+  if(!options.edit)return remoteDialog('如何开启 AI 精修',explainCloud(),attached26(s).after,'',null);
   const g=generate(s),text=['活动 '+s.title,'需求 '+s.brief,'净宽、深、高 '+[s.w,s.h,s.z].join(' × ')+' m；'+s.n+' 人；配色 '+themes[g.style][3],'坐标以场地后方左角为原点，向右、向镜头为正，单位为米。仅布置以下物料，精细呈现现场透视、接触阴影、真实窗光与材质。',
     ...g.items.map(it=>it.name+' '+it.material+' 左上角 '+it.x+','+it.y+' 宽深高 '+[it.w,it.d,it.h].join(' × ')),
     seatInstruction26(g.seats),
     '场地图像保护区域（左、上、宽、高，相对照片比例）'+JSON.stringify(s.view.masks.map(m=>[m.x,m.y,m.w,m.h].map(t=>+t.toFixed(3))))].join('\n');
-  remoteDialog('按原图精修效果','原照将先发至 '+options.visionHost+' 复核，确认是场地后再将原照、下方设计说明'+(options.guide?'和本地合成图':'')+'发至 '+options.editHost+'。不发送单价、报价和底图。请确认场地方授权，并检查模型费用。',s.photo,'确认发送并精修',async signal=>{
+  remoteDialog('按原图精修效果','原照将先发至 '+options.visionHost+' 复核，确认是场地后再将原照、下方设计说明'+(options.guide?'和本地合成图':'')+'发至 '+options.editHost+'。不发送单价、报价和底图。请确认场地方授权，并检查模型费用。',attached26(s).photo,'确认发送并精修',async signal=>{
    const verdict=await api({kind:'vision',photo:s.photo,text:'核对活动场地'},signal);
    if(!verdict.venue)throw Error('AI 未确认场地，已取消精修');
    const layout=options.guide?await guide(s):null;
@@ -240,10 +292,11 @@ function photoStudio26(onChange,apply,abandon){
    const im=await safeImage(r.pic);if(im.width<500||im.height<280||im.width*im.height>36000000)throw Error('生成图尺寸不适用');
    if(Math.abs((im.width/im.height)/(s.view.aspect||1)-1)>.26)throw Error('生成图画幅变化过大，建议调整图像服务的输出比例');
    const c=document.createElement('canvas'),k=Math.min(1,6000/Math.max(im.width,im.height),Math.sqrt(16000000/(im.width*im.height)));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-   const x=c.getContext('2d'),f=Math.max(18,Math.round(c.width/62));x.drawImage(im,0,0,c.width,c.height);x.fillStyle='#100d26d9';x.fillRect(12,12,f*18,f*1.9);x.fillStyle='white';x.font='bold '+f+'px sans-serif';x.fillText('AI 生成 · 布置效果示意｜非现场实景',12+f/2,12+1.32*f);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   markImage26(c,'AI 生成 · 布置效果示意');
    const result=jpeg300_26(c.toDataURL('image/jpeg',.94));if(signal.aborted)return;
    remoteDialog('复核 AI 效果示意','请对照原照和点位图，核对座椅、建筑、门窗和品牌字样。采用后才会进入提案，不改变物料和价格。',result,'采用这张图',()=>{accept(result);remote.close()});
-   const orig=document.createElement('button');orig.textContent='对比原图';orig.onclick=()=>{const img=remote.querySelector('img');if(orig.textContent==='对比原图'){img.src=s.photo;orig.textContent='返回效果图'}else{img.src=result;orig.textContent='对比原图'}};remote.querySelector('.buttons').prepend(orig)
+   const orig=document.createElement('button');orig.textContent='对比原图';orig.onclick=()=>{const img=remote.querySelector('img');if(orig.textContent==='对比原图'){img.src=attached26(s).photo;orig.textContent='返回效果图'}else{img.src=result;orig.textContent='对比原图'}};remote.querySelector('.buttons').prepend(orig)
   },text)
  }
  return {cancel,inspect,selected,ready:()=>waiting,within,create,refine,info,preview:(img)=>remoteDialog('布置效果示意','可下载效果图或导出完整提案。',img,'下载 JPG',()=>saveFile('布置效果示意.jpg',Uint8Array.from(atob(img.split(',')[1]),c=>c.charCodeAt(0)),'image/jpeg'))}

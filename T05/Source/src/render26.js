@@ -7,6 +7,35 @@ function jpeg300_26(uri){
   return uri.slice(0,n)+btoa(pre.slice(0,13)+'\x01\x01\x2c\x01\x2c'+pre.slice(18))+uri.slice(n+32)
 }
 
+// Use the same drawing pass for screen, download, HTML, hand-off and print.
+// Size the plate from the actual font metrics, including on portrait canvases.
+function markImage26(canvas,text,corner='bottom-right'){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const font='px "Microsoft YaHei","PingFang SC",sans-serif';
+  c.save();
+  try{
+    c.setTransform(1,0,0,1,0,0);
+    c.font='600 100'+font;
+    const em=c.measureText(text).width/100+1.34;
+    const size=Math.min(Math.max(12,Math.min(w/47,h/29)),w*.92/(em+1.1),h/4);
+    c.font='600 '+size+font;
+    const pad=.66*size,gap=.65*size,bw=c.measureText(text).width+pad*2,bh=1.84*size;
+    const left=corner.endsWith('left')?gap:w-gap-bw,top=corner.startsWith('top')?gap:h-gap-bh;
+    c.fillStyle='rgba(15,22,36,.84)';
+    c.beginPath();c.roundRect(left,top,bw,bh,size*.3);c.fill();
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';
+    c.fillText(text,left+pad,top+bh*.51,bw-pad*2);
+  }finally{c.restore()}
+  return canvas
+}
+
+// Only needed for proposals saved before per-image provenance was recorded.
+function legacyTextures26(s,g){
+  return g.seats.positions.length>0||g.items.some(({k})=>
+    k===1?g.style!==1&&!/无花|不要花|不放花|不摆花|不放摆件|无摆件|净台|空台|极简|不加装饰/.test(s.brief):
+    (k===5||k===2&&g.style!==1)&&!/无摆件|不放摆件|空台|空桌|不放道具|净台/.test(s.brief))
+}
+
 // Camera-aligned concept composite. The rear-wall rectangle is a calibration,
 // not a metric reconstruction. All quoted volumes come from generate(s).
 function paintVenue26(canvas,img,s,g,view={}){
@@ -505,21 +534,18 @@ function paintVenue26(canvas,img,s,g,view={}){
     dest.save();dest.beginPath();dest.rect(Math.floor(m.x*canvas.width),Math.floor(m.y*canvas.height),Math.ceil(m.w*canvas.width)+1,Math.ceil(m.h*canvas.height)+1);
     dest.clip();dest.drawImage(img,0,0,canvas.width,canvas.height);dest.restore()
   }
+  // Loading the atlas alone is not use. Only painted chairs/props populate it.
+  const hasTextures=sprites.size>0;
   if(view.pointStudy){
     // A light imprint in the margin avoids a high-contrast rectangle in
     // the local difference detector. The full photograph is never passed here.
     const font=Math.max(13,Math.round(Math.max(canvas.width,canvas.height)/49));
     dest.save();dest.font='500 '+font+'px '+sans;dest.textAlign='right';
-    dest.fillStyle='#565960';dest.fillText('点位示意',canvas.width-font,canvas.height-font*.72);
+    dest.fillStyle='#424650';dest.fillText(hasTextures?'点位示意 · 含 AI 生成素材':'点位示意',canvas.width-font,canvas.height-font*.72);
     dest.restore();return canvas
   }
-  const size=Math.max(12,Math.min(canvas.width/46,canvas.height/30)),txt=view.aiSource?'AI 底图 · 布置效果示意｜非现场实景':'布置效果示意｜非现场实景';
-  dest.save();dest.font='500 '+size+'px '+sans;dest.textBaseline='middle';
-  const badgeW=dest.measureText(txt).width+size*1.55,badgeH=size*1.91;
-  const left=canvas.width-badgeW-size*.73,top=canvas.height-badgeH-size*.73;
-  dest.fillStyle='rgba(14,20,35,.82)';dest.beginPath();dest.roundRect(left,top,badgeW,badgeH,size*.29);dest.fill();
-  dest.fillStyle='white';dest.fillText(txt,left+size*.775,top+badgeH*.50);dest.restore();
-  return canvas
+  const provenance=view.aiSource?'AI 生成底图':hasTextures?'含 AI 生成素材':'';
+  return markImage26(canvas,provenance?provenance+' · 布置效果示意':'布置效果示意｜非现场实景')
 }
 
 // Reposition unanchored objects on a centimetre grid. The centre of projection

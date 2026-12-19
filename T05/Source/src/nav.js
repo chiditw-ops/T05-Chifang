@@ -93,7 +93,13 @@ if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window)
  const run=async kind=>{if(!ctx.value.trim()||!await cfDB.checkExternal())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
  try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
  if(data.pic){
- const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))
+ if(n!==26)throw Error('此功能不接收图片');
+ const img=new Image();img.src=data.pic;await img.decode();
+ const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+ c.getContext('2d').drawImage(img,0,0);
+ markImage26(c,'AI 生成 · 舞台示意图');
+ img.alt='AI 生成 · 舞台示意图';img.src=png300_26(c.toDataURL('image/png'));await img.decode();
+ out.replaceChildren(img,button('下载示意图','',()=>saveFile('舞台示意.png',Uint8Array.from(atob(img.src.split(',')[1]),v=>v.charCodeAt(0)),'image/png')))
  }else{out.textContent=data.text;if(n===26)out.append(button('编辑后带入设计师说明','',()=>{const note=by('comment');if(!note)return;const msg=el('p','请复核下方建议并精简至 300 字，再带入方案。此操作将替换未提交的设计师说明。');const edit=el('textarea','');edit.value=data.text;edit.rows=7;edit.style.width='100%';const use=button('带入并返回编辑','',()=>{if(!edit.value.trim()||edit.value.length>300)return alert('请保留 1 至 300 个字符。');note.value=edit.value.trim();note.dispatchEvent(new Event('input',{bubbles:true}));by('layout').open=true;dialog.close();note.focus()});out.replaceChildren(msg,edit,use)}));out.append(button('保存草稿','',()=>saveFile('AI草稿.txt',data.text,'text/plain')))}
  }catch(e){out.textContent=e.message+'　可继续用本机功能。'}finally{for(let a of dialog.querySelectorAll('button'))a.disabled=false}
  };
