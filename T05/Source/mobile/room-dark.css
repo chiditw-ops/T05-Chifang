@@ -1,0 +1,25 @@
+/* Screen colors for the inspection room. The QR artwork retains its white backing. */
+@media screen {
+  :root[data-cf-theme=dark] .cfRoom {
+    --halo:none;
+    & header b, & #pct, & .filebtn, & a, & summary, & .point .syncing {color:var(--violet)}
+    & .panel,& .point,& #score,& #photoZoom {background:var(--panel);color:var(--ink);border-color:var(--line)}
+    & #score {background:linear-gradient(110deg,var(--panel),#2a2346)}
+    & button,& .filebtn,& a,& input:not([type=file]):not([type=checkbox]),& textarea,& select {
+      background:var(--raised);color:var(--ink);border-color:var(--edge)
+    }
+    & button:not(:disabled):hover,& .filebtn:hover,& a:hover {background:var(--tint);border-color:var(--violet)}
+    & .primary,& .on {background:var(--solid);border-color:#8563ef;color:white}
+    & .primary:not(:disabled):hover,& .on:not(:disabled):hover {background:var(--hot)}
+    & .danger {color:var(--red);border-color:#995450}
+    & details,& figure img,& .pair figure:not(:has(img)),& #imagePort {background:var(--field);border-color:var(--line)}
+    & #network,& #notice,& .state {background:var(--positive);color:var(--green)}
+    & .s2 {background:var(--raised);color:var(--muted)}
+    & .s4,& .point .waiting {background:var(--caution);color:var(--amber)}
+    & #checkSummary button {color:var(--muted)}
+    & .s3,& #notice.alert,& #network.alert,& #network.offline,& .point .observation,& #checkSummary button.issue {color:var(--red);background:var(--negative);border-color:#9f5351}
+    & #photoType button[aria-pressed=true] {background:var(--tint);color:#e1d8ff;border-color:var(--violet)}
+    & progress {background:var(--edge)}
+    & progress::-webkit-progress-bar {background:var(--edge)}
+  }
+}

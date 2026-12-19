@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>尺方 · 场景提案</title><link rel="stylesheet" href="studio.css">
+<style>
+#empty26[hidden], #venuePanel:not([hidden])~#empty26, #resume26[hidden], body:has(#empty26:not([hidden])) #direct {display:none!important}
+@media(min-width:901px){#sceneArea:has(#empty26:not([hidden])){align-self:stretch}#empty26{position:sticky;top:22px}}
+#actions button:disabled{opacity:.48;cursor:default}
+@media(max-width:900px){#empty26{margin:18px 0}}
+</style></head>
+<body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
+<main class="wrap">
+<div class="line title noPrint"><div><div class="kicker">SPATIAL DESIGN　 /　26</div><h1>活动布置提案</h1></div><div class="buttons"><button id="new26">新建方案</button><button id="resume26" hidden>恢复上次方案</button><button id="erase26" hidden>清除已存方案</button></div></div>
+<div class="split"><aside class="card noPrint" id="side26">
+<div id="upload26">
+<input id="photo" type="file" tabindex="-1" aria-label="上传场地照片" accept="image/jpeg,image/png,image/webp">
+<button type="button" id="select26"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><rect x="2" y="5" width="24" height="19" rx="4"/><path d="M3 20l6-7 5 5 4-3 7 7M17 10h5m-2.5-2.5v5"/></svg><span><strong>上传场地照片</strong><small>横拍远墙和地面，或将照片拖到这里</small></span></button>
+<div class="buttons"><button id="usePhoto" type="button" hidden>重新校正照片</button><button id="forget" type="button">仅用尺寸规划</button></div>
+<div id="current26"></div><p id="imgStatus" role="status"></p></div><h2>场地与需求</h2><form id="form"><button class="primary make" type="submit">生成方案与报价 →</button>
+<label>活动名称<input id="title" placeholder="输入活动名称" maxlength="34" required></label>
+<div class="fields"><label>净宽 m<input id="w" type="number" min="8" max="60" step="0.1" required></label><label>进深 m<input id="h" type="number" min="10" max="60" step="0.1" required></label><label>净高 m<input id="z" type="number" min="3" max="20" step="0.1" required></label><label>预计人数<input id="n" type="number" min="1" max="5000" step="1" required></label></div>
+<div id="seatPanel26">
+<div class="fields">
+<label>座位安排<select id="seatMode"><option value="auto">自动排座</option><option value="fixed">指定排座</option><option value="none">仅站席</option></select></label>
+<label>座位数<input id="seatCount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="跟随人数"></label>
+</div>
+<p class="note" id="seatHint" aria-live="polite"></p>
+<div id="seatSpace26">
+<div class="fields">
+<label>座椅间距<select id="seatSpacing"><option value="wide">宽松</option><option value="standard">标准</option><option value="manual">自定义</option></select></label>
+<button id="reflow26" type="submit">重新排座</button>
+</div>
+<div class="fields" id="seatMetrics26" hidden>
+<label>排距 m<input type="number" id="rowPitch" step="0.01" min="1" max="3" inputmode="decimal"></label>
+<label>椅间净距 m<input type="number" id="chairGap" step="0.01" min="0.08" max="1.2" inputmode="decimal"></label>
+<label>中间过道 m<input type="number" id="aisleWidth" step="0.01" min="1.2" max="4" inputmode="decimal"></label>
+<small>排距从前排椅背量到后排椅背。</small>
+</div>
+<p class="note" id="seatPitch26"></p>
+</div>
+</div>
+<label>活动需求<textarea id="brief" placeholder="填写活动类型、需要的点位、风格及限制" required maxlength="240" rows="3"></textarea></label>
+<label>视觉风格<select id="theme"><option value="auto">按需求推荐</option><option value="0">松石与香槟</option><option value="1">海蓝与冰川</option><option value="2">陶土与杏金</option></select></label>
+<details id="layout"><summary>点位、入口与避让</summary>
+<p class="note">默认识别「不要舞台」「不设签到台」「科技展览」等关键词，可在此逐项覆盖。</p>
+<div class="fields" id="choices"></div>
+<label>主入口<select id="entry"><option value="auto">按需求推荐，默认下侧</option><option value="bottom">下侧居中</option><option value="left">左侧偏下</option><option value="right">右侧偏下</option></select></label>
+<label>额外禁布区<select id="obstacle"><option value="auto">按需求识别中央立柱</option><option value="none">不额外添加</option><option value="center">中央立柱，预留 1 m × 1 m</option><option value="manual">手动输入矩形区域</option></select></label>
+<div class="fields" id="bounds" hidden><label>左边距 m<input type="number" id="bx" min="0" max="60" step="0.01"></label><label>上边距 m<input type="number" id="by" min="0" max="60" step="0.01"></label><label>宽度 m<input type="number" id="bw" min="0.1" max="60" step="0.01"></label><label>纵深 m<input type="number" id="bd" min="0.1" max="60" step="0.01"></label></div>
+<label>设计师补充说明<textarea id="comment" rows="2" maxlength="300" placeholder="可选，随提案导出"></textarea></label>
+</details>
+<details id="assets"><summary>平面图与禁布区</summary><label>平面图（裁至净场边界）<input id="plan" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<p class="note">底图按净尺寸铺满矩形场地。用分离的纯红实心矩形标注禁布区，最多 48 处。建议用 PNG，每块至少 5 × 5 像素，留白分隔，勿用红字或空心框。底图红区与手动禁布区共同生效。请核对识别数量及入口。导出件包含参考照片和底图。</p><button type="button" id="clearPlan">移除平面图</button></details>
+<details><summary>材料单价与税率</summary><div class="fields" id="prices"></div></details>
+<button class="primary" style="width:100%">生成方案与报价 →</button><div class="note" role="status" id="msg"></div>
+</form></aside>
+<div id="sceneArea"><section id="venuePanel" class="noPrint" hidden>
+<div class="line"><h2 id="assessTitle">照片校正</h2><button type="button" id="cancelPhoto">撤销换图</button></div>
+<p id="analysisText" class="notice" role="status"></p>
+<div id="planControls">
+<div class="line"><nav class="modepick"><button id="wallMode" type="button" aria-pressed="true">校准远墙</button><button id="maskMode" type="button" aria-pressed="false">框选保护区</button></nav><button id="wallReset" type="button">恢复识别位置</button></div>
+<p id="boardTip">蓝框应贴合远墙四边。拖动四角可校正，也可在照片上重新拉框。</p>
+<div id="board26"><canvas id="alignCanvas" aria-label="照片定位画布，蓝框标出远墙，橙框标出原图保留区"></canvas></div>
+<div id="protectionList"></div>
+<label class="source26"><input type="checkbox" id="aiSource26">这张场地底图由 AI 生成，合成效果图需保留标识</label>
+<details id="precise"><summary>精确调整边界与拍摄高度</summary>
+<div id="wallNums"></div>
+<label>镜头离地高度（米）<input id="photoEye" type="number" min="0.5" max="4" step="0.05" value="1.75"></label>
+<p>边界以照片左上角为原点，按图片宽高百分比填写。净尺寸需以实测值为准。</p></details>
+<p id="proof26"></p>
+<p>橙框保护门窗、立柱等原图区域。靠后墙并接地的保护区会在点位图中预留空间，前景遮挡还需按实测坐标设置禁布区。</p>
+<label id="confirmFrame" hidden><input type="checkbox" id="confirmVenue">已人工核实场地，调整蓝框并确认远墙位置</label>
+</div>
+<div id="calibrateFooter"><button id="replacePhoto" type="button">换一张照片</button><button id="visionButton" type="button" hidden>AI 复核场地</button><button type="button" class="primary" id="placePhoto">按照片生成方案 →</button></div>
+<p class="note" id="where26"></p>
+</section>
+<div id="screen26" role="status" class="noPrint" hidden></div><section id="empty26" class="card noPrint">
+<div class="kicker">场地规划　 /　新建项目</div>
+<h2 style="font-size:26px;margin:14px 0">从场地照片或实测尺寸开始</h2>
+<p class="note">上传空场图以核对远墙及保护区。若只做平面规划，可以直接填写场地尺寸。</p>
+<div style="margin:24px 0">
+<svg viewBox="0 0 720 232" style="display:block;width:100%" aria-hidden="true">
+<defs><pattern id="g26" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#cac6e8" stroke-width="1"/></pattern></defs>
+<rect width="720" height="232" rx="14" fill="#efedfb"/><rect width="720" height="232" rx="14" fill="url(#g26)"/>
+<g fill="none" stroke="#5a43ab" stroke-width="2" stroke-linejoin="round">
+<path d="M160 115L344 37L563 112L375 196Z" fill="#fff"/>
+<path d="M160 115V73L344 3V37L563 112V71L344 3M160 73L375 151L563 71M375 151V196" stroke-dasharray="5 6"/>
+<path d="M160 115L344 37L563 112L375 196Z"/>
+<path d="M252 77L305 55L390 85L337 108Z" fill="#dbd1fa"/>
+<path d="M354 138L426 107L470 122L400 154Z" fill="#c0eddb"/>
+<path d="M145 127L362 208M387 207L575 125" stroke-width="1"/>
+</g></svg></div>
+<b>方案生成后，可查看布置效果、点位图和物料报价。</b>
+<p class="note">报价单带有材料价格，施工交接单只保留点位和参考图。</p>
+</section><div id="out"></div></div></div><dialog id="remote26" class="noPrint"></dialog><footer>生成后在本机保存方案与工作图 · 原始相片请另行备份 · 默认单价仅供估算，报价前请核实，施工前按实际条件复核</footer>
+</main>
+</body></html>

@@ -1,0 +1,1746 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尺方 · 印前输出</title>
+<style>
+#list .item{grid-template-columns:84px minmax(0,1fr) auto;gap:12px}
+#list .thumb{width:84px;height:96px;padding:0;cursor:zoom-in;background:#f3f2f9;color:#5c5075;border:1px solid #eae7f2;box-shadow:none;font-size:12px}
+#list .thumb[aria-disabled=true]{cursor:default}
+#list .thumb img,#list .thumb svg,#proof img,#proof svg{width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:cover}
+#list .thumb .paper{display:block;overflow:hidden;box-shadow:0 1px 4px #25124220}
+#list h3{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#list .item .badge{margin-left:0}
+#list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.7fr)}
+#list .item .spec input[aria-invalid=true]{border-color:#dc6827;background:#fff7ef;color:#943304}
+#list .hint{font-size:12px;margin-top:6px;color:#675e78}
+#list .hint.issue,#feedback.bad{color:#923811}
+#list .download{line-height:1.45;min-width:84px}
+#list .item .spec input{font-variant-numeric:tabular-nums}
+#feedback:empty{display:none}
+#feedback{padding:10px 12px;border-radius:8px;background:#f3f2fd;font-size:13px;white-space:pre-line}
+#feedback.bad{background:#fff1df}
+#progress{width:100%;height:8px}
+#proof{padding:20px;width:min(94vw,720px);color:#231848}
+#proof .desk{display:grid;place-items:center;overflow:hidden;border:1px solid #e5e2ef;background-color:#f4f3fb;background-image:radial-gradient(#dddbe7 .8px,transparent .8px);background-size:12px 12px;border-radius:9px;margin-block:14px;height:min(57dvh,690px)}
+#proof .sheet{position:relative;overflow:hidden;box-shadow:0 3px 9px #1a123233}
+#proof .desk:not(.clean) .sheet.print .ink:after{content:'';position:absolute;inset:var(--by) var(--bx);outline:1px dashed #ff4155;box-shadow:0 0 0 100vw #ffffff50,inset 0 0 0 1px #fff9}
+#proof h2{overflow-wrap:anywhere;max-width:75%}
+#proof .note{margin-top:8px;overflow-wrap:anywhere}
+#proof .line label{display:flex;gap:6px;align-items:center}
+#proof .line input{width:auto;margin:0}
+#origin{font-weight:600;color:#5936ca}
+#bottomBar{padding-top:14px;border-top:1px solid #e8e7f0}
+#summary29{font-size:13px;color:#504169}
+#meta29{gap:7px}
+#meta29 small{display:block}
+#meta29 p{font-size:12px}
+#sheet,#art{padding:7px 8px;min-height:42px}
+@media(max-width:1020px){
+ #list .item{gap:9px;grid-template-columns:68px minmax(0,1fr) auto}
+ #list .thumb{width:68px}
+}
+@media(max-width:650px){
+ #list .item{grid-template-columns:68px minmax(0,1fr);gap:10px}
+ #list .item .thumb{grid-column:1;align-self:start;margin-top:30px}
+ #list .item .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list .item .spec label:last-child{grid-column:1/-1}
+ #list .item .spec label:nth-child(3){grid-column:1/-1}
+ #list .item .spec input{padding:6px 8px;font-size:16px}
+ #list .download,#bottomBar button{width:100%;min-height:43px}
+ #proof{padding:14px}
+ #proof .line label{min-height:40px}
+}
+@media(min-width:415px) and (max-width:650px){
+ #list .item .spec{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #list .item .spec label:nth-child(3){grid-column:auto}
+}
+#collection{margin:0 0 20px;background:#f0eee9;border:1px solid #e5e1dc;border-radius:13px;padding:14px 18px 16px}
+#collection[hidden],#paging[hidden]{display:none}
+#collection .line{gap:6px;padding:0 3px 9px}
+#galleryName{font-size:14px;letter-spacing:.06em;color:#352f2a}
+#galleryInfo{color:#655951;font-size:12px}
+#rack{display:grid;grid-template-columns:repeat(var(--columns29,10),minmax(0,1fr));gap:8px}
+#rack button{padding:5px;border:none;box-shadow:none;background:transparent;display:block;color:#39332e;cursor:zoom-in;min-width:0}
+#rack button:hover{background:#fff9}
+#rack button>span{width:100%;aspect-ratio:1;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%}
+#rack .folio{display:block;box-shadow:1px 4px 8px #38201025;overflow:hidden;transition:transform .2s}
+#rack button:hover .folio{transform:translateY(-3px)}
+#rack img{display:block;width:100%;height:100%;object-fit:cover}
+#rack b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:8px;font-size:12px;font-weight:500}
+#paging{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px}
+#position{font-size:13px;font-variant-numeric:tabular-nums}
+#proof{width:min(95vw,885px);max-height:94dvh;overflow:auto}
+#proof .desk{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+@media(min-width:1021px){#list .item{grid-template-columns:116px minmax(0,1fr) auto}#list .thumb{width:116px;height:131px}}
+@media(max-width:940px){#rack{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:650px){
+#collection{padding:12px 8px 6px;margin-bottom:14px}
+#rack{display:flex;gap:6px;scroll-snap-type:x mandatory;overflow-x:auto;padding:3px 0 7px;scrollbar-width:thin}
+#rack button{flex:0 0 27%;scroll-snap-align:start;padding:3px}
+#rack b{font-size:11px}
+#proof .desk{height:46dvh}
+#proof h2{font-size:15px}}
+#actions,#switchProof{display:flex;gap:2px;padding:3px;background:#eeedf5;border-radius:10px;width:auto}
+#actions button,#switchProof button{background:none;color:#625b73;box-shadow:none;border:none;padding:6px 16px;min-height:33px}
+#actions button[aria-pressed=true],#switchProof button[aria-pressed=true]{color:#4a29b6;background:white;box-shadow:0 1px 5px #1f103c16}
+#actions button:hover,#switchProof button:hover{color:#4a29b6}
+#description{font-size:14px;margin-top:5px;color:#57536a}
+#orderPane{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;align-items:start}
+#orderPane>div{min-width:0;margin-top:0}
+#orderPane h3{display:flex;gap:7px;align-items:center;margin-bottom:6px;font-size:15px}
+#orderPane h3 b{font-size:12px;color:#5936ca}
+#orderPane p{margin-block:7px}
+#orderPane input{background:#f7f6fb;margin-top:5px;border-color:#dad6ed}
+#orderPane .template{font-size:12px;min-height:30px;padding:4px 7px;margin-left:auto;color:#5430c6}
+#orderPane #art:disabled{opacity:.53}
+#orderPane #orderHelp{background:#f5f4fb;border-radius:10px;padding:12px 15px}
+#orderPane #orderHelp p{margin-bottom:0}
+#feedback:not(:empty),#progress{margin-bottom:14px}
+#explain{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:28px;align-items:center;padding:22px 28px}
+#explain .visual{min-height:208px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:13px;background:#f3f2f8;background-image:radial-gradient(#dcdae8 .7px,transparent .7px);background-size:10px 10px;border-radius:10px;border:0;width:100%;cursor:zoom-in;padding:14px}
+#explain .visual:hover{box-shadow:inset 0 0 0 1px #a995ec}
+#explain .visual>span{min-width:0;display:block}
+#explain .visual strong{display:block;color:#49425e;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600}
+#explain .visual .arrow{color:#6140c7;font-size:24px;font-weight:400;line-height:1}
+#explain .visual .board{display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%;height:168px;margin-bottom:12px}
+#explain .cardNote{margin:0}
+#explain .cardNote h2{font-size:20px;margin-block:4px 10px;overflow-wrap:anywhere}
+#explain .cardNote p{font-size:13px;color:#574d69;line-height:1.65;margin-bottom:4px}
+#explain .cardNote .buttons{margin-top:13px}
+#explain .cardNote #stageName{color:#5a38c7;font-size:12px}
+#explain .cardNote .warn{display:block;width:fit-content;margin-top:8px}
+#explain .sheet,.sheet.print{position:relative;display:block;overflow:hidden;box-shadow:1px 3px 8px #34204d24;background:white}
+.sheet img{display:block;width:100%;height:100%;object-fit:cover}
+.sheet .ink{display:block;position:absolute;overflow:hidden}
+.sheet.print>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#proof .desk{height:min(50dvh,620px);margin-block:10px}
+#proofHead{margin-top:10px}
+#proofSpec{line-height:1.55}
+#proof #paging{margin:0;gap:10px}
+#proof #position{font-size:12px}
+#proof .proofActions{margin-top:15px}
+#proof .proofActions label{font-size:12px}
+#proof .proofActions button{max-width:100%;overflow-wrap:anywhere}
+#list .hint{overflow-wrap:anywhere}
+#meta29 h2{display:inline-flex;align-items:center;gap:10px}
+#meta29 #count{font-size:14px;color:#655876;font-weight:500}
+#checks{margin-bottom:2px}
+#requirements .note{max-width:90ch}
+#requirements{background:white;margin:12px 0;border:1px solid #e4e2ea;padding:14px}
+button:disabled{cursor:not-allowed}
+@media(min-width:901px){#list .item .spec{column-gap:14px}#list .item{gap:22px}}
+@media(max-width:900px){
+#orderPane{grid-template-columns:1fr 1fr;gap:14px}
+#orderPane #orderHelp{grid-column:1/-1}
+#explain{grid-template-columns:minmax(0,1fr) minmax(225px,35%);gap:15px;padding:14px}
+#explain .visual{gap:5px}
+#explain .visual .board{height:129px}
+#explain .cardNote h2{font-size:17px}
+#explain .cardNote .buttons>button{font-size:12px;padding:7px 9px}
+}
+@media(max-width:720px){
+#explain{display:block}
+#explain .visual{min-height:0;padding:10px 8px}
+#explain .visual .board{height:clamp(84px,23vw,144px);margin-bottom:7px}
+#explain .visual strong{font-size:11px}
+#explain .visual .arrow{font-size:18px}
+#explain .cardNote{margin-top:12px}
+#explain .cardNote h2{display:inline;font-size:15px;margin:0 0 0 7px}
+#explain .cardNote #stageName{font-size:12px}
+#explain .cardNote p{font-size:12px;margin:4px 0}
+#explain .cardNote .buttons{display:flex;gap:8px;margin-top:10px}
+#explain .cardNote .buttons button{flex:1}
+#orderPane{grid-template-columns:1fr;gap:15px}
+#orderPane h3{margin-bottom:2px}
+#orderPane p{margin-block:3px}
+#orderPane input{font-size:13px}
+#orderPane #orderHelp{padding:10px}
+#proof .desk{height:39dvh}
+#proof #paging{width:100%;justify-content:space-between}
+#proof .proofActions{gap:4px;margin-top:7px}
+#proof .proofActions button,#switchProof{width:100%}
+#switchProof button{flex:1}
+#proof .proofActions label{min-height:26px}
+#proof h2{font-size:15px}
+#actions button{font-size:12px;padding:6px 10px}
+header>.wrap{min-height:55px;padding:8px 14px}
+#description{font-size:13px;margin-top:8px}
+#docTitle{font-size:22px}
+#head29{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+#description{grid-column:1/-1}
+#head29 #all{padding:5px 9px;font-size:12px}
+#meta29 p{font-size:11px}
+}
+@media(max-width:385px){#head29 #all{font-size:11px}#docTitle{font-size:18px}#actions button{padding-inline:8px}}
+#explain #pixel29{color:#4b338e;font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:6px}
+#explain .cardNote .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#explain .cardNote .buttons button{font-size:13px;padding:7px 4px;line-height:1.4}
+#proof .desk{cursor:zoom-in}
+#proof .proofActions{display:grid;grid-template-columns:1fr auto auto auto;gap:7px}
+#proof #trimLabel{padding:4px 0}
+#proof .proofActions button{align-self:stretch;line-height:1.35}
+#proof .printTip29{font-size:12px;color:#63597a}
+#proof #inspect29{border-color:#c2b6ef;color:#4a29b6}
+@media(max-width:900px){
+ #proof .proofActions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #proof .proofActions label{grid-column:1/-1}
+ #proof .proofActions button{font-size:12px;padding:6px 3px}
+}
+@media(max-width:720px){
+ #actions{gap:0;max-width:100%}
+ #actions button{padding:6px 7px}
+ #explain .cardNote .buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #explain .cardNote .buttons button{font-size:12px}
+}
+@media(max-width:480px){
+ #explain .cardNote .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #actions button{padding:6px}
+
+}
+#orderCount{padding:0 10px;font-weight:600;font-size:13px}
+#actions #newOrder{border-left:1px solid var(--line,#d7d1e3);border-radius:0}
+#actions #newOrder:disabled{opacity:.55}
+#orderPane input::file-selector-button{cursor:pointer;border:0;background:#eae5ff;color:#44259e;padding:6px 10px;border-radius:6px;margin-right:8px;font-weight:600}
+#orderPane input:disabled::file-selector-button{cursor:not-allowed}
+#orderPane input:enabled:hover{border-color:#8f76e0}
+#sheetNote,#list .hint,#origin,#feedback{overflow-wrap:anywhere}
+#emptyOrder h2{font-size:17px}
+#emptyOrder dl{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr 1.35fr;gap:12px;margin:15px 0 9px}
+#emptyOrder dl div{border-left:2px solid #b0a0e1;padding:2px 12px}
+#emptyOrder dt{font-size:15px;font-weight:600}
+#emptyOrder dd{margin:6px 0 0;font-size:13px;color:var(--muted,#675e78)}
+#emptyOrder p{margin:12px 0 0}
+#list button.download:disabled{opacity:.56}
+@media(max-width:800px){#emptyOrder dl{grid-template-columns:1fr 1fr}#emptyOrder dl div:first-child{grid-column:1/-1}}
+@media(max-width:550px){#actions{flex-basis:100%;justify-content:space-between}#actions #newOrder{flex:none}#emptyOrder dl div{padding-inline:8px}}
+</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><style>*{box-sizing:border-box}body{margin:0;font:14px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;background:#f4f5ef;color:#15372e;font-variant-numeric:tabular-nums}button,input,select,textarea,.btn{color:inherit;font:inherit;border:1px solid #d8e0d7;max-width:100%;border-radius:9px;background:white;padding:8px 12px}input,textarea,select{width:100%;min-width:0}input[type=file]{font-size:12px}button,.btn{cursor:pointer;display:inline-block;transition:.18s;font-weight:600}button:hover,.btn:hover{background:#edf4e7;border-color:#94a792}button:active{transform:scale(.97)}button:disabled{cursor:wait;opacity:.58}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #3d826a;outline-offset:2px}.primary{background:#14543f;color:white;border-color:#14543f}.primary:hover{background:#0c362b}.line,.buttons,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#fff;border-bottom:1px solid #dde3d9}.wrap{max-width:1300px;margin:auto;padding:0 4vw}header .wrap{padding-top:14px;padding-bottom:14px}.logo{font-size:21px;font-weight:800;letter-spacing:3px}.logo:before{content:'◩';display:inline-block;line-height:30px;text-align:center;background:#114835;color:#dbfa95;font-size:22px;letter-spacing:0;width:32px;height:32px;border-radius:9px;margin-right:9px}.badge{color:#146346;background:#e2f0df;padding:4px 9px;font-size:12px;border-radius:20px}.warn{background:#fcebd7;color:#96451d}.sub,small,.note{color:#61746a}.note{font-size:13px}small{font-size:12px}.kicker{font-weight:700;letter-spacing:2px;font-size:11px;color:#63806c}.title{margin:24px 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,33px);line-height:1.5}h2{font-size:18px}h3{font-size:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.split{display:grid;grid-template-columns:minmax(280px,30%) minmax(0,1fr);gap:16px;align-items:start}.card{background:white;border:1px solid #dfe5dc;border-radius:18px;padding:20px;margin-bottom:16px;min-width:0;box-shadow:0 2px 4px #11361f03;overflow-wrap:anywhere}.card>*+*{margin-top:12px}.hero{color:#fff;background:radial-gradient(ellipse at 90% 110%,#25654e,transparent 56%),#103f33;padding:22px 25px;border-radius:17px;margin-bottom:17px}.hero b{display:block;font-size:clamp(23px,2.5vw,32px);color:#dbf7a0;line-height:1.35}.hero small{color:#d0e4d9}.hero .stat{min-width:80px}.fields{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}label{display:block;font-size:13px}label input,label select,label textarea{margin-top:4px}summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{border-bottom:1px solid #e7ece4;text-align:left;padding:11px 8px}th{font-weight:500;color:#617469;background:#f6f8f4}td input{min-width:84px;padding:6px 8px}footer{margin:16px 0 30px;color:#5e7669;font-size:12px}img,svg{display:block;max-width:100%}a{color:inherit;text-decoration:none}textarea{resize:vertical}hr{border:0;border-top:1px solid #e4e9e1}form>*+*{margin-top:12px}.section{margin-bottom:12px}.inline{padding:6px 10px;font-size:13px}.bad{color:#a73e16}.hidden,[hidden]{display:none!important}
+@media(max-width:900px){.wrap{padding-left:16px;padding-right:16px}.split{grid-template-columns:1fr}.card{padding:16px}.hero{padding:18px}.title{margin:18px 0 14px}}@media(max-width:630px){.grid{grid-template-columns:1fr}.hero{gap:12px}.card{padding:14px}.buttons{gap:6px}.buttons>*{font-size:13px;padding:8px 10px}.line{gap:9px}.logo{font-size:18px}.note{font-size:12px}.title .buttons{width:100%}input,textarea,select{font-size:16px}.hero .stat{min-width:64px}}
+@media print{body{background:white;color:black;font-size:12px}header,.noPrint,button,footer{display:none!important}.wrap{padding:0}.split{display:block}.card{padding:10px;border:0;break-inside:avoid}.hero{background:white;color:black;border:1px solid #ddd;padding:10px}.hero b,.hero small{color:black}.scroll{overflow:visible}th,td{font-size:11px;padding:6px}.grid{grid-template-columns:1fr 1fr}svg{max-height:280px}*{print-color-adjust:exact}}
+.item{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #e5eae3}.item:last-child{border:0}.thumb{background:#eff2ed;display:grid;place-items:center;height:90px;border-radius:8px;overflow:hidden}.thumb svg,.thumb img{max-width:70px;max-height:82px;object-fit:cover}.item h3{margin-bottom:7px}.spec{display:grid;grid-template-columns:repeat(3,minmax(54px,1fr)) minmax(85px,1.5fr);gap:5px}.spec input{padding:5px 6px;font-size:13px}.item .badge{margin-left:6px}.item label{font-size:12px}@media(max-width:650px){.item{grid-template-columns:65px 1fr;gap:8px}.spec{grid-template-columns:1fr 1fr}.item button{grid-column:1/-1}.thumb{height:100px}.thumb svg,.thumb img{max-width:60px}.item .badge{display:inline-block}}
+.meter{height:6px;border-radius:5px;background:#ffffff33;margin-top:18px;overflow:hidden}#bar{height:100%;background:#dafa96;transition:width .3s}.pair img{width:100%;height:clamp(110px,13vw,180px);object-fit:contain;cursor:zoom-in}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair>div{background:#eff2eb;border-radius:10px;overflow:hidden}.pair p{font-size:12px;text-align:center;padding:6px}.placeholder{height:clamp(110px,13vw,180px);display:grid;place-items:center;color:#687e70}.site{margin-bottom:0}.site .buttons>*{flex:1;text-align:center;min-width:92px}.site details button{margin:5px 5px 0 0}dialog{max-width:94vw;border:0;border-radius:14px}dialog img{margin-top:8px;max-height:75vh}dialog::backdrop{background:#102820aa}#tabs button{font-size:13px;padding:6px 12px}
+.scene svg{width:100%;border-radius:12px}.scene h2{font-size:clamp(18px,2vw,24px)}.scene .photo{max-height:280px;margin:auto;border-radius:10px}.scene .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.legend div{background:#f4f6f2;padding:8px;border-radius:8px}.scene .line{gap:8px}.metrics{font-size:14px;font-weight:bold;text-align:right}.scene p{line-height:1.7}
+
+@media screen{
+:root{--violet:#5836c8;--ink:#1c1932;--line:#e4e2ea;--muted:#655f78}
+html{scroll-padding:20px}body{background:#f5f5f9;color:var(--ink);font-family:"Segoe UI","Microsoft Yahei",sans-serif;accent-color:var(--violet)}
+.wrap{max-width:1390px;padding-inline:4.6vw}header{background:#fff;border:0;border-bottom:1px solid var(--line);position:static;box-shadow:none}header>.wrap{min-height:68px;padding-block:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header .buttons{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.job{font-size:16px;display:flex;gap:10px;align-items:center}.job:before{content:attr(data-n);font:700 13px/30px "Segoe UI";text-align:center;border-radius:8px;background:#eeebfc;color:#5835d2;width:32px}
+h1,.intro #name{font-size:clamp(22px,2.4vw,31px);letter-spacing:-.045em;color:var(--ink);font-weight:700;overflow-wrap:anywhere}h2{letter-spacing:-.025em}.kicker,.tag{color:#674bc7;letter-spacing:.14em;font-size:10px}
+.card,.box{border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 6px #19134003}
+button,input,select,textarea{font-family:inherit;border:1px solid #dad8e5;border-radius:8px}button{font-size:13px;min-height:37px;padding:7px 13px;box-shadow:0 1px 2px #21104206;transition:.16s;color:#302947}button:hover{background:#f4f1ff;border-color:#a79dd3}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #8266ed;outline-offset:2px}
+button.primary,button.dark,#demo{background:#5936ca;color:#fff;border:1px solid #5936ca;box-shadow:0 2px 5px #240b821c}button.primary:hover,button.dark:hover,#demo:hover{background:#412197}#demo{background:#f0ebff;border-color:#efebfc;color:#4f28b2}#demo:hover{color:white}
+.hero,.scene .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse farthest-corner at 98% -70%,#8057e3,transparent 68%),#231848;border-radius:14px;padding:21px 26px;color:white}.hero:before{content:'';position:absolute;z-index:-1;right:-3%;top:-150%;width:55%;height:380%;transform:rotate(22deg);background:repeating-radial-gradient(ellipse at 60% 90%,transparent 0 13px,#c8b7ff30 14px,transparent 15px)}.hero>svg{display:none}.hero b,.hero #total{color:white}.hero small,.hero #upper{color:#e3ddfc}.hero #total{font-size:clamp(30px,3vw,44px)}.hero .meter #bar{background:#c6fc8d}
+.line.title{margin-block:22px 17px}small,.note,footer,.guide{color:var(--muted)}.scene .legend div,.route26{background:#f5f4fa;padding:12px;border-radius:8px}.route26{line-height:1.94}.scene .hero{padding:15px 22px;margin-bottom:0}.scene .hero b{font-size:clamp(21px,2vw,29px)}
+.scene>svg{background:#f1f0f6}.scene h2{font-size:21px}.scene .badge,.item .badge:not(.warn){background:#efebff;color:#5836c8}.scene>svg:first-of-type{margin-top:14px}
+.scene table{font-size:13px}th{background:#f5f4fa;color:#514a6b}.split{grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:20px}.hero .stat small{font-size:13px}
+details{background:#f6f5fa;padding:11px 13px;border-radius:8px}summary{font-size:13px;color:#484060}details[open] summary{margin-bottom:10px}details .note{margin-block:8px}.make{display:none}.site h2{font-size:17px}.pair>div{background:#f4f4f8}.pair p{font-weight:600;color:#4a4363}
+#announce:not(:empty){background:#e6f6eb;color:#105635;padding:12px;border-radius:8px;margin-bottom:14px}#checks{background:#e7f6ec;color:#0f6041;padding:9px 14px;border-radius:8px;font-size:13px}#checks.blocked{color:#913714;background:#fff0de}
+#editor{margin-block:14px}#editor label{margin-bottom:10px}.grid.record .area{font-size:12px}.grid.record strong{white-space:normal;overflow-wrap:anywhere}
+#cfbar{background:linear-gradient(101deg,#211545,#41238d 54%,#5333b1);color:white;padding:0;margin:0;line-height:1.45}
+#cfbar>.wrap{display:flex;align-items:center;gap:23px;min-height:61px}
+#cfbar button{background:none;border:0;color:#e6dffd;border-radius:7px;font-weight:500;padding:8px 13px;box-shadow:none;white-space:nowrap}
+#cfbar button:hover,#cfbar .on{background:#ffffff24;color:white}
+#cfbar #mark{padding:0;font-size:19px;display:flex;align-items:center;font-weight:700;letter-spacing:.05em;gap:10px;color:white}#cfbar #mark:before{content:'';width:22px;height:22px;background:linear-gradient(90deg,#d6ff9e 30%,transparent 30%),linear-gradient(180deg,#d6ff9e 30%,transparent 30%),linear-gradient(135deg,transparent 59%,white 59%);clip-path:polygon(0 0,100% 0,100% 30%,30% 30%,30% 100%,0 100%,0 0,100% 100%,56% 100%,56% 56%,100% 56%,100% 100%)}
+#cfbar nav{display:flex;gap:4px;align-items:center}#cfbar #hint{margin-left:auto;background:#ffffff16;border:1px solid #ffffff30}
+#find{font-size:13px;margin-left:auto;width:150px;background:#fff1;color:white;border:1px solid #ffffff38;font-weight:400;padding:7px 11px;}#find::placeholder{color:#e7defe}#cfbar #find+#hint{margin-left:0}
+#guidebox{color:var(--ink);width:min(93vw,465px);border:none;box-shadow:0 28px 120px #12102555;padding:26px;border-radius:18px}#guidebox h2{font-size:21px;margin-top:10px}#guidebox ol{padding-left:23px;line-height:1.7}#guidebox li{margin:10px 0}#guidebox li::marker{font-weight:bold;color:#5936ca}#guidebox button{width:100%}#guidebox::backdrop{background:#14083688;backdrop-filter:blur(4px)}
+#assistOut{white-space:pre-wrap;font-size:14px;margin:10px 0}#assistOut img{width:100%}#askAI{background:#eee8ff;color:#4c23ba}#pass{background:#f2eeff;color:#5323ad}
+@media(max-width:1030px){.wrap{padding-inline:20px}#cfbar>.wrap{gap:10px}#find{width:120px}#cfbar button{padding-inline:8px}}
+@media(max-width:900px){.split{display:flex;flex-direction:column;gap:0}.split>*{width:100%}.make{display:block;width:100%}.wrap{padding-inline:15px}#cfbar nav{order:4;flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}#cfbar>.wrap{flex-wrap:wrap;padding-block:8px;gap:5px}#cfbar #mark{font-size:17px}#cfbar #mark:before{width:19px;height:19px}#cfbar button{padding:6px 4px;font-size:12px}#cfbar #hint{padding-inline:10px}#find{width:122px}.title .buttons{width:auto}}
+@media(max-width:650px){header>.wrap{gap:9px;padding-block:12px}.job{font-size:15px}.job:before{line-height:26px;width:28px}header .buttons{width:100%;gap:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}header .buttons:has(>button:only-child){display:block;width:auto}header .buttons button{min-height:39px;padding:6px 7px;font-size:13px}.hero,.scene .hero{padding:15px 13px}.hero b,.scene .hero b{font-size:20px}.hero .stat{min-width:50px}.hero .stat small,.hero small{font-size:11px}.title,.line.title{margin-block:14px}.card,.box{padding:13px}.item{grid-template-columns:60px minmax(0,1fr)}.site .buttons button{min-height:42px;min-width:80px;padding:7px 5px}.site .pair img,.site .placeholder{height:110px}#tabs{gap:6px}#tabs button{font-size:12px;padding:5px 8px}.scene h2{font-size:18px}.bar .buttons button{font-size:12px}#cards{gap:12px}.grid.record .area:before{content:"计费量"}.hero #total{font-size:31px}#name{max-width:100%}.intro>div{min-width:0}.line.title h1{line-height:1.25}.spec input{font-size:16px}#cfbar>.wrap{padding-inline:12px}.hero.line:has(.stat){display:grid;grid-template-columns:repeat(2,1fr)}#counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:360px){#cfbar nav button{font-size:11px}.wrap{padding-inline:10px}.scene .hero b{font-size:17px}.hero #total{font-size:27px}.site .buttons button{min-width:75px}.job:before{display:none}}
+}
+@media print{#cfbar,#guidebox,#pass,#receive,#askAI,#helper{display:none!important}#out .scene{break-inside:auto;break-after:page}#out .scene:last-of-type{break-after:auto}#out .scene>svg{max-height:95mm}#out .scene>.photo{max-height:48mm}#out .scene p{font-size:11px}#out table{font-size:11px}#out td,#out th{padding:6px 4px}#out .scene h2{font-size:17px}.scroll{overflow:visible}}
+/* refinements */
+@media screen and (max-width:650px){
+header .buttons{display:flex;gap:5px}header .buttons button,.bar .buttons button{font-size:12px;padding-inline:8px;flex:1 0 auto;min-height:34px}#direct{margin:0;width:100%}.title .buttons:has(#direct){display:grid;grid-template-columns:1fr 1fr;width:100%}#direct{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr}
+body[data-job="28"] .section.note{font-size:11px;line-height:1.4}body[data-job="28"] .hero{margin-bottom:11px;padding:11px 13px}.hero .meter{margin-top:10px}
+.site .pair img,.site .placeholder{height:94px}.site>*+*{margin-top:9px}#tabs{gap:4px}#tabs button{font-size:12px;padding:5px 6px}
+body[data-job="28"] .title h1{font-size:19px}body[data-job="28"] .title .buttons button{padding:6px 10px;font-size:12px}#saved{font-size:11px}
+body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.record .area{overflow-wrap:anywhere}
+}
+@media screen and (min-width:651px){#direct{gap:6px}#direct button{border:0;background:transparent;color:#5635b3;padding-inline:9px}}
+@media screen and (max-width:900px){.mobileFold{padding:0;background:white}.mobileFold summary{color:#4e34a8}.mobileFold[open]{padding-bottom:14px}}
+@media print{#cfbar,#guidebox,#pass,#receive,#askAI,#helper{display:none!important}}
+
+#guidebox{max-height:89vh;overflow-y:auto}#assistOut{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}#assistOut button,#guidebox button{margin-top:8px}#assistOut img{max-width:100%;height:auto}
+@media screen and (max-width:650px){#guidebox{padding:18px}#guidebox input,#guidebox textarea{font-size:16px}#cfbar button{touch-action:manipulation}}
+</style><style data-cf-appearance>/* The shared control and palette are used in the suite and by the LAN room.
+   All dark colors are screen-only. Exported proposals and print keep paper colors. */
+@media print { #cfAppearance { display:none!important } }
+@media screen {
+  :root:not([data-cf-theme=dark]) #cfAppearance .sun,
+  :root[data-cf-theme=dark] #cfAppearance .moon { display:none }
+  #home #cfAppearance, #cfbar #cfAppearance, .cfRoom #cfAppearance, .cfTest #cfAppearance {
+    display:inline-flex; flex:none; align-items:center; justify-content:center; gap:7px;
+    font:600 13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif; white-space:nowrap;
+    border-radius:10px; background:#f4f2fb; border:1px solid #e1ddef; color:#493394;
+    padding:8px 12px; min-height:40px; margin:0; cursor:pointer; touch-action:manipulation;
+  }
+  #cfAppearance svg { width:18px;height:18px;display:block }
+  #cfAppearance span { display:block; font:inherit;color:inherit;border:0;padding:0 }
+  #home #cfAppearance:hover,.cfRoom #cfAppearance:hover,.cfTest #cfAppearance:hover { background:#e8e1fc }
+  #cfbar #cfAppearance { background:#ffffff12;border:1px solid #ffffff36;color:white;min-height:38px;border-radius:7px }
+  #cfbar #cfAppearance:hover { background:#ffffff30 }
+  #cfbar #cfAppearance:focus-visible {outline:2px solid white;outline-offset:2px}
+  .cfTest .cfHeading {display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cfRoom #mode {margin-left:auto}
+  :root[data-cf-theme=dark] {
+    color-scheme:dark;
+    --base:#11121b; --panel:#1b1c29; --raised:#262738; --field:#151622; --line:#383a50; --edge:#51546d;
+    --ink:#f2f1fa; --text:var(--ink); --muted:#bdbdd1; --sub:var(--muted);
+    --violet:#bcaaff; --purple:var(--violet); --tint:#362e58; --solid:#6544d3; --hot:#7150db;
+    --green:#8ae5c1; --positive:#143b33; --amber:#ffcc89; --caution:#462f23; --red:#ffab9e; --negative:#462427;
+  }
+  :root[data-cf-theme=dark] body {background:var(--base);color:var(--ink);accent-color:var(--violet)}
+  :root[data-cf-theme=dark] :is(header,dialog) {background:var(--panel);color:var(--ink);border-color:var(--line)}
+  :root[data-cf-theme=dark] dialog::backdrop {background:#050512b8}
+  :root[data-cf-theme=dark] :focus-visible {outline-color:var(--violet)}
+  :root[data-cf-theme=dark] ::placeholder {color:#afb0c6;opacity:1}
+  :root[data-cf-theme=dark] :is(#home,.cfRoom,.cfTest) #cfAppearance {color:#dfd6ff;background:var(--raised);border-color:var(--edge)}
+  :root[data-cf-theme=dark] :is(#home,.cfRoom,.cfTest) #cfAppearance:hover {background:var(--tint);border-color:var(--violet)}
+  :root[data-cf-theme=dark] :is(input,textarea,select,button)::selection {color:white;background:#574195}
+}
+@media screen and (max-width:1030px){
+  #cfbar #cfAppearance {padding-inline:8px;gap:5px}
+}
+@media screen and (max-width:760px){
+  #home #cfAppearance,#cfbar #cfAppearance,.cfRoom #cfAppearance {padding:7px 9px;font-size:12px;gap:5px}
+  #cfbar #find {width:clamp(82px,30vw,122px);font-size:12px;padding-inline:8px}
+  #cfbar #cfAppearance {min-height:37px}
+}
+@media screen and (max-width:460px){
+  #home header div>span {display:none}
+  .cfRoom #mode {order:3;flex-basis:100%;font-size:12px}
+}
+@media screen and (max-width:360px){
+  #cfbar #cfAppearance {padding-inline:6px}
+  #cfbar #hint {padding-inline:7px}
+  #cfbar #mark {gap:5px}
+  #cfbar #find {width:82px}
+}
+
+/* Lobby and shared full-resolution viewer */
+@media screen {
+  :root[data-cf-theme=dark] {
+    --theme:var(--solid);
+    & #home header span {border-color:var(--line)}
+    & #headStatus,& #aiHint,& #hdBar span,& #posterSet span {color:var(--muted)}
+    & #home .cards button {background:var(--panel);border-color:var(--line)}
+    & #home .cards button:hover {background:#232433;border-color:#8e7cd7}
+    & #home .cards small,& #aiHint b,& #tryDesk {color:var(--violet)}
+    & #home .cards i,& #demo dd {border-color:var(--edge)}
+    & #home .cards svg {background:var(--tint);stroke:#c9baff}
+    & #home .cards button:nth-child(2) svg {background:var(--positive);stroke:var(--green)}
+    & #home .cards button:nth-child(3) svg {background:var(--caution);stroke:#ffb482}
+    & #home .cards button:nth-child(4) svg {background:#243553;stroke:#a5c7ff}
+    & #demo section button,& #kit,& #hdBar button {background:var(--tint);color:#d9ceff}
+    & #kit:hover,& #hdBar button:hover,& #demo section button:hover {background:#4a3c76}
+    & #hdBar #seeOrder {background:var(--solid);color:white}
+    & #home #seeOrder:hover,& #saveDemo:hover {background:var(--hot)}
+    & iframe {background:var(--base)}
+    & #cfHD {background:var(--panel);color:var(--ink)}
+    & #cfHD .hdName span,& #cfHD .hdInfo {color:var(--muted)}
+    & #cfHD button {background:var(--raised);color:var(--ink);border-color:var(--edge)}
+    & #cfHD button:hover {background:var(--tint);border-color:var(--violet)}
+    & #cfHD [data-hd=print] {background:var(--solid);color:white;border-color:var(--hot)}
+    & #cfHD [data-hd=print]:hover {background:var(--hot)}
+    & .cfTest article,& .cfTest figure {background:var(--panel);border-color:var(--line)}
+    & .cfTest small {color:var(--violet)}
+    & .cfTest a,& .cfTest #message {background:var(--tint);color:#e0d8ff}
+    & .cfTest #message[data-state=bad] {background:var(--negative);color:var(--red)}
+    & .cfTest #message[data-state=ok] {background:var(--positive);color:var(--green)}
+  }
+  /* Editor controls stay separate from the artwork and pricing/print exports. */
+  :root[data-cf-theme=dark] body[data-job] {
+    & #cfbar {background:linear-gradient(101deg,#21183b,#342063 56%,#462b93)}
+    & .card,& .box,& #guidebox,& #crewInfo,& #check28,& #ai28Dialog,& #proof,& #remote26,& #venuePanel,& #requirements {
+      background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:none
+    }
+    & dialog {box-shadow:0 24px 92px #0006}
+    & .job:before,& #pass,& #demo,& #askAI {background:var(--tint);color:#d7ccff;border-color:#594987}
+    & #pass:hover,& #demo:hover,& #askAI:hover {background:#493a76}
+    & .kicker,& .tag,& #guidebox li::marker,& summary,& .mobileFold summary {color:var(--violet)}
+    & .muted,& .sub,& .placeholder,& .note,& .guide,& footer {color:var(--muted)}
+    & button:where(:not(#cfbar *,#cfHD *)),& .btn {
+      background:var(--raised);color:var(--ink);border-color:var(--edge);box-shadow:none
+    }
+    & button:where(:not(#cfbar *,#cfHD *)):hover,& .btn:hover {background:var(--tint);border-color:var(--violet)}
+    & button.primary,& button.dark {background:var(--solid);color:#fff;border-color:#8164e8}
+    & button.primary:hover,& button.dark:hover {background:var(--hot)}
+    & input:where(:not(#find)),& textarea,& select {background:var(--field);border-color:var(--edge);color:var(--ink)}
+    & :is(input,textarea,select):focus {outline-color:var(--violet)}
+    & input[type=file]::file-selector-button {background:var(--raised);border:1px solid var(--edge);border-radius:6px;color:var(--ink);padding:4px 9px;margin-right:7px;cursor:pointer}
+    & details,& .pair>div,& .scene .legend div,& .route26,& #remote26 pre {background:var(--raised)}
+    & .pair p,& .scene .legend b,& .source26 {color:var(--ink)}
+    & th {background:var(--raised);color:#d8d8eb}
+    & td,& th,& .item,& hr {border-color:var(--line)}
+    & .badge,& .pill,& #announce:not(:empty),& #checks {background:var(--positive);color:var(--green)}
+    & .scene .badge,& .item .badge:not(.warn) {background:var(--tint);color:#d8ccff}
+    & .warn,& .scene .review26,& #checks.blocked {background:var(--caution);color:var(--amber)}
+    & .bad,& #saved.error,& #announce.error:not(:empty) {color:var(--red)}
+    & #saved.error,& #announce.error:not(:empty) {background:var(--negative)}
+    & #assistOut {color:#e5e0fa}
+  }
+  :root[data-cf-theme=dark] body[data-job="26"] {
+    & #direct button,& #proof26,& #seatPanel26 #seatHint,& #seatSpace26 #seatPitch26,& #current26,& #out .pointAlbum26 summary {color:#c9baff}
+    & #seatPanel26,& #venuePanel .modepick {background:var(--raised);border-color:var(--line)}
+    & #seatSpace26,& #out .pointAlbum26 {border-color:var(--edge)}
+    & #seatPanel26 #seatCount:disabled {color:var(--muted);background:#20202f}
+    & #seatSpace26 #reflow26 {background:var(--solid);border-color:#8164e8}
+    & #seatSpace26 #reflow26:hover {background:var(--hot)}
+    & #sitePass,& #venuePanel .notice {color:var(--green);background:var(--positive);border-color:#316958}
+    & #sitePass:hover {background:#1b4d43}
+    & #venuePanel p,& #out .hdBlock26 .detail26,& #out .pointTile26 small {color:var(--muted)}
+    & #venuePanel .problem,& #venuePanel[data-status=reject] .notice,& #venuePanel[data-status=review] .notice,
+    & #screen26,& #protectionList button {background:var(--caution);color:var(--amber);border-color:#945931}
+    & #confirmFrame {color:var(--amber)}
+    & #venuePanel .modepick button {background:transparent;color:var(--muted);border-color:transparent}
+    & #venuePanel button[aria-pressed=true] {background:var(--tint);color:#ded4ff;border-color:#9382d7}
+    & #select26 {background:#27233d;border-color:#8270b8;color:#d7caff}
+    & #select26:hover,& #select26.over {background:var(--tint);border-color:var(--violet)}
+    & #msg[data-error=yes] {color:var(--red)}
+    & #out .pointTile26 img {background:var(--field)}
+    & #bill26 td:nth-child(n+3):before {color:var(--muted)}
+  }
+  :root[data-cf-theme=dark] body[data-job="27"] {
+    & #name {background:transparent;border-color:transparent}
+    & #name:hover {border-color:var(--edge)}
+    & .head,& .tabs,& #toast.inline {background:var(--raised);color:var(--muted)}
+    & .tabs button {background:transparent;color:var(--muted)}
+    & .tabs button[aria-pressed=true],& #toast.inline #undo {background:#473974;color:#f3eeff}
+    & #files27 summary,& .flag button,& #rows .record .unit {color:#d4c5ff}
+    & #files27 .buttons button {background:var(--field)}
+    & #files27 .buttons button:hover,& #rows .record .unit:hover {background:var(--tint);color:var(--ink)}
+    & .grid,& .flag {border-color:var(--line)}
+    & .grid .area,& .grid label span,& .grid .area:before,& .grid strong:before {color:var(--muted)}
+    & .grid strong,& #rows .record .amount {color:var(--ink)}
+    & .grid .x {background:none;color:var(--muted)}
+    & .grid .x:hover {background:var(--negative);color:var(--red)}
+    & .record.changed {background:#2f2525}
+    & .grid.record:hover,& .grid.record:focus-within {background:#222333}
+    & .grid.record:hover input:not(.bad),& .grid.record:focus-within input:not(.bad) {background:var(--field);border-color:var(--edge)}
+    & .grid.record input.bad,& input.bad,& #storage27:not([hidden]) {background:var(--caution);border-color:#ce8a4c;color:var(--amber)}
+    & #check.fail {color:var(--amber)}
+    & #toast:not(.inline) {background:#302d4c;border:1px solid #716796}
+    & #undo {background:var(--tint);color:#e4dfff}
+  }
+  :root[data-cf-theme=dark] body[data-job="28"] {
+    & #cards .state2 .badge,& #taskList28 .list28 {background:var(--raised);color:var(--muted)}
+    & #taskList28 .s1 {background:var(--positive);color:var(--green)}
+    & #cards .state3 .badge,& #taskList28 .s3 {background:var(--negative);color:var(--red)}
+    & #cards .state3 .reason {color:var(--red)}
+    & #taskList28 .s4 {background:var(--caution);color:var(--amber)}
+    & #taskList28 .list28:hover {box-shadow:inset 0 0 0 1px currentColor}
+    & #checkSummary,& #ai28State,& #csv28Msg {color:var(--muted)}
+    & #ai28Progress {color:var(--violet)}
+    & .ai28Answer {background:var(--tint);border-color:var(--violet);color:#e3ddff}
+  }
+  :root[data-cf-theme=dark] body[data-job="29"] {
+    & #description,& #galleryInfo,& #list .hint,& #summary29,& #meta29 #count,& #proof .printTip29,& #explain .cardNote p {color:var(--muted)}
+    & #origin,& #orderPane h3 b,& #orderPane .template,& #proof #inspect29,& #explain .cardNote #stageName,& #explain #pixel29,& #explain .visual .arrow {color:#cbbcff}
+    & #actions,& #switchProof,& #orderPane #orderHelp,& #list .thumb,& #feedback {background:var(--raised);color:var(--muted);border-color:var(--line)}
+    & #actions button,& #switchProof button {background:none;color:var(--muted)}
+    & #actions button[aria-pressed=true],& #switchProof button[aria-pressed=true] {background:#473974;color:#f3eeff}
+    & #actions button:hover,& #switchProof button:hover {color:var(--ink)}
+    & #collection {background:#24222a;border-color:#423d46}
+    & #galleryName,& #rack button,& #explain .visual strong {color:var(--ink)}
+    & #rack button {background:transparent}
+    & #rack button:hover {background:#ffffff12}
+    & #explain .visual,& #proof .desk {background-color:#14151f;background-image:radial-gradient(#414358 .8px,transparent .8px);border-color:var(--line)}
+    & #orderPane input {background:var(--field);border-color:var(--edge)}
+    & #list .item .spec input[aria-invalid=true],& #feedback.bad {background:var(--negative);color:var(--red);border-color:#c47672}
+    & #list .hint.issue {color:var(--red)}
+    & #bottomBar {border-color:var(--line)}
+    & #proof .sheet,& #rack .folio,& #list .thumb .paper {background:white;color-scheme:light}
+  }
+}
+@media screen and (max-width:780px){
+  :root[data-cf-theme=dark] #bill26 tr {background:var(--raised)}
+  :root[data-cf-theme=dark] #bill26 td:first-child,:root[data-cf-theme=dark] #bill26 td:last-child {color:#d5c9ff}
+}
+@media screen and (min-width:761px){
+  :root[data-cf-theme=dark] body[data-job="27"] .grid.record input:not(.bad) {background:transparent;border-color:transparent}
+}
+
+#projectStorage{box-sizing:border-box;max-width:100%;padding:5px 5vw;background:#e8f5ee;color:#236245;text-align:center;font:500 12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
+[data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
+@media print{#projectStorage{display:none!important}}
+</style><script data-cf-appearance>/* A single local preference for the lobby, cached tool frames and standalone pages.
+   Keep the in-memory selection if browser storage is unavailable. */
+(() => {
+  const key = 'chifang.t05.appearance.1';
+  const root = document.documentElement;
+  let host, button, current = 'light';
+  try { if (window !== parent && parent.cfSuite) host = parent.cfAppearance; } catch {}
+  function render(value) {
+    current = value === 'dark' ? 'dark' : 'light';
+    root.dataset.cfTheme = current;
+    if (!button) return;
+    const next = current === 'dark' ? '浅色' : '深色';
+    button.lastElementChild.textContent = next;
+    button.title = '切换至' + next + '模式';
+    button.setAttribute('aria-label', button.title);
+  }
+  function update(value) {
+    render(value);
+    // The tool frames can already be loaded and hidden. Do not reload their projects.
+    if (window.cfSuite) for (const f of document.querySelectorAll('iframe')) {
+      try { f.contentWindow.cfAppearance?.render(current); } catch {}
+    }
+  }
+  function set(value) {
+    if (host) return host.set(value);
+    update(value);
+    try { localStorage.setItem(key, current); } catch {}
+  }
+  window.cfAppearance = { set, render, get: () => current };
+  try { render(host ? host.get() : localStorage.getItem(key)); } catch { render('light'); }
+  if (!host) window.addEventListener('storage', e => {
+    if (e.key === key || e.key === null) update(e.newValue);
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    const target = document.querySelector('#cfbar > .wrap, #home header > div, .cfRoom header > div, .cfTest > .cfHeading');
+    if (!target) return;
+    button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'cfAppearance';
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g></svg><span></span>';
+    button.onclick = () => set(current === 'dark' ? 'light' : 'dark');
+    target.append(button);
+    render(host ? host.get() : current);
+  }, { once: true });
+})();
+</script></head>
+<body data-job="29"><script>// One current project per workflow, shared by all local browser profiles.
+// Save requests are queued per page. A stale revision can never overwrite a newer one.
+(() => {
+ const source=location.protocol==='about:'?parent:window;
+ const enabled=source.location.hostname==='127.0.0.1'&&source.location.protocol==='http:'&&source.location.pathname!=='/single';
+ const job=document.body.dataset.job;
+ const url='/api/work/'+job;
+ const indicator=document.createElement('div');
+ indicator.id='projectStorage';
+ indicator.setAttribute('role','status');
+ indicator.className='noPrint';
+ document.body.prepend(indicator);
+ function status(message,error=false) {
+   indicator.textContent=message;
+   indicator.classList.toggle('error',error);
+ }
+ const refresh='项目库连接中断，请先导出修改，检查工作台服务后重新打开。';
+ async function request(msg,files=[]) {
+   const body=new Blob([JSON.stringify(msg),'\n',...files],{type:'application/octet-stream'});
+   const res=await fetch(url,{method:'POST',headers:{'X-Chifang':'workspace'},body,signal:AbortSignal.timeout(90000)}).catch(()=>{throw Error(refresh)});
+   if(!res.ok) {
+     const data=await res.json().catch(()=>({}));
+     const err=Error(data.error||refresh);err.status=res.status;throw err
+   }
+   return msg.op==='file'?res.blob():res.json()
+ }
+ let version=0,active=0,chain=Promise.resolve(),blocked='',lastError='';
+ function fail(e){
+   lastError=e.message||refresh;
+   if(e.status===409)blocked=lastError;
+   status('未保存 · '+lastError,true)
+ }
+ function idle(){
+   if(!active&&!lastError)status('本机项目库 · 已保存')
+ }
+ const api=window.cfDB={
+   enabled,
+   get version(){return version},
+   get dirty(){return !!active||!!lastError},
+   get pending(){return chain},
+   get message(){return lastError},
+   fail,
+   async read(){
+     if(!enabled)return null;
+     const result=await request({op:'read'});
+     version=result.version;lastError=blocked='';
+     status(version&&result.value?'本机项目库 · 已载入':'本机项目库 · 自动保存');
+     return result.value
+   },
+   async file(asset){
+     return request({op:'file',asset})
+   },
+   save(value,parts=[]){
+     if(!enabled)return Promise.resolve();
+     const snapshot=structuredClone(value);
+     active++;
+     status('正在保存至本机项目库…');
+     const action=async()=>{
+       if(blocked)throw Error(blocked);
+       const result=await request({op:'save',value:snapshot,version,
+         files:parts.map(({asset,file})=>({asset,size:file.size}))},parts.map(f=>f.file));
+       version=result.version;lastError=''
+     };
+     const job=chain.then(action);
+     chain=job.catch(fail).finally(()=>{active--;idle()});
+     return job
+   }
+ };
+ if(enabled){
+   status('正在读取本机项目库…');
+   document.body.inert=true;
+   api.ready=api.read().catch(e=>{
+     blocked=e.message||refresh;
+     fail(e);return null
+   }).finally(()=>{document.body.inert=false});
+   window.addEventListener('beforeunload',e=>{if(api.dirty){e.preventDefault();e.returnValue=true}})
+ }else{
+   status('离线处理 · 项目库未连接，请导出文件备份');
+   api.ready=Promise.resolve(null)
+ }
+})();
+</script><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"><span id="orderCount">我的订单</span><button id="newOrder" disabled>清空订单</button></div></div></header>
+<main class="wrap">
+<div class="line title" id="head29"><h1 id="docTitle">设计稿转印刷 PDF</h1><button id="all" class="primary">批量下载 PDF　↓</button>
+<p id="description">用已有设计稿和尺寸表，按编号自动配图、预留出血、加裁切线和材质标注。每张图生成一份同编号 PDF。</p></div>
+<section id="orderPane" class="card">
+<div><h3><b>01</b>导入尺寸表<button class="template" id="blankTable">下载空表</button></h3>
+<p class="note">每行填写编号、成品宽高、单边出血和材质。</p>
+<input id="sheet" aria-label="导入尺寸表 CSV 或 TSV" type="file" accept=".csv,.tsv,.txt">
+<p class="note" id="sheetNote">请用 UTF-8 编码保存 CSV 或 TSV 文件。</p></div>
+<div><h3><b>02</b>选择设计稿</h3><p class="note" id="artNote">文件名要对应表中编号，例如 A01.jpg。</p>
+<input type="file" id="art" aria-label="选择同编号设计稿" accept="image/jpeg,image/png,image/webp" multiple>
+<p class="note">可多选 JPG、PNG、WebP。同编号可换稿。</p></div>
+<div id="orderHelp"><h3><b>03</b>核对后下载</h3><p class="note" id="nextStep">配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。</p><p class="note">本机服务自动保存当前订单与配图，导入新表会替换。</p></div>
+</section>
+<section class="card" id="emptyOrder">
+<h2>尺寸表须包含以下五列</h2>
+<dl>
+ <div><dt>编号</dt><dd>与设计稿文件名一致，不含扩展名</dd></div>
+ <div><dt>宽mm</dt><dd>成品宽 40–1000 毫米</dd></div>
+ <div><dt>高mm</dt><dd>成品高 40–1000 毫米</dd></div>
+ <div><dt>出血mm</dt><dd>每边各留 1–15 毫米</dd></div>
+ <div><dt>材质</dt><dd>填写纸张、克重或表面工艺</dd></div>
+</dl>
+<p class="note">每批最多 50 件。文件名与编号配对后，可逐件预览裁切范围，整批检查通过后下载压缩包。</p>
+</section>
+<progress id="progress"  hidden></progress><p id="feedback" role="status"></p>
+<section id="explain" class="card" hidden>
+  <button id="compare" class="visual" aria-label="放大查看原稿与印刷 PDF">
+    <span><span class="board" id="beforePrint"></span><strong id="fromName"></strong></span>
+    <span class="arrow">→</span>
+    <span><span class="board" id="afterPrint"></span><strong id="toName"></strong></span>
+  </button>
+  <div class="cardNote"><strong id="stageName"></strong><h2 id="focusName"></h2>
+  <p id="pixel29"></p><p id="focusSpec"></p><p id="focusInfo"></p><small id="focusWarn" class="badge warn" hidden></small>
+  <div class="buttons"><button id="originalHD29">查看高清原稿</button><button id="sheetHD29">含出血大图</button><button id="expand">放大对比</button><button class="primary" id="getOne">下载这份 PDF</button></div></div>
+</section>
+<section id="collection" hidden><div class="line"><strong id="galleryName"></strong><small id="galleryInfo"></small></div><div id="rack"></div></section>
+<section class="card" id="printList"><div class="line" id="meta29"><div><h2>制作明细 <span id="count"></span></h2><small id="origin"></small></div><p class="note">尺寸可修改，单位为 mm。出血按每侧计算。</p></div><div id="checks" role="status"></div><div id="list"></div>
+<div id="bottomBar" class="line"><span id="summary29"></span><button class="primary" id="allBottom">下载整批 ZIP　↓</button></div>
+</section>
+<details id="requirements" class="mobileFold"><summary>如何准备图片和尺寸表？</summary>
+<p class="note">尺寸表 1–50 行，宽高 40–1000 mm，每侧出血 1–15 mm，最多两位小数。编号为 1–24 位汉字、字母、数字、连字符或下划线。材质 1–20 字。</p>
+<p class="note">JPG、PNG 或 WebP，单张 ≤ 24 MB、3600 万像素、长边 ≤ 16000 px。请使用静态图片。按原始像素计算，含出血的满版分辨率不足 300 ppi 时阻止出片。批量过大时请拆单。</p>
+<p class="note">点缩略图放大，核对居中满版裁切。重要信息建议距成品边缘至少 3 mm。透明区域按白底处理，PDF 含净裁框、出血框、裁切线、编号、尺寸和材质。另留每侧 12 mm 标记区。PDF 为 RGB，已嵌入编号与材质字形。按「实际大小」输出，纸张需容纳出血及标记区。交印前请确认色彩、标注和纸张。</p></details>
+<footer>设计稿仅在本机处理 · 出片后请下载并备份</footer>
+</main>
+<dialog id="proof" aria-labelledby="proofTitle">
+ <div class="line"><h2 id="proofTitle"></h2><button id="closeProof">关闭</button></div>
+ <div class="line" id="proofHead"><div id="switchProof"><button id="originalView">原始设计稿</button><button id="pdfView">印刷 PDF</button></div>
+ <div id="paging"><button id="prev">← 上一张</button><span id="position"></span><button id="next">下一张 →</button></div></div>
+ <div class="desk"><div class="sheet"></div></div>
+ <p class="note" id="proofSpec"></p>
+ <div class="line proofActions"><label id="trimLabel"><input type="checkbox" id="trim" checked>显示净裁红线与出血区，仅供预览</label><button id="inspect29">放大含出血校样</button><button id="printPDF29">打开印刷 PDF</button><button class="primary" id="saveProof">下载 PDF</button></div>
+ <p class="printTip29">大图用来校样。打印请打开 PDF，按实际大小输出，纸张须放得下整页和裁切线。</p>
+</dialog>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveFile(name,data,type='application/octet-stream'){
+ const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function load(key,defaultValue){try{return JSON.parse(localStorage.getItem(key))||defaultValue}catch{return defaultValue}}
+function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+async function imageFrom(file,limit=1200){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>24*1024*1024)throw Error('请选择 24 MB 以内的 JPG、PNG 或 WebP');
+ const img=new Image();img.src=URL.createObjectURL(file);
+ try{
+  await img.decode();const c=document.createElement('canvas'),r=Math.min(1,limit/Math.max(img.width,img.height));
+  c.width=Math.max(1,Math.round(img.width*r));c.height=Math.max(1,Math.round(img.height*r));
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c
+ }finally{URL.revokeObjectURL(img.src)}
+}
+
+'use strict';
+const header='编号,宽mm,高mm,出血mm,材质';
+// An empty order is the only starting point. No artwork is embedded.
+function designs(){return []}
+function parseSheet(str){
+ const lines=String(str).replace(/^\uFEFF/,'').replace(/[\r\n]+$/,'').split(/\r\n?|\n/);
+ if(lines.length<2||lines.length>51)throw Error('需包含表头和 1–50 行数据');
+ const delimiter=lines[0].includes('\t')?'\t':lines[0].includes(',')?',':'，';
+ const split=line=>line.split(delimiter).map(s=>s.trim().replace(/^"([^"]*)"$/,'$1').trim());
+ if(split(lines[0]).join(',')!==header)throw Error('表头或编码错误，请按模板保存 UTF-8 尺寸表。');
+ const ids=new Map();
+ return lines.slice(1).map((line,i)=>{
+  const cols=split(line),[id,w,h,b,m]=cols,where='第 '+(i+2)+' 行',d={id,w,h,b,m};
+  if(cols.length!==5)throw Error(where+'应有 5 列，请检查分隔符和空行。');
+  const errors=issues(d);
+  if(Object.keys(errors).length)throw Error(where+'的'+Object.values(errors).join('，'));
+  const key=id.toLowerCase();
+  if(ids.has(key))throw Error(where+'的编号 '+id+' 与第 '+ids.get(key)+' 行重复');
+  ids.set(key,i+2);return d
+ })
+}
+function issues({id,w,h,b,m}){
+ const e={},num=(v,a,z)=>/^\d{1,7}(\.\d{1,2})?$/.test(v)&&+v>=a&&+v<=z;
+ if(typeof id!=='string'||!/^[A-Za-z0-9\u4e00-\u9fff_-]{1,24}$/.test(id)||/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(id))e.id='编号格式无效或为系统保留名';
+ if(!num(w,40,1000))e.w='宽须在 40–1000 mm 内，最多两位小数';
+ if(!num(h,40,1000))e.h='高须在 40–1000 mm 内，最多两位小数';
+ if(!num(b,1,15))e.b='出血须在 1–15 mm 内，最多两位小数';
+ if(typeof m!=='string'||!m.trim()||m.length>20||/["，,\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ud800-\udfff\ufffd\ufeff]/.test(m))e.m='材质须为 1–20 字，不能含引号、逗号、表情或控制字符';
+ return e
+}
+function valid(d){return !Object.keys(issues(d)).length}
+// 按含出血尺寸检查满版的有效分辨率，以精度较低的一边为准。
+function dpi(d){
+ if(!d.img || !valid(d))return 0;
+ const widthMM  = Number(d.w) + 2 * d.b;
+ const heightMM = Number(d.h) + 2 * d.b;
+ const pxPerMM  = Math.min(d.img.w / widthMM, d.img.h / heightMM);
+ return Math.floor(pxPerMM * 25.4 + 1e-7);
+}
+function reason(d){
+ if(!valid(d))return '规格无效';
+ if(d.failed)return '换稿失败';
+ if(!d.img)return '缺少稿件';
+ return dpi(d) < 300 ? '精度不足' : null;
+}
+const utf=s=>new TextEncoder().encode(s),join=parts=>{
+ let arr=parts.map(p=>typeof p==='string'?utf(p):p),out=new Uint8Array(arr.reduce((sum,p)=>sum+p.length,0)),k=0;
+ for(let a of arr){out.set(a,k);k+=a.length}return out
+};
+const fmt=n=>Number(n.toFixed(5)),pt=mm=>fmt(mm*72/25.4);
+// Keep the PDF and the on-screen proof on a single physical layout, in mm.
+function printGeometry(d){
+ const w=+d.w,h=+d.h,b=+d.b,pad=12,W=w+2*(b+pad),H=h+2*(b+pad),bw=w+2*b,bh=h+2*b;
+ const marks=[],labels=[];
+ for(let x of [pad+b,W-pad-b])for(let y of [pad+b,H-pad-b]){
+  const a=x<W/2?-1:1,c=y<H/2?-1:1;
+  marks.push([x+a*(b+1),y,x+a*(b+6),y],[x,y+c*(b+1),x,y+c*(b+6)])
+ }
+ for(const [text,y] of [[d.id+'  /  '+d.m,H-5],[w+' x '+h+' mm   /   bleed '+b+' mm   /   RGB',2]]){
+  labels.push({text,y,size:fmt(Math.min(2.8,(W-8)/text.length))})
+ }
+ return {b,pad,W,H,bw,bh,marks,labels}
+}
+/* ChifangLabel is a subset of the Noto Sans SC outlines, converted to PDF paths.
+© 2014-2020 Adobe (http://www.adobe.com/). This font software is licensed under the SIL Open Font License, Version 1.1.
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE The goals of the Open Font License (OFL) are to stimulate
+worldwide development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to provide
+a free and open framework in which fonts may be shared and improved in
+partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves.
+The fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works.  The fonts and derivatives,
+however, cannot be released under any other type of license.  The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+ 
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such.
+This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components
+as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting – in part or in whole –
+any of the components of the Original Version, by changing formats or
+by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer
+or other person who contributed to the Font Software.
+
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in
+   Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+   redistributed and/or sold with any software, provided that each copy
+   contains the above copyright notice and this license. These can be
+   included either as stand-alone text files, human-readable headers or
+   in the appropriate machine-readable metadata fields within text or
+   binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+   Name(s) unless explicit written permission is granted by the
+   corresponding Copyright Holder. This restriction only applies to the
+   primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+   Software shall not be used to promote, endorse or advertise any
+   Modified Version, except to acknowledge the contribution(s) of the
+   Copyright Holder(s) and the Author(s) or with their explicit written
+   permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must
+   be distributed entirely under this license, and must not be distributed
+   under any other license. The requirement for fonts to remain under
+   this license does not apply to any document created using the Font
+   Software.
+
+
+ 
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+ 
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.  IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
+DEALINGS IN THE FONT SOFTWARE. 
+*/
+const outlines29={
+" ":[224, ""],
+"!":[323, "130 221 m 193 221 l 205 645 l 208 749 l 115 749 l 118 645 l h 161 -13 m 198 -13 227 15 227 56 c 227 98 198 127 161 127 c 125 127 95 98 95 56 c 95 15 125 -13 161 -13 c h f"],
+"\"":[475, "110 483 m 166 483 l 184 668 l 186 771 l 90 771 l 92 668 l h 307 483 m 362 483 l 381 668 l 383 771 l 286 771 l 289 668 l h f"],
+"#":[555, "101 0 m 160 0 l 188 228 l 336 228 l 309 0 l 369 0 l 396 228 l 499 228 l 499 292 l 404 292 l 425 458 l 522 458 l 522 521 l 432 521 l 458 727 l 399 727 l 372 521 l 224 521 l 249 727 l 190 727 l 164 521 l 62 521 l 62 458 l 157 458 l 136 292 l 40 292 l 40 228 l 128 228 l h 196 292 m 216 458 l 365 458 l 344 292 l h f"],
+"$":[555, "249 -123 m 315 -123 l 315 -10 l 421 5 488 78 488 184 c 488 424 175 379 175 542 c 175 607 219 650 288 650 c 349 650 383 627 424 587 c 473 641 l 433 683 387 717 315 724 c 315 836 l 249 836 l 249 723 l 152 709 86 638 86 538 c 86 320 399 360 399 178 c 399 108 356 63 273 63 c 205 63 148 96 101 136 c 58 74 l 106 30 178 -5 249 -12 c h f"],
+"%":[921, "205 284 m 306 284 372 369 372 517 c 372 664 306 747 205 747 c 105 747 39 664 39 517 c 39 369 105 284 205 284 c h 205 341 m 148 341 108 400 108 517 c 108 634 148 691 205 691 c 263 691 303 634 303 517 c 303 400 263 341 205 341 c h 227 -13 m 288 -13 l 693 747 l 631 747 l h 716 -13 m 816 -13 882 71 882 219 c 882 366 816 449 716 449 c 616 449 549 366 549 219 c 549 71 616 -13 716 -13 c h 716 43 m 658 43 619 102 619 219 c 619 336 658 393 716 393 c 773 393 813 336 813 219 c 813 102 773 43 716 43 c h f"],
+"&":[680, "211 575 m 211 636 246 682 302 682 c 351 682 371 643 371 600 c 371 535 313 490 246 445 c 224 490 211 535 211 575 c h 259 -13 m 346 -13 415 20 471 71 c 530 29 587 1 639 -13 c 663 63 l 622 74 575 98 526 133 c 585 209 626 298 654 395 c 570 395 l 547 311 512 238 466 178 c 396 235 328 309 280 385 c 362 444 445 506 445 602 c 445 687 392 747 301 747 c 200 747 132 671 132 573 c 132 520 150 461 180 402 c 105 350 36 289 36 190 c 36 72 126 -13 259 -13 c h 125 195 m 125 252 165 296 217 338 c 269 259 338 182 410 119 c 368 83 320 60 270 60 c 188 60 125 114 125 195 c h f"],
+"'":[278, "110 483 m 166 483 l 184 668 l 186 771 l 90 771 l 92 668 l h f"],
+"(":[338, "239 -197 m 296 -170 l 209 -28 168 141 168 311 c 168 481 209 649 296 792 c 239 818 l 147 669 92 507 92 311 c 92 114 147 -47 239 -197 c h f"],
+")":[338, "99 -197 m 192 -47 247 114 247 311 c 247 507 192 669 99 818 c 43 792 l 129 649 171 481 171 311 c 171 141 129 -28 43 -170 c h f"],
+"*":[467, "154 471 m 233 566 l 312 471 l 356 503 l 292 607 l 401 652 l 384 703 l 270 676 l 260 796 l 206 796 l 196 675 l 82 703 l 65 652 l 173 607 l 110 503 l h f"],
+"+":[555, "241 116 m 314 116 l 314 335 l 517 335 l 517 403 l 314 403 l 314 622 l 241 622 l 241 403 l 38 403 l 38 335 l 241 335 l h f"],
+",":[278, "75 -190 m 165 -152 221 -77 221 19 c 221 86 192 127 144 127 c 107 127 75 102 75 63 c 75 21 107 -1 142 -1 c 146 -1 149 -1 153 0 c 153 -59 116 -108 53 -136 c h f"],
+"-":[347, "46 245 m 302 245 l 302 315 l 46 315 l h f"],
+".":[278, "139 -13 m 175 -13 205 15 205 56 c 205 98 175 127 139 127 c 103 127 73 98 73 56 c 73 15 103 -13 139 -13 c h f"],
+"/":[392, "11 -179 m 78 -179 l 377 794 l 311 794 l h f"],
+"0":[555, "278 -13 m 417 -13 506 114 506 369 c 506 623 417 747 278 747 c 138 747 49 624 49 369 c 49 114 138 -13 278 -13 c h 278 60 m 194 60 138 153 138 369 c 138 583 194 674 278 674 c 361 674 417 583 417 369 c 417 153 361 60 278 60 c h f"],
+"1":[555, "88 0 m 490 0 l 490 76 l 343 76 l 343 734 l 273 734 l 233 710 186 693 121 681 c 121 623 l 251 623 l 251 76 l 88 76 l h f"],
+"2":[555, "44 0 m 505 0 l 505 79 l 302 79 l 265 79 220 75 182 72 c 354 235 469 384 469 530 c 469 661 387 747 256 747 c 163 747 100 704 40 639 c 93 587 l 133 635 185 672 245 672 c 336 672 380 611 380 527 c 380 401 274 255 44 54 c h f"],
+"3":[555, "264 -13 m 394 -13 499 65 499 196 c 499 296 430 362 344 382 c 344 386 l 421 415 474 474 474 563 c 474 679 384 747 261 747 c 176 747 111 710 56 659 c 105 601 l 146 643 198 672 257 672 c 333 672 381 626 381 556 c 381 477 329 416 178 416 c 178 346 l 347 346 406 287 406 200 c 406 115 344 63 257 63 c 174 63 118 102 75 147 c 29 87 l 77 35 149 -13 264 -13 c h f"],
+"4":[555, "115 275 m 282 525 l 303 561 323 597 341 633 c 345 633 l 343 595 340 536 340 500 c 340 275 l h 340 0 m 426 0 l 426 202 l 523 202 l 523 275 l 426 275 l 426 734 l 325 734 l 20 262 l 20 202 l 340 202 l h f"],
+"5":[555, "261 -13 m 385 -13 501 78 501 239 c 501 400 402 472 280 472 c 236 472 204 461 171 443 c 189 655 l 466 655 l 466 734 l 109 734 l 86 390 l 135 360 l 177 388 208 403 257 403 c 349 403 409 341 409 236 c 409 129 339 63 253 63 c 168 63 115 102 73 144 c 28 84 l 77 35 147 -13 261 -13 c h f"],
+"6":[555, "293 387 m 382 387 426 324 426 225 c 426 125 371 58 301 58 c 209 58 154 141 143 293 c 188 360 247 387 293 387 c h 301 -13 m 415 -13 511 83 511 225 c 511 378 432 455 308 455 c 250 455 186 421 141 366 c 145 594 230 671 330 671 c 375 671 419 650 448 615 c 498 672 l 458 715 403 747 327 747 c 185 747 56 637 56 350 c 56 108 160 -13 301 -13 c h f"],
+"7":[555, "198 0 m 293 0 l 304 287 336 458 508 678 c 508 734 l 49 734 l 49 655 l 404 655 l 261 455 210 278 198 0 c h f"],
+"8":[555, "279 -13 m 417 -13 509 70 509 177 c 509 277 449 332 385 369 c 385 374 l 429 408 483 474 483 551 c 483 664 407 744 282 744 c 168 744 81 670 81 558 c 81 481 126 426 180 389 c 180 384 l 113 348 45 280 45 182 c 45 69 144 -13 279 -13 c h 329 398 m 243 432 164 470 164 558 c 164 629 213 677 281 677 c 360 677 405 618 405 546 c 405 492 379 442 329 398 c h 281 55 m 193 55 128 112 128 190 c 128 260 169 318 228 356 c 332 314 422 277 422 179 c 422 106 365 55 281 55 c h f"],
+"9":[555, "130 509 m 130 609 184 675 254 675 c 348 675 404 595 414 444 c 367 375 311 346 261 346 c 174 346 130 410 130 509 c h 234 -13 m 372 -13 500 101 500 398 c 500 631 395 747 254 747 c 140 747 44 651 44 509 c 44 357 124 278 246 278 c 307 278 370 313 415 368 c 408 141 326 63 231 63 c 184 63 139 84 109 119 c 58 62 l 99 19 155 -13 234 -13 c h f"],
+":":[278, "139 390 m 175 390 205 419 205 459 c 205 501 175 530 139 530 c 103 530 73 501 73 459 c 73 419 103 390 139 390 c h 139 -13 m 175 -13 205 15 205 56 c 205 98 175 127 139 127 c 103 127 73 98 73 56 c 73 15 103 -13 139 -13 c h f"],
+";":[278, "139 390 m 175 390 205 419 205 459 c 205 501 175 530 139 530 c 103 530 73 501 73 459 c 73 419 103 390 139 390 c h 75 -190 m 165 -152 221 -77 221 19 c 221 86 192 127 144 127 c 107 127 75 102 75 63 c 75 21 107 -1 142 -1 c 146 -1 149 -1 153 0 c 153 -59 116 -108 53 -136 c h f"],
+"<":[555, "517 146 m 517 226 l 281 313 l 131 369 l 131 373 l 281 429 l 517 516 l 517 596 l 38 408 l 38 334 l h f"],
+"=":[555, "38 455 m 517 455 l 517 523 l 38 523 l h 38 215 m 517 215 l 517 283 l 38 283 l h f"],
+">":[555, "38 146 m 517 334 l 517 408 l 38 596 l 38 516 l 274 429 l 424 373 l 424 369 l 274 313 l 38 226 l h f"],
+"?":[474, "178 221 m 259 221 l 241 378 421 437 421 584 c 421 693 347 762 234 762 c 153 762 89 723 43 670 c 95 622 l 130 662 174 686 224 686 c 295 686 332 638 332 578 c 332 459 155 395 178 221 c h 221 -13 m 258 -13 288 15 288 56 c 288 98 258 127 221 127 c 185 127 155 98 155 56 c 155 15 185 -13 221 -13 c h f"],
+"@":[946, "450 -173 m 527 -173 597 -155 662 -116 c 638 -62 l 588 -91 524 -112 456 -112 c 266 -112 124 12 124 230 c 124 491 316 661 515 661 c 718 661 825 529 825 348 c 825 203 745 118 674 118 c 613 118 592 159 613 249 c 657 472 l 597 472 l 584 426 l 582 426 l 562 463 531 481 493 481 c 362 481 278 340 278 222 c 278 120 336 63 412 63 c 461 63 512 97 548 140 c 551 140 l 558 83 605 55 666 55 c 767 55 889 157 889 352 c 889 572 747 722 522 722 c 273 722 56 526 56 227 c 56 -33 231 -173 450 -173 c h 430 126 m 385 126 351 155 351 227 c 351 311 405 417 493 417 c 524 417 544 405 565 370 c 534 192 l 495 146 461 126 430 126 c h f"],
+"A":[607, "227 410 m 253 493 277 572 300 658 c 304 658 l 328 573 351 493 378 410 c 413 298 l 191 298 l h 3 0 m 97 0 l 168 224 l 436 224 l 506 0 l 604 0 l 355 734 l 252 734 l h f"],
+"B":[657, "100 0 m 334 0 l 498 0 612 71 612 215 c 612 315 550 373 463 390 c 463 395 l 531 417 570 481 570 554 c 570 683 467 734 318 734 c 100 734 l h 193 421 m 193 660 l 306 660 l 420 660 479 628 479 542 c 479 468 428 421 302 421 c h 193 74 m 193 351 l 321 351 l 449 351 521 309 521 218 c 521 119 447 74 321 74 c h f"],
+"C":[638, "377 -13 m 472 -13 544 25 602 92 c 551 150 l 504 99 451 68 381 68 c 241 68 153 184 153 369 c 153 552 245 666 384 666 c 447 666 496 637 534 596 c 584 656 l 542 703 472 747 383 747 c 197 747 58 603 58 366 c 58 128 195 -13 377 -13 c h f"],
+"D":[687, "100 0 m 288 0 l 509 0 630 137 630 369 c 630 602 509 734 284 734 c 100 734 l h 193 76 m 193 658 l 276 658 l 449 658 534 555 534 369 c 534 184 449 76 276 76 c h f"],
+"E":[588, "100 0 m 534 0 l 534 79 l 193 79 l 193 346 l 471 346 l 471 425 l 193 425 l 193 655 l 523 655 l 523 734 l 100 734 l h f"],
+"F":[552, "100 0 m 193 0 l 193 329 l 473 329 l 473 407 l 193 407 l 193 655 l 523 655 l 523 734 l 100 734 l h f"],
+"G":[689, "388 -13 m 487 -13 568 23 615 72 c 615 380 l 375 380 l 375 303 l 530 303 l 530 111 l 501 84 450 68 398 68 c 240 68 153 184 153 369 c 153 552 249 666 396 666 c 471 666 518 635 555 596 c 605 656 l 563 701 496 747 394 747 c 200 747 58 603 58 366 c 58 128 196 -13 388 -13 c h f"],
+"H":[728, "100 0 m 193 0 l 193 346 l 535 346 l 535 0 l 627 0 l 627 734 l 535 734 l 535 426 l 193 426 l 193 734 l 100 734 l h f"],
+"I":[293, "100 0 m 193 0 l 193 734 l 100 734 l h f"],
+"J":[536, "237 -13 m 380 -13 438 89 438 215 c 438 734 l 346 734 l 346 224 l 346 113 307 68 228 68 c 175 68 134 92 101 150 c 35 103 l 78 27 144 -13 237 -13 c h f"],
+"K":[646, "100 0 m 193 0 l 193 232 l 319 382 l 539 0 l 642 0 l 377 454 l 606 734 l 502 734 l 196 365 l 193 365 l 193 734 l 100 734 l h f"],
+"L":[543, "100 0 m 513 0 l 513 79 l 193 79 l 193 734 l 100 734 l h f"],
+"M":[812, "100 0 m 184 0 l 184 406 l 184 469 177 558 173 622 c 177 622 l 235 455 l 374 74 l 436 74 l 575 455 l 633 622 l 637 622 l 632 558 625 469 625 406 c 625 0 l 712 0 l 712 734 l 600 734 l 460 341 l 443 290 427 239 410 188 c 405 188 l 387 239 370 290 353 341 c 212 734 l 100 734 l h f"],
+"N":[722, "100 0 m 188 0 l 188 385 l 188 462 181 540 177 614 c 181 614 l 260 463 l 527 0 l 622 0 l 622 734 l 534 734 l 534 352 l 534 276 541 194 546 120 c 541 120 l 463 271 l 196 734 l 100 734 l h f"],
+"O":[742, "371 -13 m 555 -13 684 134 684 369 c 684 604 555 747 371 747 c 187 747 58 604 58 369 c 58 134 187 -13 371 -13 c h 371 68 m 239 68 153 186 153 369 c 153 553 239 666 371 666 c 502 666 589 553 589 369 c 589 186 502 68 371 68 c h f"],
+"P":[632, "100 0 m 193 0 l 193 291 l 314 291 l 475 291 584 363 584 518 c 584 678 474 734 310 734 c 100 734 l h 193 366 m 193 658 l 298 658 l 427 658 492 624 492 518 c 492 413 431 366 302 366 c h f"],
+"Q":[742, "371 63 m 239 63 153 182 153 369 c 153 553 239 666 371 666 c 502 666 589 553 589 369 c 589 182 502 63 371 63 c h 595 -184 m 639 -184 678 -176 700 -168 c 682 -96 l 663 -102 638 -107 605 -107 c 526 -107 458 -74 425 -9 c 580 18 684 158 684 369 c 684 604 555 747 371 747 c 187 747 58 604 58 369 c 58 154 166 12 326 -10 c 367 -111 460 -184 595 -184 c h f"],
+"R":[636, "100 0 m 193 0 l 193 311 l 325 311 l 503 0 l 608 0 l 420 321 l 520 345 586 413 586 527 c 586 680 479 734 330 734 c 100 734 l h 193 386 m 193 658 l 316 658 l 431 658 494 624 494 527 c 494 432 431 386 316 386 c h f"],
+"S":[597, "304 -13 m 457 -13 553 79 553 195 c 553 304 487 354 402 391 c 297 436 l 240 460 176 487 176 558 c 176 624 230 666 313 666 c 381 666 435 639 480 597 c 529 656 l 477 710 400 747 313 747 c 180 747 82 665 82 552 c 82 445 163 393 231 364 c 337 318 l 406 287 459 263 459 188 c 459 116 401 68 305 68 c 229 68 155 104 103 159 c 47 96 l 111 29 200 -13 304 -13 c h f"],
+"T":[599, "253 0 m 346 0 l 346 655 l 568 655 l 568 734 l 31 734 l 31 655 l 253 655 l h f"],
+"U":[721, "360 -13 m 510 -13 624 67 624 303 c 624 734 l 535 734 l 535 300 l 535 123 458 68 360 68 c 265 68 190 123 190 300 c 190 734 l 97 734 l 97 303 l 97 67 211 -13 360 -13 c h f"],
+"V":[575, "235 0 m 342 0 l 575 734 l 481 734 l 363 336 l 337 250 319 180 292 94 c 288 94 l 260 180 243 250 217 336 c 98 734 l 1 734 l h f"],
+"W":[878, "181 0 m 291 0 l 400 442 l 412 500 425 553 437 609 c 441 609 l 453 553 464 500 477 442 c 588 0 l 699 0 l 851 734 l 762 734 l 685 334 l 671 256 657 177 643 97 c 638 97 l 621 177 604 256 586 334 c 484 734 l 399 734 l 298 334 l 280 255 262 176 245 97 c 241 97 l 227 176 212 255 198 334 c 121 734 l 26 734 l h f"],
+"X":[573, "17 0 m 114 0 l 220 198 l 239 235 258 272 279 316 c 283 316 l 307 272 327 235 346 198 c 454 0 l 556 0 l 342 374 l 542 734 l 445 734 l 347 546 l 329 512 315 481 295 439 c 291 439 l 267 481 252 512 233 546 c 133 734 l 31 734 l 231 379 l h f"],
+"Y":[531, "219 0 m 312 0 l 312 285 l 532 734 l 436 734 l 341 526 l 319 472 294 421 268 366 c 264 366 l 238 421 216 472 192 526 c 98 734 l -1 734 l 219 285 l h f"],
+"Z":[603, "50 0 m 555 0 l 555 79 l 164 79 l 551 679 l 551 734 l 85 734 l 85 655 l 437 655 l 50 55 l h f"],
+"[":[338, "105 -170 m 304 -170 l 304 -118 l 174 -118 l 174 740 l 304 740 l 304 791 l 105 791 l h f"],
+"\\":[392, "315 -179 m 380 -179 l 81 794 l 15 794 l h f"],
+"]":[338, "34 -170 m 233 -170 l 233 791 l 34 791 l 34 740 l 164 740 l 164 -118 l 34 -118 l h f"],
+"^":[555, "67 317 m 147 317 l 220 515 l 275 664 l 280 664 l 334 515 l 408 317 l 488 317 l 318 749 l 237 749 l h f"],
+"_":[559, "13 -140 m 545 -140 l 545 -79 l 13 -79 l h f"],
+"`":[606, "319 641 m 366 686 l 208 872 l 144 811 l h f"],
+"a":[564, "217 -13 m 284 -13 345 22 397 65 c 400 65 l 408 0 l 483 0 l 483 334 l 483 468 427 557 295 557 c 208 557 131 518 81 486 c 117 423 l 160 452 217 481 280 481 c 369 481 392 414 392 344 c 161 318 58 259 58 141 c 58 43 126 -13 217 -13 c h 243 60 m 189 60 147 85 147 147 c 147 217 209 262 392 284 c 392 132 l 339 85 296 60 243 60 c h f"],
+"b":[618, "331 -13 m 456 -13 567 94 567 281 c 567 447 491 557 350 557 c 290 557 229 523 180 480 c 183 578 l 183 796 l 92 796 l 92 0 l 165 0 l 173 56 l 177 56 l 224 13 281 -13 331 -13 c h 316 63 m 280 63 231 78 183 120 c 183 405 l 235 454 283 480 329 480 c 432 480 472 399 472 279 c 472 144 406 63 316 63 c h f"],
+"c":[509, "306 -13 m 371 -13 433 12 482 56 c 442 117 l 408 86 364 63 314 63 c 214 63 146 146 146 271 c 146 396 218 481 317 481 c 360 481 393 461 425 433 c 472 493 l 433 527 384 557 313 557 c 174 557 51 452 51 271 c 51 91 162 -13 306 -13 c h f"],
+"d":[620, "277 -13 m 342 -13 399 22 442 64 c 445 64 l 453 0 l 527 0 l 527 796 l 437 796 l 437 587 l 441 493 l 393 533 352 557 288 557 c 164 557 53 447 53 271 c 53 90 141 -13 277 -13 c h 297 63 m 201 63 147 141 147 272 c 147 396 216 480 304 480 c 349 480 390 464 437 423 c 437 138 l 391 88 347 63 297 63 c h f"],
+"e":[554, "311 -13 m 385 -13 443 12 491 43 c 458 103 l 418 76 375 60 322 60 c 219 60 148 134 142 250 c 508 250 l 510 263 512 282 512 302 c 512 457 434 557 296 557 c 170 557 51 447 51 271 c 51 92 167 -13 311 -13 c h 141 316 m 152 422 220 484 297 484 c 382 484 432 425 432 316 c h f"],
+"f":[325, "107 0 m 198 0 l 198 469 l 313 469 l 313 543 l 198 543 l 198 629 l 198 699 223 736 275 736 c 294 736 316 731 336 722 c 356 791 l 331 802 298 809 265 809 c 157 809 107 740 107 630 c 107 543 l 33 538 l 33 469 l 107 469 l h f"],
+"g":[563, "275 -250 m 443 -250 550 -163 550 -62 c 550 27 486 67 360 67 c 254 67 l 181 67 159 91 159 126 c 159 156 174 174 194 191 c 218 179 248 172 275 172 c 385 172 473 245 473 361 c 473 408 455 448 429 473 c 540 473 l 540 543 l 351 543 l 332 550 305 557 275 557 c 165 557 71 482 71 363 c 71 298 106 246 142 217 c 142 213 l 114 193 81 157 81 112 c 81 69 102 40 131 23 c 131 19 l 80 -14 51 -58 51 -104 c 51 -198 142 -250 275 -250 c h 275 234 m 212 234 159 284 159 363 c 159 443 211 490 275 490 c 339 490 391 442 391 363 c 391 284 337 234 275 234 c h 288 -188 m 190 -188 131 -150 131 -92 c 131 -60 147 -28 186 0 c 210 -6 236 -9 256 -9 c 350 -9 l 422 -9 461 -26 461 -76 c 461 -133 392 -188 288 -188 c h f"],
+"h":[607, "92 0 m 183 0 l 183 394 l 238 449 276 477 332 477 c 404 477 435 434 435 332 c 435 0 l 526 0 l 526 344 l 526 483 474 557 360 557 c 286 557 230 516 180 466 c 183 578 l 183 796 l 92 796 l h f"],
+"i":[275, "92 0 m 183 0 l 183 543 l 92 543 l h 138 655 m 174 655 199 679 199 716 c 199 751 174 775 138 775 c 102 775 77 751 77 716 c 77 679 102 655 138 655 c h f"],
+"j":[276, "36 -243 m 143 -243 184 -173 184 -62 c 184 543 l 93 543 l 93 -62 l 93 -128 80 -169 26 -169 c 6 -169 -12 -164 -26 -159 c -44 -229 l -25 -236 3 -243 36 -243 c h 138 655 m 173 655 198 679 198 716 c 198 751 173 775 138 775 c 102 775 77 751 77 716 c 77 679 102 655 138 655 c h f"],
+"k":[552, "92 0 m 182 0 l 182 143 l 284 262 l 443 0 l 542 0 l 337 324 l 518 543 l 416 543 l 185 256 l 182 256 l 182 796 l 92 796 l h f"],
+"l":[285, "188 -13 m 213 -13 228 -10 241 -5 c 228 65 l 218 63 214 63 209 63 c 195 63 183 74 183 102 c 183 796 l 92 796 l 92 108 l 92 31 120 -13 188 -13 c h f"],
+"m":[926, "92 0 m 183 0 l 183 394 l 233 450 279 477 320 477 c 389 477 421 434 421 332 c 421 0 l 512 0 l 512 394 l 563 450 607 477 649 477 c 718 477 750 434 750 332 c 750 0 l 841 0 l 841 344 l 841 483 788 557 676 557 c 610 557 553 514 497 453 c 475 517 430 557 347 557 c 282 557 225 516 178 464 c 175 464 l 167 543 l 92 543 l h f"],
+"n":[611, "92 0 m 183 0 l 183 394 l 238 449 276 477 332 477 c 404 477 435 434 435 332 c 435 0 l 526 0 l 526 344 l 526 483 474 557 360 557 c 286 557 230 516 178 465 c 175 465 l 167 543 l 92 543 l h f"],
+"o":[606, "303 -13 m 436 -13 555 91 555 271 c 555 452 436 557 303 557 c 170 557 51 452 51 271 c 51 91 170 -13 303 -13 c h 303 63 m 209 63 146 146 146 271 c 146 396 209 481 303 481 c 397 481 461 396 461 271 c 461 146 397 63 303 63 c h f"],
+"p":[620, "92 -229 m 183 -229 l 183 -45 l 181 50 l 230 10 282 -13 331 -13 c 456 -13 567 94 567 280 c 567 447 491 557 351 557 c 288 557 227 521 178 481 c 175 481 l 167 543 l 92 543 l h 316 63 m 280 63 232 78 183 120 c 183 405 l 236 454 283 480 329 480 c 432 480 472 399 472 279 c 472 144 406 63 316 63 c h f"],
+"q":[620, "437 -229 m 527 -229 l 527 543 l 455 543 l 446 491 l 443 491 l 396 534 351 557 288 557 c 164 557 53 447 53 271 c 53 90 141 -13 277 -13 c 340 -13 397 20 441 63 c 437 -36 l h 297 63 m 201 63 147 141 147 272 c 147 396 216 480 304 480 c 349 480 390 464 437 423 c 437 138 l 391 88 347 63 297 63 c h f"],
+"r":[388, "92 0 m 183 0 l 183 349 l 219 442 275 474 320 474 c 342 474 355 472 373 465 c 390 545 l 373 554 356 557 332 557 c 271 557 216 513 178 444 c 175 444 l 167 543 l 92 543 l h f"],
+"s":[468, "234 -13 m 362 -13 432 60 432 148 c 432 251 345 283 266 313 c 205 336 149 355 149 407 c 149 449 181 485 250 485 c 298 485 336 465 373 437 c 417 496 l 375 529 316 557 249 557 c 131 557 61 489 61 403 c 61 311 144 274 220 246 c 280 223 344 199 344 143 c 344 96 309 58 237 58 c 172 58 123 84 76 122 c 31 62 l 83 19 157 -13 234 -13 c h f"],
+"t":[377, "263 -13 m 296 -13 332 -3 363 7 c 345 75 l 327 68 302 61 283 61 c 220 61 199 99 199 166 c 199 469 l 346 469 l 346 543 l 199 543 l 199 696 l 123 696 l 112 543 l 27 538 l 27 469 l 108 469 l 108 168 l 108 60 147 -13 263 -13 c h f"],
+"u":[607, "250 -13 m 325 -13 379 26 430 85 c 433 85 l 440 0 l 516 0 l 516 543 l 425 543 l 425 158 l 373 93 334 66 278 66 c 206 66 176 109 176 210 c 176 543 l 85 543 l 85 199 l 85 61 136 -13 250 -13 c h f"],
+"v":[521, "209 0 m 315 0 l 508 543 l 418 543 l 315 234 l 299 181 282 125 265 74 c 261 74 l 244 125 227 181 210 234 c 108 543 l 13 543 l h f"],
+"w":[802, "178 0 m 285 0 l 361 291 l 375 343 386 394 398 449 c 403 449 l 416 394 426 344 440 293 c 519 0 l 629 0 l 775 543 l 689 543 l 609 229 l 597 177 587 128 575 77 c 571 77 l 558 128 546 177 533 229 c 448 543 l 359 543 l 275 229 l 261 178 250 128 238 77 c 233 77 l 223 128 212 177 201 229 c 120 543 l 27 543 l h f"],
+"x":[498, "15 0 m 111 0 l 184 127 l 203 160 221 193 240 224 c 245 224 l 265 193 285 160 303 127 c 383 0 l 483 0 l 304 274 l 469 543 l 374 543 l 307 424 l 291 393 275 363 258 333 c 254 333 l 236 363 217 393 200 424 c 127 543 l 29 543 l 194 283 l h f"],
+"y":[521, "101 -234 m 209 -234 266 -152 303 -45 c 508 543 l 419 543 l 322 241 l 307 193 291 138 276 89 c 271 89 l 254 138 235 194 219 241 c 108 543 l 13 543 l 231 -1 l 219 -42 l 197 -109 158 -159 96 -159 c 82 -159 66 -154 55 -150 c 37 -223 l 54 -230 75 -234 101 -234 c h f"],
+"z":[474, "35 0 m 446 0 l 446 74 l 150 74 l 436 494 l 436 543 l 66 543 l 66 469 l 321 469 l 35 49 l h f"],
+"{":[338, "255 -170 m 304 -170 l 304 -118 l 275 -118 l 215 -118 199 -88 199 -16 c 199 52 205 111 205 187 c 205 258 187 295 138 309 c 138 313 l 187 326 205 362 205 434 c 205 511 199 569 199 637 c 199 709 215 740 275 740 c 304 740 l 304 791 l 255 791 l 166 791 124 758 124 642 c 124 561 134 502 134 426 c 134 383 114 340 38 339 c 38 282 l 114 281 134 238 134 194 c 134 119 124 60 124 -21 c 124 -137 166 -170 255 -170 c h f"],
+"|":[269, "103 -279 m 167 -279 l 167 838 l 103 838 l h f"],
+"}":[338, "34 -170 m 84 -170 l 172 -170 214 -137 214 -21 c 214 60 205 119 205 194 c 205 238 224 281 300 282 c 300 339 l 224 340 205 383 205 426 c 205 502 214 561 214 642 c 214 758 172 791 84 791 c 34 791 l 34 740 l 63 740 l 124 740 139 709 139 637 c 139 569 134 511 134 434 c 134 362 152 326 200 313 c 200 309 l 152 295 134 258 134 187 c 134 111 139 52 139 -16 c 139 -88 124 -118 63 -118 c 34 -118 l h f"],
+"~":[555, "376 287 m 424 287 474 317 515 387 c 463 424 l 438 376 410 356 378 356 c 315 356 268 450 180 450 c 131 450 81 420 40 350 c 91 314 l 117 362 145 382 177 382 c 240 382 288 287 376 287 c h f"],
+"°":[370, "185 480 m 260 480 325 536 325 622 c 325 709 260 765 185 765 c 111 765 45 709 45 622 c 45 536 111 480 185 480 c h 185 531 m 135 531 101 569 101 622 c 101 676 135 714 185 714 c 235 714 269 676 269 622 c 269 569 235 531 185 531 c h f"],
+"²":[410, "58 441 m 357 441 l 357 502 l 173 502 l 266 597 335 666 335 749 c 335 842 277 891 191 891 c 131 891 78 856 44 806 c 87 767 l 112 803 144 831 181 831 c 233 831 265 796 265 739 c 265 673 194 604 58 482 c h f"],
+"×":[1000, "774 54 m 822 102 l 549 376 l 822 650 l 774 698 l 500 424 l 227 698 l 178 649 l 452 376 l 178 102 l 227 54 l 500 328 l h f"],
+"㎡":[1000, "128 0 m 219 0 l 219 339 l 269 395 315 422 356 422 c 427 422 458 379 458 277 c 458 0 l 548 0 l 548 339 l 599 395 643 422 685 422 c 754 422 787 379 787 277 c 787 0 l 878 0 l 878 289 l 878 427 824 500 712 500 c 646 500 590 458 533 398 c 511 462 466 500 382 500 c 319 500 261 460 214 409 c 211 409 l 202 488 l 128 488 l h 726 558 m 976 558 l 976 617 l 839 617 l 901 663 962 709 962 768 c 962 830 919 872 843 872 c 792 872 750 845 717 806 c 757 769 l 777 796 804 814 833 814 c 873 814 892 793 892 757 c 892 708 830 668 726 597 c h f"],
+"不":[1000, "927 692 m 927 766 l 73 766 l 73 692 l 515 692 l 416 521 245 355 48 256 c 63 239 87 210 98 191 c 237 264 359 367 460 482 c 460 -74 l 539 -74 l 539 582 l 564 619 588 655 610 692 c h 559 477 m 677 399 825 281 896 205 c 955 262 l 882 338 730 450 614 525 c h f"],
+"中":[1000, "536 321 m 536 586 l 823 586 l 823 321 l h 173 321 m 173 586 l 459 586 l 459 321 l h 536 659 m 536 837 l 459 837 l 459 659 l 100 659 l 100 186 l 173 186 l 173 248 l 459 248 l 459 -76 l 536 -76 l 536 248 l 823 248 l 823 191 l 899 191 l 899 659 l h f"],
+"书":[1000, "948 671 m 906 708 823 766 760 806 c 716 757 l 780 715 862 654 902 615 c h 494 590 m 725 590 l 725 395 l 494 395 l h 798 395 m 798 662 l 494 662 l 494 833 l 420 833 l 420 662 l 130 662 l 130 590 l 420 590 l 420 395 l 64 395 l 64 324 l 420 324 l 420 -76 l 494 -76 l 494 324 l 863 324 l 851 179 837 116 818 99 c 807 90 796 89 776 89 c 752 89 689 89 626 95 c 639 75 649 46 650 24 c 712 21 772 20 802 22 c 836 24 859 31 880 52 c 909 82 924 161 939 360 c 941 371 942 395 942 395 c h f"],
+"亚":[1000, "413 703 m 574 703 l 574 54 l 413 54 l h 653 54 m 653 703 l 928 703 l 928 776 l 76 776 l 76 703 l 334 703 l 334 54 l 49 54 l 49 -18 l 951 -18 l 951 54 l h 87 538 m 138 431 197 287 221 203 c 291 232 l 264 315 204 455 152 561 c h 749 208 m 800 295 862 424 906 536 c 835 560 l 800 457 735 319 684 233 c h f"],
+"亮":[1000, "730 4 m 698 4 692 8 692 33 c 692 241 l 305 241 l 299 81 265 20 61 -15 c 76 -28 96 -58 102 -77 c 301 -37 359 32 377 178 c 615 178 l 615 33 l 615 -39 635 -60 719 -60 c 839 -60 l 905 -60 926 -30 934 85 c 913 89 882 101 866 112 c 863 19 858 4 831 4 c h 81 202 m 152 202 l 152 308 l 844 308 l 844 203 l 917 203 l 917 368 l 81 368 l h 726 484 m 277 484 l 277 570 l 726 570 l h 204 623 m 204 431 l 803 431 l 803 623 l h 564 743 m 553 771 530 813 509 843 c 436 826 l 452 801 469 769 480 743 c 63 743 l 63 679 l 935 679 l 935 743 l h f"],
+"件":[1000, "270 833 m 217 682 129 533 36 436 c 49 419 71 381 78 363 c 109 398 141 437 170 480 c 170 -75 l 241 -75 l 241 595 l 279 664 312 738 340 811 c h 948 341 m 677 341 l 677 560 l 905 560 l 905 633 l 677 633 l 677 824 l 603 824 l 603 633 l 470 633 l 483 678 494 725 503 772 c 433 787 l 410 658 369 528 310 446 c 329 437 360 419 374 408 c 401 450 425 502 446 560 c 603 560 l 603 341 l 318 341 l 318 268 l 603 268 l 603 -77 l 677 -77 l 677 268 l 948 268 l h f"],
+"例":[1000, "215 835 m 176 689 113 545 36 451 c 49 432 68 392 73 376 c 98 407 121 442 144 481 c 144 -75 l 214 -75 l 214 623 l 240 686 263 750 282 816 c h 299 711 m 405 711 l 375 553 326 404 252 306 c 269 295 297 272 309 260 c 353 322 389 402 420 492 c 549 492 l 537 410 519 335 494 268 c 466 292 429 320 399 341 c 360 291 l 394 264 436 230 466 200 c 420 100 358 24 286 -21 c 303 -34 324 -60 333 -78 c 486 29 590 235 623 552 c 580 563 l 568 561 l 440 561 l 454 609 466 660 476 711 c 644 711 l 644 781 l 299 781 l h 754 721 m 688 721 l 688 166 l 754 166 l h 851 832 m 851 24 l 851 8 845 3 828 2 c 812 2 759 2 701 4 c 711 -17 721 -49 725 -69 c 802 -69 851 -67 881 -55 c 909 -43 921 -22 921 24 c 921 832 l h f"],
+"光":[1000, "794 799 m 765 719 711 610 668 543 c 730 518 l 774 582 828 685 869 771 c h 329 543 m 311 610 259 712 208 788 c 141 763 l 191 685 241 580 259 515 c h 707 -5 m 669 -5 661 2 661 35 c 661 387 l 945 387 l 945 458 l 534 458 l 534 837 l 460 837 l 460 458 l 58 458 l 58 387 l 324 387 l 308 198 271 57 38 -13 c 54 -27 76 -58 84 -76 c 333 6 383 169 402 387 c 586 387 l 586 34 l 586 -50 611 -74 699 -74 c 843 -74 l 927 -74 947 -31 956 130 c 936 136 904 149 888 163 c 883 20 876 -5 837 -5 c h f"],
+"克":[1000, "254 491 m 747 491 l 747 331 l 254 331 l h 691 4 m 649 4 641 9 641 38 c 641 263 l 822 263 l 822 558 l 534 558 l 534 668 l 931 668 l 931 737 l 534 737 l 534 837 l 460 837 l 460 737 l 72 737 l 72 668 l 460 668 l 460 558 l 183 558 l 183 263 l 338 263 l 318 123 266 34 47 -11 c 62 -27 83 -58 90 -79 c 331 -21 394 91 418 263 c 567 263 l 567 38 l 567 -43 591 -67 684 -67 c 841 -67 l 925 -67 947 -30 956 120 c 935 125 903 137 886 151 c 882 23 876 4 835 4 c h f"],
+"写":[1000, "310 386 m 320 425 329 468 339 513 c 796 513 l 796 578 l 353 578 l 361 615 369 652 376 686 c 301 693 l 279 576 244 415 217 320 c 744 320 l 724 124 703 39 674 14 c 664 4 651 2 628 2 c 603 2 535 3 467 10 c 480 -10 489 -39 491 -60 c 556 -64 620 -66 652 -63 c 690 -62 714 -55 736 -32 c 774 6 797 105 820 352 c 822 362 823 386 823 386 c h 657 213 m 95 213 l 95 144 l 657 144 l h 82 782 m 82 589 l 155 589 l 155 713 l 843 713 l 843 589 l 918 589 l 918 782 l h f"],
+"制":[1000, "362 625 m 564 625 l 564 693 l 362 693 l 362 833 l 291 833 l 291 693 l 185 693 l 196 727 206 764 215 799 c 145 813 l 125 717 90 617 45 550 c 63 544 96 531 111 522 c 128 550 145 586 161 625 c 291 625 l 291 520 l 48 520 l 48 452 l 291 452 l 291 352 l 94 352 l 94 5 l 162 5 l 162 284 l 291 284 l 291 -75 l 362 -75 l 362 284 l 500 284 l 500 80 l 500 70 497 67 486 67 c 476 66 443 66 400 67 c 410 48 419 22 422 2 c 477 2 515 3 538 14 c 563 26 568 45 568 79 c 568 352 l 362 352 l 362 452 l 603 452 l 603 520 l 362 520 l h 745 746 m 675 746 l 675 196 l 745 196 l h 852 826 m 852 25 l 852 8 847 4 831 3 c 814 3 758 3 699 5 c 709 -18 719 -52 723 -73 c 797 -73 852 -71 883 -58 c 913 -45 924 -23 924 26 c 924 826 l h f"],
+"力":[1000, "488 619 m 488 634 488 648 488 662 c 488 835 l 411 835 l 411 662 l 411 648 411 634 411 619 c 87 619 l 87 545 l 407 545 l 392 358 328 139 57 -22 c 75 -34 102 -63 114 -81 c 404 96 470 338 484 545 c 825 545 l 806 193 784 52 748 18 c 736 6 723 3 702 3 c 677 3 613 4 545 10 c 560 -12 569 -44 570 -66 c 631 -70 695 -72 730 -69 c 768 -65 792 -57 815 -29 c 859 21 880 170 902 580 c 903 591 904 619 904 619 c h f"],
+"加":[1000, "490 649 m 269 649 l 270 706 271 764 271 823 c 198 823 l 198 764 198 706 197 649 c 57 649 l 57 576 l 195 576 l 187 326 157 105 33 -26 c 51 -37 78 -61 89 -77 c 224 69 258 308 267 576 c 418 576 l 411 193 402 57 379 29 c 372 15 362 12 346 13 c 328 13 285 13 239 17 c 252 -4 259 -36 261 -58 c 305 -61 351 -61 378 -57 c 408 -54 426 -45 444 -19 c 475 24 482 169 490 611 c h 642 83 m 642 641 l 836 641 l 836 83 l h 572 713 m 572 -61 l 642 -61 l 642 12 l 836 12 l 836 -54 l 910 -54 l 910 713 l h f"],
+"单":[1000, "224 329 m 224 436 l 460 436 l 460 329 l h 224 601 m 460 601 l 460 496 l 224 496 l h 783 496 m 535 496 l 535 601 l 783 601 l h 783 329 m 535 329 l 535 436 l 783 436 l h 944 171 m 535 171 l 535 266 l 858 266 l 858 664 l 691 664 l 722 706 758 758 787 805 c 708 832 l 684 782 643 712 608 664 c 367 664 l 408 685 l 388 726 342 787 300 832 c 238 802 l 274 761 313 704 335 664 c 151 664 l 151 266 l 460 266 l 460 171 l 57 171 l 57 102 l 460 102 l 460 -76 l 535 -76 l 535 102 l 944 102 l h f"],
+"卡":[1000, "533 232 m 639 190 786 125 860 85 c 900 151 l 824 189 675 250 572 289 c h 516 470 m 516 624 l 844 624 l 844 695 l 516 695 l 516 837 l 439 837 l 439 470 l 56 470 l 56 397 l 442 397 l 442 -77 l 519 -77 l 519 397 l 945 397 l 945 470 l h f"],
+"印":[1000, "181 147 m 181 414 l 456 414 l 456 486 l 181 486 l 181 672 l 276 695 379 724 455 757 c 396 816 l 328 782 210 744 106 720 c 106 183 l 106 144 81 126 63 117 c 76 97 91 58 96 40 c 121 54 159 67 457 144 c 454 160 452 191 453 213 c h 910 766 m 534 766 l 534 -75 l 607 -75 l 607 693 l 837 693 l 837 175 l 837 160 832 155 816 154 c 800 154 745 153 684 156 c 696 135 709 98 713 77 c 787 77 839 78 870 92 c 901 105 910 131 910 174 c h f"],
+"厚":[1000, "940 716 m 940 784 l 134 784 l 134 493 l 134 336 126 118 38 -38 c 56 -44 87 -63 101 -75 c 194 87 207 327 207 492 c 207 716 l h 368 500 m 769 500 l 769 433 l 368 433 l h 368 612 m 769 612 l 769 548 l 368 548 l h 842 382 m 842 662 l 298 662 l 298 382 l h 952 163 m 614 163 l 614 182 l 699 209 789 248 855 290 c 810 329 l 794 325 l 295 325 l 295 271 l 704 271 l 655 249 595 227 542 213 c 542 163 l 214 163 l 214 103 l 542 103 l 542 7 l 542 -6 537 -10 521 -10 c 505 -11 445 -11 382 -9 c 391 -27 403 -51 408 -70 c 489 -70 541 -70 573 -60 c 604 -50 614 -33 614 5 c 614 103 l 952 103 l h f"],
+"双":[1000, "468 103 m 442 158 400 226 351 298 c 400 423 434 573 451 749 c 404 762 l 392 759 l 68 759 l 68 688 l 373 688 l 357 571 332 466 299 371 c 245 445 187 518 132 583 c 77 542 l 141 467 208 376 266 289 c 208 153 129 48 39 -18 c 58 -30 81 -59 93 -76 c 180 -7 256 90 315 215 c 353 155 385 99 405 53 c h 835 688 m 809 527 762 391 699 280 c 646 396 611 535 590 688 c h 868 762 m 855 759 l 494 759 l 494 688 l 518 688 l 547 503 588 340 652 207 c 583 108 498 34 402 -13 c 420 -27 442 -57 452 -76 c 544 -25 625 43 693 132 c 748 44 818 -27 905 -79 c 917 -60 940 -31 958 -17 c 867 32 795 107 740 200 c 827 338 888 518 916 748 c h f"],
+"哑":[1000, "246 673 m 246 256 l 136 256 l 136 673 l h 308 187 m 308 742 l 78 742 l 78 92 l 136 92 l 136 187 l h 589 709 m 691 709 l 691 34 l 589 34 l h 759 34 m 759 709 l 928 709 l 928 776 l 355 776 l 355 709 l 522 709 l 522 34 l 304 34 l 304 -34 l 957 -34 l 957 34 l h 345 540 m 381 431 417 287 430 203 c 496 222 l 482 303 444 444 405 552 c h 831 197 m 866 284 908 423 937 535 c 869 551 l 849 448 808 301 775 213 c h f"],
+"喷":[1000, "608 615 m 678 615 l 678 688 l 909 688 l 909 750 l 678 750 l 678 832 l 608 832 l 608 750 l 385 750 l 385 688 l 608 688 l h 461 447 m 529 447 l 529 513 l 760 513 l 760 447 l 829 447 l 829 513 l 950 513 l 950 575 l 829 575 l 829 642 l 760 642 l 760 575 l 529 575 l 529 642 l 461 642 l 461 575 l 342 575 l 342 513 l 461 513 l h 879 96 m 879 424 l 414 424 l 414 94 l 480 94 l 480 362 l 810 362 l 810 96 l h 241 673 m 241 256 l 137 256 l 137 673 l h 301 742 m 76 742 l 76 92 l 137 92 l 137 187 l 301 187 l h 611 183 m 611 115 579 32 304 -17 c 318 -30 336 -54 345 -70 c 635 -9 680 91 680 181 c 680 292 l 611 292 l h 682 63 m 739 36 882 -43 933 -77 c 967 -18 l 928 4 765 82 717 103 c h f"],
+"垫":[1000, "66 443 m 215 474 l 215 353 l 215 341 211 337 198 337 c 186 336 143 337 97 338 c 107 318 116 290 119 271 c 185 271 225 272 250 284 c 277 294 285 314 285 353 c 285 489 l 418 517 l 412 583 l 369 574 327 565 285 557 c 285 661 l 409 661 l 409 730 l 285 730 l 285 837 l 215 837 l 215 730 l 62 730 l 62 661 l 215 661 l 215 544 l 152 532 95 521 49 513 c h 535 149 m 852 149 l 852 212 l 535 212 l 535 305 l 464 305 l 527 345 569 396 596 461 c 642 429 684 399 712 374 c 751 432 l 718 458 669 491 617 525 c 628 567 635 614 639 667 c 776 667 l 774 433 779 288 885 288 c 940 288 962 317 971 420 c 953 425 930 437 914 449 c 911 377 905 353 888 353 c 841 353 839 482 846 732 c 644 732 l 645 765 646 800 647 837 c 577 837 l 576 800 575 764 574 732 c 440 732 l 440 667 l 570 667 l 567 629 562 595 555 563 c 528 580 501 597 477 610 c 440 559 l 471 542 504 521 537 500 c 510 429 465 377 387 339 c 402 328 422 303 431 286 c 441 292 452 298 462 304 c 462 212 l 152 212 l 152 149 l 462 149 l 462 23 l 59 23 l 59 -42 l 946 -42 l 946 23 l 535 23 l h f"],
+"复":[1000, "899 678 m 899 741 l 293 741 l 310 766 323 791 336 816 c 270 837 l 223 739 138 646 52 587 c 66 574 90 543 98 529 c 150 569 203 620 248 678 c h 699 199 m 650 153 582 115 505 85 c 429 115 366 153 319 199 c h 289 441 m 752 441 l 752 373 l 289 373 l h 289 558 m 752 558 l 752 492 l 289 492 l h 770 260 m 757 256 l 358 256 l 375 276 392 297 406 318 c 403 319 l 828 319 l 828 611 l 216 611 l 216 319 l 326 319 l 270 243 184 174 96 128 c 112 118 138 93 149 80 c 190 105 231 134 271 169 c 312 124 363 87 421 57 c 303 21 168 0 38 -10 c 48 -28 62 -57 66 -77 c 216 -62 372 -34 508 18 c 626 -30 768 -57 917 -70 c 926 -50 943 -20 958 -4 c 827 4 703 23 595 55 c 686 99 764 156 815 229 c h f"],
+"外":[1000, "459 684 m 271 684 l 285 729 296 775 307 823 c 234 837 l 198 663 135 498 44 395 c 60 385 93 361 105 348 c 161 418 209 510 247 614 c 437 614 l 420 509 393 418 359 339 c 317 375 258 417 210 447 c 165 398 l 219 362 285 311 327 272 c 256 142 159 51 43 -8 c 61 -20 92 -50 103 -69 c 316 47 472 280 525 671 c 474 688 l h 687 514 m 687 836 l 611 836 l 611 -76 l 687 -76 l 687 467 l 766 400 857 316 902 259 c 961 310 l 908 373 800 468 714 536 c h f"],
+"套":[1000, "585 673 m 614 638 650 602 688 569 c 327 569 l 364 602 398 637 426 673 c h 739 510 m 739 529 l 797 485 857 448 913 422 c 924 440 946 467 962 480 c 862 519 746 595 667 673 c 932 673 l 932 737 l 473 737 l 492 765 508 795 522 823 c 445 837 l 430 805 411 770 387 737 c 71 737 l 71 673 l 335 673 l 264 595 166 523 40 469 c 56 457 78 431 87 415 c 151 444 208 477 258 513 c 258 210 l 64 210 l 64 147 l 314 147 l 270 100 222 62 203 49 c 181 32 161 21 143 18 c 152 -1 162 -36 166 -52 c 198 -40 248 -38 754 -11 c 777 -35 797 -58 811 -76 c 876 -39 l 836 10 755 88 693 143 c 632 112 l 654 91 679 68 702 43 c 272 24 l 319 59 368 101 412 147 c 936 147 l 936 210 l 333 210 l 333 277 l 744 277 l 744 330 l 333 330 l 333 394 l 744 394 l 744 447 l 333 447 l 333 510 l h f"],
+"导":[1000, "751 732 m 751 627 l 215 627 l 215 732 l h 747 394 m 873 394 905 418 918 519 c 896 523 866 532 847 543 c 839 470 824 456 743 456 c 345 456 l 236 456 215 466 215 508 c 215 561 l 824 561 l 824 797 l 139 797 l 139 507 l 139 414 188 394 350 394 c h 942 291 m 722 291 l 722 368 l 647 368 l 647 291 l 65 291 l 65 222 l 258 222 l 214 184 l 276 132 346 56 376 4 c 431 53 l 400 103 333 171 272 222 c 647 222 l 647 14 l 647 -2 641 -7 622 -7 c 603 -8 531 -9 458 -6 c 469 -26 480 -53 484 -73 c 580 -73 640 -73 675 -62 c 710 -52 722 -32 722 13 c 722 222 l 941 222 l h f"],
+"封":[1000, "499 503 m 316 503 l 316 640 l 478 640 l 478 708 l 316 708 l 316 837 l 244 837 l 244 708 l 80 708 l 80 640 l 244 640 l 244 503 l 49 503 l 49 435 l 499 435 l h 316 80 m 316 228 l 487 228 l 487 295 l 316 295 l 316 412 l 244 412 l 244 295 l 72 295 l 72 228 l 244 228 l 244 69 l 167 57 96 47 40 39 c 51 -36 l 174 -14 351 15 518 43 c 514 112 l h 955 604 m 857 604 l 857 828 l 784 828 l 784 604 l 514 604 l 514 532 l 784 532 l 784 20 l 784 3 777 -2 759 -3 c 743 -3 687 -4 624 -2 c 635 -22 649 -54 653 -75 c 735 -75 784 -72 815 -60 c 844 -47 857 -26 857 20 c 857 532 l 955 532 l h 716 216 m 696 272 652 369 616 441 c 552 418 l 587 345 630 246 649 188 c h f"],
+"展":[1000, "813 724 m 813 622 l 218 622 l 218 724 l h 887 557 m 887 789 l 144 789 l 144 498 l 144 338 136 117 36 -40 c 54 -46 87 -66 101 -78 c 203 85 218 328 218 498 c 218 557 l h 470 393 m 669 393 l 669 288 l 470 288 l h 838 217 m 801 187 739 147 689 117 c 656 148 630 184 609 223 c 947 223 l 947 288 l 739 288 l 739 393 l 907 393 l 907 457 l 739 457 l 739 547 l 669 547 l 669 457 l 470 457 l 470 547 l 400 547 l 400 457 l 251 457 l 251 393 l 400 393 l 400 288 l 224 288 l 224 223 l 332 223 l 332 61 l 332 17 302 -5 284 -15 c 295 -30 310 -60 313 -78 c 333 -65 364 -56 614 5 c 612 20 614 49 617 67 c 402 19 l 402 223 l 540 223 l 608 69 735 -33 912 -78 c 922 -58 941 -31 958 -16 c 870 2 796 33 735 78 c 786 105 847 143 894 179 c h f"],
+"布":[1000, "938 612 m 938 684 l 429 684 l 446 729 463 774 477 819 c 400 837 l 386 786 369 735 347 684 c 64 684 l 64 612 l 315 612 l 248 480 156 357 35 275 c 50 259 69 231 79 213 c 133 250 181 294 224 343 c 224 15 l 298 15 l 298 360 l 510 360 l 510 -78 l 584 -78 l 584 360 l 809 360 l 809 111 l 809 97 804 93 787 92 c 772 92 714 91 650 93 c 660 73 671 46 674 26 c 760 25 813 26 843 38 c 874 49 883 70 883 110 c 883 430 l 584 430 l 584 564 l 510 564 l 510 430 l 292 430 l 332 487 367 548 397 612 c h f"],
+"帆":[1000, "414 649 m 273 649 l 273 837 l 208 837 l 208 649 l 71 649 l 71 129 l 129 129 l 129 582 l 208 582 l 208 -75 l 273 -75 l 273 582 l 357 582 l 357 213 l 357 205 355 202 347 202 c 293 202 l 301 184 310 156 312 137 c 349 137 374 139 392 151 c 410 163 414 183 414 212 c h 560 515 m 608 433 667 321 695 256 c 757 288 l 728 352 666 459 617 540 c h 858 19 m 852 19 846 22 842 26 c 838 29 836 37 836 45 c 836 800 l 480 800 l 480 381 l 480 238 467 76 330 -37 c 345 -46 374 -71 385 -83 c 530 37 550 227 550 380 c 550 730 l 768 730 l 768 53 l 768 -1 772 -17 787 -33 c 802 -47 820 -52 840 -52 c 884 -52 l 901 -52 919 -48 932 -38 c 944 -29 952 -15 956 10 c 960 31 964 92 964 141 c 946 146 925 158 911 170 c 912 117 910 70 909 51 c 907 39 902 29 899 24 c 895 20 887 19 879 19 c h f"],
+"干":[1000, "944 433 m 537 433 l 537 690 l 898 690 l 898 765 l 108 765 l 108 690 l 456 690 l 456 433 l 57 433 l 57 357 l 456 357 l 456 -75 l 537 -75 l 537 357 l 944 357 l h f"],
+"平":[1000, "946 347 m 536 347 l 536 696 l 890 696 l 890 769 l 108 769 l 108 696 l 460 696 l 460 347 l 56 347 l 56 274 l 460 274 l 460 -76 l 536 -76 l 536 274 l 946 274 l h 178 627 m 216 554 254 457 268 398 c 338 422 l 325 481 284 575 243 647 c h 708 395 m 747 455 795 550 831 630 c 753 652 l 728 580 682 478 645 416 c h f"],
+"张":[1000, "843 792 m 788 690 695 593 597 531 c 614 520 642 494 654 481 c 753 550 853 657 916 771 c h 169 341 m 174 391 180 450 185 505 c 361 505 l 361 799 l 96 799 l 96 729 l 289 729 l 289 575 l 121 575 l 116 479 103 353 92 274 c 130 274 l 130 273 l 289 273 l 280 94 269 23 250 5 c 241 -4 232 -6 215 -5 c 197 -5 149 -5 97 -1 c 109 -19 118 -46 120 -67 c 170 -69 220 -70 245 -67 c 275 -65 295 -59 312 -38 c 340 -9 352 77 364 309 c 365 319 366 341 366 341 c h 955 380 m 955 451 l 561 451 l 561 817 l 488 817 l 488 451 l 377 451 l 377 380 l 488 380 l 488 49 l 488 9 461 -10 443 -18 c 454 -34 469 -64 474 -83 c 490 -68 518 -55 716 27 c 713 44 711 75 712 96 c 561 38 l 561 380 l 658 380 l 704 187 789 24 918 -62 c 929 -43 951 -17 969 -3 c 851 68 770 213 728 380 c h f"],
+"彩":[1000, "843 819 m 786 743 681 662 591 616 c 612 601 633 578 647 561 c 741 615 847 700 916 789 c h 872 547 m 809 465 693 382 598 333 c 617 319 639 295 652 278 c 754 335 869 424 942 516 c h 525 825 m 414 791 217 766 53 753 c 62 736 72 709 73 691 c 239 702 441 726 571 763 c h 464 466 m 496 515 536 594 569 661 c 497 681 l 477 622 437 539 408 486 c h 386 522 m 375 564 347 629 317 677 c 259 660 l 287 611 314 544 324 501 c h 228 493 m 214 537 176 602 138 650 c 82 625 l 119 576 156 509 169 464 c h 570 313 m 570 381 l 364 381 l 364 485 l 292 485 l 292 381 l 60 381 l 60 313 l 269 313 l 212 214 117 112 31 59 c 47 44 67 14 76 -5 c 151 49 231 136 292 225 c 292 -75 l 364 -75 l 364 243 l 422 193 478 131 507 88 c 558 137 l 523 186 450 258 380 313 c h 894 266 m 823 146 686 43 542 -14 c 562 -31 584 -57 595 -77 c 746 -8 885 103 967 237 c h f"],
+"户":[1000, "247 414 m 248 433 248 450 248 467 c 248 613 l 768 613 l 768 414 l h 528 683 m 574 697 l 562 736 536 796 513 842 c 441 823 l 461 779 483 722 495 683 c 172 683 l 172 467 l 172 317 159 110 38 -37 c 56 -45 89 -69 101 -82 c 200 36 234 201 245 344 c 768 344 l 768 279 l 843 279 l 843 683 l h f"],
+"文":[1000, "578 689 m 564 731 530 795 500 842 c 423 820 l 453 771 485 704 497 663 c h 709 588 m 659 453 592 343 503 253 c 409 347 337 461 285 588 c h 950 588 m 950 661 l 54 661 l 54 588 l 208 588 l 266 437 345 307 448 201 c 339 109 205 41 40 -6 c 55 -23 77 -57 86 -75 c 252 -22 390 50 502 148 c 613 48 749 -25 912 -71 c 924 -50 945 -19 963 -2 c 804 37 669 108 559 201 c 659 304 736 430 793 588 c h f"],
+"旗":[1000, "288 700 m 274 737 242 794 214 837 c 151 816 l 178 772 209 713 223 674 c h 940 668 m 940 731 l 530 731 l 543 761 553 793 562 825 c 496 840 l 474 753 434 671 384 610 c 384 672 l 45 672 l 45 606 l 145 606 l 141 360 131 109 38 -31 c 56 -42 79 -62 91 -78 c 166 37 193 210 204 400 c 310 400 l 302 131 294 36 278 14 c 271 3 264 0 251 0 c 237 0 209 1 177 3 c 187 -15 194 -43 195 -63 c 229 -65 261 -65 282 -62 c 305 -59 321 -52 336 -32 c 360 3 368 111 377 434 c 378 444 378 468 378 468 c 207 468 l 209 514 210 560 211 606 c 381 606 l 372 594 362 583 351 574 c 367 563 393 540 405 529 c 441 566 473 614 500 668 c h 567 108 m 532 53 473 1 414 -36 c 431 -47 457 -69 469 -81 c 527 -40 593 25 633 88 c h 719 75 m 775 28 844 -38 877 -80 c 930 -38 l 897 3 826 67 769 110 c h 582 259 m 781 259 l 781 187 l 582 187 l h 781 497 m 781 432 l 582 432 l 582 497 l h 582 381 m 781 381 l 781 311 l 582 311 l h 848 187 m 848 497 l 923 497 l 923 560 l 848 560 l 848 625 l 781 625 l 781 560 l 582 560 l 582 625 l 516 625 l 516 560 l 454 560 l 454 497 l 516 497 l 516 187 l 408 187 l 408 125 l 950 125 l 950 187 l h f"],
+"无":[1000, "648 19 m 597 19 588 27 588 62 c 588 403 l 947 403 l 947 476 l 502 476 l 513 550 518 626 520 697 c 890 697 l 890 769 l 118 769 l 118 697 l 447 697 l 444 626 441 550 429 476 c 56 476 l 56 403 l 416 403 l 374 232 278 73 43 -16 c 61 -30 82 -58 93 -77 c 349 26 449 210 490 403 c 511 403 l 511 62 l 511 -27 538 -53 641 -53 c 827 -53 l 923 -53 946 -12 956 147 c 935 152 902 165 885 178 c 879 42 871 19 822 19 c h f"],
+"明":[1000, "340 708 m 340 519 l 153 519 l 153 708 l h 153 252 m 153 451 l 340 451 l 340 252 l h 409 183 m 409 775 l 83 775 l 83 91 l 153 91 l 153 183 l h 567 310 m 572 355 573 399 573 440 c 573 485 l 852 485 l 852 310 l h 852 724 m 852 553 l 573 553 l 573 724 l h 924 794 m 501 794 l 501 440 l 501 285 484 97 316 -32 c 331 -42 359 -67 371 -83 c 484 4 535 123 557 242 c 852 242 l 852 22 l 852 4 845 -2 826 -3 c 810 -3 747 -4 682 -2 c 694 -21 706 -54 710 -74 c 795 -74 850 -72 882 -61 c 914 -48 924 -25 924 22 c h f"],
+"板":[1000, "385 366 m 368 395 295 509 269 545 c 269 575 l 388 575 l 388 645 l 269 645 l 269 837 l 199 837 l 199 645 l 61 645 l 61 575 l 194 575 l 163 437 100 278 36 198 c 49 180 66 147 74 127 c 120 194 165 305 199 421 c 199 -76 l 269 -76 l 269 455 l 296 404 328 343 341 309 c h 824 475 m 800 370 760 279 709 205 c 659 283 622 375 596 475 c h 862 545 m 849 543 l 501 543 l 501 682 l 650 693 820 716 925 759 c 875 817 l 776 776 584 752 428 743 c 428 501 l 428 343 418 120 308 -38 c 325 -44 355 -66 368 -80 c 477 78 499 309 501 475 c 530 475 l 561 351 604 239 663 146 c 599 72 524 18 440 -16 c 456 -31 475 -58 485 -77 c 568 -39 642 14 707 84 c 763 14 830 -41 913 -79 c 923 -58 946 -30 963 -15 c 879 17 810 72 753 142 c 826 242 880 369 908 531 c h f"],
+"架":[1000, "835 483 m 630 483 l 630 690 l 835 690 l h 908 756 m 560 756 l 560 418 l 908 418 l h 414 666 m 404 538 394 486 381 471 c 373 462 365 461 352 461 c 337 461 303 462 264 465 c 275 447 282 420 284 399 c 324 397 362 397 383 399 c 407 401 424 407 440 425 c 464 451 474 522 485 701 c 486 710 487 731 487 731 c 282 731 l 286 764 288 799 290 835 c 217 835 l 216 799 214 763 211 731 c 59 731 l 59 666 l 202 666 l 183 556 141 473 40 421 c 56 409 77 383 86 366 c 204 430 253 532 274 666 c h 923 231 m 923 298 l 536 298 l 536 394 l 460 394 l 460 298 l 64 298 l 64 231 l 405 231 l 319 133 174 45 44 2 c 59 -13 82 -40 93 -59 c 224 -9 368 88 460 199 c 460 -78 l 536 -78 l 536 192 l 628 85 768 -4 903 -51 c 914 -32 936 -3 952 11 c 815 51 672 134 587 231 c h f"],
+"毫":[1000, "943 757 m 555 757 l 541 783 519 818 499 845 c 431 823 l 444 803 459 780 470 757 c 59 757 l 59 698 l 943 698 l h 270 599 m 736 599 l 736 520 l 270 520 l h 813 473 m 813 646 l 197 646 l 197 473 l h 140 366 m 861 366 l 861 262 l 929 262 l 929 420 l 74 420 l 74 256 l 140 256 l h 585 -7 m 518 -7 504 -1 504 32 c 504 63 l 902 89 l 897 139 l 504 114 l 504 170 l 844 193 l 838 240 l 504 218 l 504 274 l 600 283 690 296 756 312 c 725 355 l 604 327 379 307 199 297 c 205 285 211 266 213 253 c 282 255 357 260 431 266 c 431 213 l 131 193 l 136 145 l 431 165 l 431 109 l 83 86 l 88 34 l 431 58 l 431 32 l 431 -44 465 -62 582 -62 c 834 -62 l 922 -62 946 -39 955 52 c 935 55 908 64 891 74 c 887 4 876 -7 827 -7 c h f"],
+"测":[1000, "486 94 m 537 44 595 -26 623 -69 c 670 -36 l 643 7 582 74 532 122 c h 314 778 m 314 156 l 373 156 l 373 721 l 587 721 l 587 159 l 648 159 l 648 778 l h 864 824 m 864 9 l 864 -6 858 -11 844 -11 c 830 -12 784 -12 731 -11 c 740 -29 750 -56 753 -73 c 822 -74 865 -72 891 -61 c 915 -50 925 -32 925 10 c 925 824 l h 728 747 m 728 153 l 787 153 l 787 747 l h 446 650 m 446 299 l 446 180 428 56 261 -29 c 272 -39 290 -62 297 -75 c 475 15 504 166 504 299 c 504 650 l h 85 773 m 141 742 211 695 245 663 c 290 722 l 255 753 183 797 129 826 c h 42 505 m 96 475 169 430 205 400 c 248 459 l 211 488 139 530 84 557 c h 62 -25 m 129 -64 l 171 27 220 150 256 254 c 196 293 l 157 181 101 53 62 -25 c h f"],
+"涂":[1000, "329 711 m 288 745 207 790 145 818 c 96 769 l 159 738 239 690 278 656 c h 269 452 m 227 484 146 526 83 553 c 39 499 l 103 471 183 425 222 394 c h 248 301 m 192 192 119 66 68 -7 c 130 -58 l 186 31 253 151 303 251 c h 419 222 m 384 155 332 78 284 25 c 301 15 330 -4 343 -16 c 389 40 446 126 487 201 c h 938 277 m 938 345 l 657 345 l 657 466 l 826 466 l 826 532 l 405 532 l 405 466 l 584 466 l 584 345 l 315 345 l 315 277 l 584 277 l 584 10 l 584 -3 580 -8 565 -9 c 551 -9 502 -9 446 -7 c 457 -27 468 -57 472 -77 c 544 -77 591 -76 620 -64 c 648 -52 657 -32 657 10 c 657 277 l h 743 197 m 795 133 857 44 886 -12 c 947 23 l 919 77 856 162 802 226 c h 612 843 m 536 720 396 606 256 541 c 273 527 293 503 304 487 c 418 545 530 633 614 733 c 714 621 814 554 915 497 c 926 517 946 542 965 557 c 860 607 751 673 652 782 c 660 794 668 804 675 816 c h f"],
+"灯":[1000, "103 634 m 98 554 83 451 59 390 c 117 366 l 142 437 157 546 160 626 c h 293 831 m 221 831 l 221 513 l 221 328 205 130 47 -22 c 64 -34 88 -60 99 -77 c 186 6 235 102 261 203 c 306 155 365 87 391 51 c 440 109 l 415 137 315 243 277 277 c 290 354 293 435 293 513 c h 354 421 m 382 473 416 556 444 624 c 381 650 l 365 588 333 498 308 443 c h 956 756 m 444 756 l 444 683 l 706 683 l 706 33 l 706 13 698 7 679 7 c 658 6 585 5 512 8 c 525 -13 538 -49 542 -71 c 637 -71 699 -70 735 -56 c 770 -44 783 -19 783 32 c 783 683 l 956 683 l h f"],
+"灰":[1000, "916 641 m 916 713 l 362 713 l 366 751 369 791 373 832 c 296 837 l 293 795 289 753 284 713 c 72 713 l 72 641 l 275 641 l 243 401 179 208 45 82 c 64 69 95 38 106 24 c 249 168 316 375 353 641 c h 764 265 m 797 315 837 386 869 452 c 805 483 l 782 424 739 345 707 295 c h 413 244 m 442 298 464 386 477 451 c 415 472 l 403 409 379 323 350 271 c h 580 593 m 570 323 551 90 264 -18 c 279 -31 300 -59 309 -76 c 479 -10 564 100 607 235 c 673 100 771 -10 891 -71 c 901 -52 924 -26 939 -13 c 800 50 689 184 633 341 c 646 420 651 505 655 593 c h f"],
+"片":[1000, "259 504 m 900 504 l 900 579 l 620 579 l 620 835 l 542 835 l 542 579 l 259 579 l 259 810 l 183 810 l 183 479 l 183 305 169 121 43 -20 c 60 -33 88 -60 100 -78 c 192 23 231 144 247 269 c 667 269 l 667 -76 l 746 -76 l 746 345 l 255 345 l 258 390 259 435 259 480 c h f"],
+"版":[1000, "177 494 m 439 494 l 439 561 l 352 561 l 352 838 l 284 838 l 284 561 l 177 561 l 177 815 l 108 815 l 108 421 l 108 271 99 92 34 -34 c 50 -45 76 -66 87 -80 c 145 21 167 152 174 284 c 311 284 l 311 -76 l 380 -76 l 380 351 l 176 351 l 177 375 177 399 177 422 c h 850 478 m 828 365 790 267 741 189 c 692 271 658 371 634 478 c h 884 549 m 872 547 l 554 547 l 554 710 l 689 720 839 739 945 766 c 898 828 l 798 803 629 780 483 768 c 483 426 l 483 278 474 92 398 -40 c 416 -49 443 -69 457 -82 c 542 60 554 259 554 426 c 554 478 l 576 478 l 601 345 641 226 699 129 c 646 62 582 12 514 -19 c 529 -33 548 -60 558 -79 c 627 -44 687 4 740 66 c 786 5 842 -44 909 -79 c 921 -59 942 -33 959 -19 c 889 13 831 62 784 124 c 854 228 905 365 928 537 c h f"],
+"牛":[1000, "947 345 m 550 345 l 550 582 l 891 582 l 891 655 l 550 655 l 550 837 l 473 837 l 473 655 l 261 655 l 280 700 297 747 310 795 c 235 810 l 199 675 135 541 57 457 c 76 448 110 429 126 418 c 162 463 198 519 229 582 c 473 582 l 473 345 l 56 345 l 56 272 l 473 272 l 473 -76 l 550 -76 l 550 272 l 947 272 l h f"],
+"特":[1000, "383 369 m 286 339 l 286 561 l 380 561 l 380 632 l 286 632 l 286 836 l 214 836 l 214 632 l 149 632 l 155 670 159 709 163 749 c 101 760 l 91 636 73 506 42 423 c 58 417 87 402 99 392 c 115 438 129 497 139 561 c 214 561 l 214 318 l 151 299 94 282 50 271 c 67 196 l 109 210 160 225 214 243 c 214 -76 l 286 -76 l 286 267 l 320 277 354 289 389 301 c h 458 214 m 506 165 559 97 580 51 c 638 89 l 615 135 561 201 513 248 c h 954 464 m 954 534 l 712 534 l 712 660 l 908 660 l 908 729 l 712 729 l 712 836 l 641 836 l 641 729 l 447 729 l 447 660 l 641 660 l 641 534 l 391 534 l 391 464 l 762 464 l 762 345 l 406 345 l 406 276 l 762 276 l 762 16 l 762 1 757 -2 742 -3 c 725 -4 672 -4 612 -2 c 622 -23 632 -55 635 -76 c 710 -76 761 -75 793 -63 c 823 -51 833 -29 833 15 c 833 276 l 949 276 l 949 345 l 833 345 l 833 464 l h f"],
+"珠":[1000, "377 197 m 333 183 289 170 247 158 c 247 413 l 362 413 l 362 482 l 247 482 l 247 699 l 381 699 l 381 769 l 50 769 l 50 699 l 176 699 l 176 482 l 57 482 l 57 413 l 176 413 l 176 137 l 127 123 82 112 46 102 c 61 30 l 386 128 l h 957 338 m 957 406 l 702 406 l 702 582 l 908 582 l 908 650 l 702 650 l 702 836 l 631 836 l 631 650 l 519 650 l 530 690 539 734 546 779 c 477 791 l 460 669 428 551 375 473 c 393 465 423 447 436 436 c 461 476 482 526 501 582 c 631 582 l 631 406 l 379 406 l 379 338 l 596 338 l 534 211 428 87 322 25 c 337 12 361 -14 372 -31 c 468 34 564 147 631 271 c 631 -76 l 702 -76 l 702 276 l 761 159 843 46 923 -20 c 936 -1 960 24 976 37 c 886 100 791 219 735 338 c h f"],
+"白":[1000, "220 70 m 220 303 l 778 303 l 778 70 l h 778 603 m 778 376 l 220 376 l 220 603 l h 472 677 m 495 721 519 774 538 823 c 446 840 l 434 793 413 728 391 677 c 147 677 l 147 -77 l 220 -77 l 220 -4 l 778 -4 l 778 -72 l 855 -72 l 855 677 l h f"],
+"皮":[1000, "754 377 m 712 282 648 207 568 149 c 489 209 427 287 383 377 c h 224 455 m 224 629 l 489 629 l 489 447 l 224 447 l h 806 450 m 792 447 l 565 447 l 565 629 l 820 629 l 801 582 781 534 763 501 c 831 480 l 861 532 895 614 923 689 c 867 704 l 853 701 l 565 701 l 565 838 l 489 838 l 489 701 l 151 701 l 151 456 l 151 311 139 115 33 -24 c 50 -33 80 -58 92 -73 c 189 53 217 232 223 377 c 306 377 l 354 268 420 178 504 107 c 411 53 302 15 187 -8 c 201 -24 222 -56 230 -76 c 351 -47 467 -5 566 59 c 660 -6 775 -51 909 -79 c 919 -58 940 -27 956 -10 c 831 11 722 50 632 106 c 730 183 808 287 855 422 c h f"],
+"相":[1000, "287 553 m 430 553 l 430 623 l 287 623 l 287 837 l 217 837 l 217 623 l 55 623 l 55 553 l 208 553 l 173 415 102 260 33 177 c 45 159 64 130 72 109 c 126 177 178 288 217 403 c 217 -75 l 287 -75 l 287 380 l 325 331 370 268 389 235 c 435 296 l 414 323 322 429 287 465 c h 545 60 m 545 233 l 848 233 l 848 60 l h 848 708 m 848 541 l 545 541 l 545 708 l h 545 473 m 848 473 l 848 301 l 545 301 l h 474 778 m 474 -69 l 545 -69 l 545 -9 l 848 -9 l 848 -66 l 921 -66 l 921 778 l h f"],
+"真":[1000, "274 247 m 727 247 l 727 176 l 274 176 l h 727 574 m 727 507 l 274 507 l 274 574 l h 727 354 m 727 294 l 274 294 l 274 354 l h 727 402 m 274 402 l 274 459 l 727 459 l h 941 176 m 801 176 l 801 625 l 513 625 l 517 644 521 665 525 688 c 916 688 l 916 752 l 536 752 l 549 829 l 470 838 l 468 813 465 782 461 752 c 88 752 l 88 688 l 452 688 l 450 665 446 644 442 625 c 202 625 l 202 176 l 60 176 l 60 113 l 941 113 l h 348 93 m 285 51 160 2 60 -25 c 76 -39 99 -62 111 -77 c 210 -49 334 1 413 51 c h 593 48 m 704 11 817 -37 885 -75 c 945 -23 l 872 13 750 61 639 96 c h f"],
+"示":[1000, "850 762 m 152 762 l 152 689 l 850 689 l h 237 351 m 193 238 121 129 39 59 c 58 49 92 26 106 14 c 186 90 264 209 313 331 c h 682 322 m 755 225 829 96 857 14 c 930 46 l 901 130 823 257 750 350 c h 63 521 m 63 448 l 462 448 l 462 22 l 462 6 456 1 437 1 c 419 0 354 0 286 2 c 297 -20 309 -53 313 -75 c 400 -75 459 -74 494 -62 c 529 -50 541 -27 541 20 c 541 448 l 938 448 l 938 521 l h f"],
+"种":[1000, "281 487 m 409 487 l 409 557 l 281 557 l 281 724 l 330 735 375 749 413 764 c 368 823 l 293 790 162 761 50 743 c 58 727 68 701 71 685 c 115 691 162 699 209 708 c 209 557 l 49 557 l 49 487 l 199 487 l 159 373 89 244 26 173 c 38 156 56 126 64 106 c 116 168 168 267 209 368 c 209 -74 l 281 -74 l 281 386 l 314 338 354 274 371 242 c 416 300 l 396 328 310 435 281 466 c h 726 318 m 726 555 l 863 555 l 863 318 l h 512 318 m 512 555 l 653 555 l 653 318 l h 726 627 m 726 834 l 653 834 l 653 627 l 441 627 l 441 186 l 512 186 l 512 247 l 653 247 l 653 -74 l 726 -74 l 726 247 l 863 247 l 863 191 l 936 191 l 936 627 l h f"],
+"米":[1000, "811 786 m 777 709 715 602 665 536 c 729 507 l 779 570 843 670 891 754 c h 328 547 m 304 611 243 707 187 777 c 120 749 l 177 676 234 577 256 515 c h 937 380 m 937 453 l 537 453 l 537 835 l 460 835 l 460 453 l 62 453 l 62 380 l 401 380 l 316 240 171 102 40 31 c 56 15 81 -12 93 -31 c 226 50 367 193 460 345 c 460 -77 l 537 -77 l 537 347 l 632 200 776 57 907 -22 c 920 -2 945 27 963 42 c 832 110 686 245 597 380 c h f"],
+"粉":[1000, "356 773 m 342 709 313 612 289 553 c 340 537 l 366 593 397 683 422 757 c h 165 555 m 155 612 132 699 112 766 c 56 754 l 77 686 98 597 106 539 c h 478 442 m 562 531 610 655 638 803 c 568 813 l 544 668 492 548 401 473 c 401 494 l 270 494 l 270 836 l 200 836 l 200 494 l 49 494 l 49 425 l 185 425 l 151 319 91 199 35 132 c 48 114 66 81 75 61 c 120 118 165 211 200 305 c 200 -76 l 270 -76 l 270 297 l 305 250 347 190 365 160 c 411 218 l 391 244 303 344 270 379 c 270 425 l 401 425 l 401 462 l 412 442 425 412 429 397 c 440 405 451 415 461 425 c 461 372 l 581 372 l 561 186 506 56 378 -21 c 392 -33 419 -61 428 -75 c 565 18 629 160 652 372 c 801 372 l 789 127 776 35 755 12 c 746 1 737 -1 721 -1 c 705 -1 666 0 623 4 c 635 -15 641 -44 642 -65 c 686 -67 730 -68 755 -65 c 781 -62 800 -55 818 -33 c 847 3 860 109 874 407 c 875 418 875 442 875 442 c h 717 807 m 753 625 806 509 912 406 c 922 427 945 452 964 467 c 866 554 817 655 782 819 c h f"],
+"纸":[1000, "63 -17 m 402 69 l 395 131 l 267 103 135 73 49 56 c h 182 282 m 260 369 336 476 402 584 c 341 622 l 322 587 302 552 280 519 c 144 505 l 205 590 266 700 312 806 c 243 837 l 200 718 125 587 102 554 c 80 520 62 496 43 492 c 53 474 64 438 68 422 c 82 429 106 436 237 453 c 190 387 148 334 128 314 c 97 278 74 255 52 250 c 60 232 71 198 75 184 c 96 196 131 206 403 261 c 402 276 401 304 403 323 c h 513 451 m 513 692 l 568 699 624 707 680 717 c 681 623 684 534 689 451 c h 934 382 m 934 451 l 760 451 l 755 536 752 629 753 729 c 814 741 872 755 920 769 c 867 829 l 766 797 592 766 443 746 c 443 50 l 443 10 422 -10 407 -20 c 418 -32 434 -62 439 -79 c 458 -64 487 -51 692 19 c 689 34 685 64 684 83 c 513 29 l 513 382 l 694 382 l 716 118 765 -67 866 -67 c 929 -67 952 -24 962 126 c 943 132 918 148 902 163 c 899 54 890 5 873 5 c 822 5 782 153 765 382 c h f"],
+"纹":[1000, "173 281 m 246 366 317 469 379 573 c 319 608 l 304 577 285 546 266 515 c 136 500 l 196 588 254 699 299 804 c 228 836 l 189 716 117 586 95 553 c 74 519 57 496 39 493 c 48 473 60 438 63 422 c 77 429 101 435 225 452 c 180 385 137 330 118 310 c 90 275 66 252 47 247 c 55 229 65 197 68 182 c 88 195 122 204 370 253 c 369 269 369 298 371 317 c h 378 143 m 256 110 131 78 49 59 c 63 -10 l 154 14 272 49 388 81 c h 787 571 m 764 426 726 311 664 220 c 601 315 558 434 532 571 c h 954 571 m 954 643 l 677 643 l 736 668 l 716 714 670 785 629 837 c 566 813 l 606 760 650 689 669 643 c 381 643 l 381 571 l 460 571 l 494 406 542 269 618 161 c 547 84 453 29 325 -10 c 341 -26 364 -57 374 -73 c 496 -29 591 28 663 105 c 730 29 815 -29 923 -66 c 935 -46 955 -19 971 -4 c 862 29 777 86 710 161 c 787 264 834 398 862 571 c h f"],
+"纺":[1000, "170 283 m 249 370 329 478 396 589 c 336 632 l 316 594 292 555 268 519 c 136 505 l 195 588 254 696 300 802 c 234 835 l 189 716 117 590 94 559 c 73 526 56 503 39 499 c 47 478 58 441 62 424 c 76 432 99 437 223 453 c 179 391 139 343 121 324 c 88 288 66 264 44 259 c 52 239 64 202 68 186 c 87 198 122 206 380 251 c 377 266 376 295 377 315 c h 383 137 m 259 106 130 74 44 57 c 57 -18 l 148 6 273 37 390 69 c h 948 593 m 948 664 l 673 664 l 735 686 l 726 724 704 787 684 835 c 614 815 l 632 767 653 704 661 664 c 428 664 l 428 593 l 552 593 l 545 345 529 102 350 -27 c 368 -39 390 -62 402 -80 c 541 24 592 188 612 374 c 819 374 l 809 128 796 34 776 11 c 767 0 758 -2 740 -1 c 723 -1 676 -1 627 4 c 639 -16 647 -46 648 -67 c 697 -70 745 -71 772 -69 c 801 -66 820 -58 838 -35 c 868 1 879 108 892 409 c 893 419 893 444 893 444 c 619 444 l 622 493 624 542 626 593 c h f"],
+"绘":[1000, "635 840 m 576 703 470 582 354 507 c 366 491 386 454 393 437 c 490 506 582 604 649 717 c 719 622 823 519 913 452 c 921 472 938 503 952 520 c 858 580 746 685 683 778 c 689 791 695 804 701 818 c h 481 438 m 822 438 l 822 506 l 481 506 l h 172 289 m 241 378 307 487 362 594 c 298 630 l 280 591 259 551 239 514 c 131 503 l 187 590 241 702 280 809 c 210 839 l 175 720 109 588 89 556 c 69 521 53 497 36 492 c 45 473 57 438 60 422 c 74 429 96 435 201 449 c 163 388 129 339 113 319 c 85 283 63 257 43 252 c 52 234 63 198 66 184 c 87 196 118 207 348 267 c 346 282 344 310 345 330 c h 60 -17 m 145 15 254 58 359 98 c 346 162 l 234 121 118 80 42 55 c h 716 168 m 741 136 767 97 791 59 c 504 32 l 547 98 606 199 644 264 c 916 264 l 916 333 l 397 333 l 397 264 l 564 264 l 527 198 450 70 428 44 c 411 26 387 20 367 15 c 375 -1 389 -37 393 -55 c 419 -44 459 -38 826 2 c 842 -28 856 -55 866 -78 c 929 -47 l 901 18 834 119 776 194 c h f"],
+"背":[1000, "332 468 m 405 468 l 405 837 l 332 837 l 332 750 l 82 750 l 82 690 l 332 690 l 332 600 l 227 582 128 567 58 556 c 69 492 l 144 507 237 523 332 542 c h 274 150 m 274 239 l 733 239 l 733 150 l h 733 378 m 733 294 l 274 294 l 274 378 l h 808 436 m 200 436 l 200 -77 l 274 -77 l 274 95 l 733 95 l 733 7 l 733 -7 727 -12 711 -13 c 696 -14 638 -14 579 -11 c 589 -30 601 -57 604 -78 c 684 -78 735 -77 766 -66 c 797 -55 808 -36 808 6 c h 676 542 m 631 542 624 547 624 574 c 624 652 l 718 674 824 706 902 738 c 849 792 l 795 765 707 734 624 711 c 624 837 l 550 837 l 550 574 l 550 498 573 477 668 477 c 837 477 l 911 477 933 503 941 600 c 921 605 891 615 874 626 c 871 554 864 542 830 542 c h f"],
+"胶":[1000, "930 690 m 670 690 l 737 718 l 724 754 692 804 660 841 c 594 815 l 625 777 654 725 668 690 c 415 690 l 415 621 l 930 621 l h 730 562 m 793 497 867 406 898 346 c 954 391 l 921 450 846 537 782 600 c h 535 595 m 499 525 436 441 371 388 c 387 376 410 356 422 343 c 488 402 556 486 600 566 c h 170 317 m 171 358 172 399 172 435 c 172 489 l 298 489 l 298 317 l h 298 722 m 298 556 l 172 556 l 172 722 l h 366 789 m 106 789 l 106 434 l 106 288 101 92 35 -47 c 52 -54 81 -71 94 -83 c 138 12 157 134 166 249 c 298 249 l 298 14 l 298 2 294 -1 283 -2 c 274 -2 240 -3 205 -1 c 214 -19 224 -50 226 -69 c 279 -69 313 -67 335 -55 c 358 -43 366 -23 366 14 c h 773 418 m 750 335 713 260 663 195 c 612 260 572 335 543 416 c 479 398 l 512 302 558 215 616 141 c 549 73 465 19 365 -24 c 380 -36 402 -63 412 -79 c 511 -36 594 19 662 87 c 730 17 810 -38 904 -75 c 915 -54 937 -25 954 -9 c 860 22 779 74 711 142 c 771 215 815 300 844 400 c h f"],
+"膜":[1000, "518 618 m 586 618 l 586 692 l 734 692 l 734 618 l 802 618 l 802 692 l 944 692 l 944 754 l 802 754 l 802 835 l 734 835 l 734 754 l 586 754 l 586 836 l 518 836 l 518 754 l 381 754 l 381 692 l 518 692 l h 162 332 m 164 369 164 405 164 437 c 164 495 l 284 495 l 284 332 l h 284 724 m 284 564 l 164 564 l 164 724 l h 346 792 m 101 792 l 101 437 l 101 293 96 95 33 -45 c 49 -50 77 -66 89 -76 c 132 19 151 146 159 263 c 284 263 l 284 12 l 284 -1 280 -5 268 -5 c 258 -5 223 -5 185 -4 c 194 -22 202 -51 204 -68 c 261 -68 295 -67 316 -56 c 338 -44 346 -25 346 11 c h 504 412 m 816 412 l 816 341 l 504 341 l h 504 535 m 816 535 l 816 464 l 504 464 l h 940 149 m 940 214 l 682 214 l 686 237 689 262 691 287 c 886 287 l 886 589 l 436 589 l 436 287 l 618 287 l 616 261 613 236 608 214 c 381 214 l 381 149 l 592 149 l 561 66 496 12 356 -22 c 370 -35 388 -62 395 -78 c 553 -37 626 30 661 133 c 708 29 788 -44 907 -78 c 916 -60 936 -32 953 -19 c 844 6 766 66 723 149 c h f"],
+"色":[1000, "598 683 m 569 641 530 595 493 561 c 229 561 l 267 599 305 640 337 683 c h 785 318 m 546 318 l 546 492 l 785 492 l h 244 492 m 474 492 l 474 318 l 244 318 l h 373 8 m 265 8 244 23 244 82 c 244 247 l 785 247 l 785 203 l 858 203 l 858 561 l 583 561 l 630 609 676 666 711 719 c 662 754 l 647 750 l 384 750 l 397 772 409 793 421 815 c 355 840 l 286 706 164 584 43 510 c 55 493 77 457 83 440 c 113 461 143 483 172 509 c 172 83 l 172 -32 221 -60 378 -60 c 762 -60 l 912 -60 942 -15 959 140 c 937 144 907 155 888 167 c 876 36 861 8 762 8 c h f"],
+"英":[1000, "283 573 m 356 573 l 356 676 l 639 676 l 639 573 l 712 573 l 712 676 l 924 676 l 924 744 l 712 744 l 712 835 l 639 835 l 639 744 l 356 744 l 356 835 l 283 835 l 283 744 l 72 744 l 72 676 l 283 676 l h 235 278 m 235 444 l 458 444 l 458 350 l 458 326 457 302 453 278 c h 769 444 m 769 278 l 530 278 l 533 301 534 326 534 349 c 534 444 l h 941 208 m 941 278 l 843 278 l 843 511 l 534 511 l 534 625 l 458 625 l 458 511 l 163 511 l 163 278 l 60 278 l 60 208 l 432 208 l 392 119 292 38 42 -17 c 58 -33 78 -63 87 -79 c 347 -16 459 78 505 183 c 584 37 719 -44 917 -79 c 928 -59 948 -28 965 -12 c 774 15 640 85 568 208 c h f"],
+"覆":[1000, "816 585 m 648 585 l 648 647 l 816 647 l h 413 585 m 413 647 l 578 647 l 578 585 l h 186 647 m 345 647 l 345 585 l 186 585 l h 413 745 m 578 745 l 578 697 l 413 697 l h 887 697 m 648 697 l 648 745 l 933 745 l 933 799 l 71 799 l 71 745 l 345 745 l 345 697 l 118 697 l 118 536 l 887 536 l h 754 105 m 721 79 679 56 630 38 c 576 56 530 79 496 105 c h 469 274 m 794 274 l 794 233 l 469 233 l h 469 354 m 794 354 l 794 313 l 469 313 l h 819 155 m 807 152 l 556 152 l 571 165 585 178 598 192 c 859 192 l 859 395 l 437 395 l 445 407 453 418 461 430 c 915 430 l 915 482 l 493 482 l 499 494 505 507 511 518 c 447 536 l 415 465 362 399 303 350 c 310 360 317 369 323 378 c 259 400 l 215 324 125 236 41 182 c 53 171 73 148 82 134 c 112 155 144 179 173 206 c 173 -76 l 239 -76 l 239 270 l 259 292 276 313 293 335 c 308 324 332 304 342 293 c 363 312 385 334 406 359 c 406 192 l 520 192 l 468 146 385 105 301 76 c 313 67 333 47 342 35 c 378 49 414 64 447 81 c 477 56 514 33 556 14 c 479 -6 392 -19 307 -26 c 317 -40 330 -61 336 -78 c 439 -66 543 -48 634 -16 c 721 -46 822 -64 924 -74 c 932 -58 947 -35 959 -22 c 873 -16 787 -3 710 15 c 772 45 824 83 860 132 c h 234 527 m 197 469 117 403 47 362 c 60 351 80 328 92 315 c 166 361 250 435 300 506 c h f"],
+"视":[1000, "523 722 m 830 722 l 830 260 l 904 260 l 904 788 l 451 788 l 451 260 l 523 260 l h 309 709 m 291 746 252 797 214 834 c 157 801 l 193 762 231 707 249 671 c h 407 279 m 388 301 319 381 282 422 c 329 489 370 565 398 641 c 358 668 l 344 665 l 67 665 l 67 597 l 308 597 l 250 471 144 346 43 277 c 54 263 70 226 76 205 c 115 234 154 270 192 311 c 192 -76 l 263 -76 l 263 352 l 298 307 340 250 360 220 c h 775 -5 m 746 -5 738 2 738 30 c 738 276 l 688 276 l 703 337 708 395 708 450 c 708 646 l 636 646 l 636 452 l 636 297 606 108 355 -22 c 370 -34 394 -62 402 -78 c 551 1 629 106 669 213 c 669 22 l 669 -43 696 -62 764 -62 c 855 -62 l 940 -62 952 -22 961 135 c 942 140 918 150 900 164 c 895 21 890 -5 856 -5 c h f"],
+"试":[1000, "936 686 m 915 724 867 782 825 824 c 774 793 l 816 749 862 689 882 649 c h 319 675 m 288 714 224 775 172 816 c 123 772 l 174 728 237 665 267 624 c h 262 91 m 262 524 l 54 524 l 54 453 l 191 453 l 191 96 l 191 53 162 26 143 14 c 157 -1 175 -32 181 -51 c 197 -32 223 -15 392 100 c 385 115 376 143 372 162 c h 552 345 m 645 345 l 645 414 l 379 414 l 379 345 l 483 345 l 483 95 l 437 83 395 72 361 64 c 381 -6 l 464 19 574 50 678 81 c 668 147 l 629 136 589 125 552 115 c h 956 558 m 956 629 l 749 629 l 746 694 745 762 744 832 c 670 832 l 671 761 673 694 676 629 c 347 629 l 347 558 l 679 558 l 697 184 744 -71 867 -74 c 905 -74 943 -32 963 135 c 950 142 918 160 904 175 c 898 78 886 22 869 23 c 807 26 768 252 752 558 c h f"],
+"贴":[1000, "151 715 m 366 715 l 366 180 l 431 180 l 431 782 l 89 782 l 89 178 l 151 178 l h 290 650 m 225 650 l 225 374 l 225 247 213 70 40 -29 c 56 -41 76 -64 85 -78 c 269 38 290 227 290 374 c h 269 129 m 309 73 356 -3 377 -50 c 434 -12 l 411 33 362 107 323 162 c h 857 40 m 550 40 l 550 291 l 857 291 l h 957 568 m 957 637 l 713 637 l 713 836 l 643 836 l 643 360 l 484 360 l 484 -77 l 550 -77 l 550 -29 l 857 -29 l 857 -73 l 926 -73 l 926 360 l 713 360 l 713 568 l h f"],
+"透":[1000, "593 427 m 664 427 l 664 564 l 731 486 829 417 921 380 c 931 398 950 423 965 435 c 872 465 770 525 707 594 c 948 594 l 948 653 l 664 653 l 664 736 l 752 744 835 756 900 770 c 852 820 l 735 794 518 776 339 769 c 346 755 354 731 356 716 c 431 718 513 723 593 730 c 593 653 l 314 653 l 314 594 l 546 594 l 480 524 377 460 285 430 c 300 417 320 393 329 376 c 422 413 523 484 593 561 c h 754 311 m 761 341 769 373 775 403 c 393 403 l 393 345 l 509 345 l 490 237 446 159 311 116 c 325 103 343 78 351 61 c 506 114 557 211 577 345 c 698 345 l 690 312 682 281 673 255 c 841 255 l 833 181 823 148 811 136 c 804 129 795 128 777 128 c 762 128 715 129 667 133 c 677 117 684 93 686 75 c 734 72 781 72 806 74 c 832 75 851 80 866 96 c 889 116 900 166 912 283 c 913 292 914 311 914 311 c h 279 642 m 248 690 179 756 120 802 c 63 762 l 122 714 189 644 218 596 c h 253 455 m 59 455 l 59 385 l 181 385 l 181 85 l 139 65 93 29 49 -13 c 98 -76 l 154 -14 208 36 245 36 c 267 36 297 8 336 -16 c 402 -54 483 -65 599 -65 c 696 -65 864 -59 941 -54 c 942 -33 954 3 963 23 c 864 12 714 5 600 5 c 494 5 412 11 350 48 c 303 75 280 99 253 103 c h f"],
+"金":[1000, "267 539 m 355 591 435 655 501 727 c 566 659 654 592 744 539 c h 756 470 m 756 532 l 810 501 865 475 917 456 c 928 475 951 505 969 520 c 817 568 641 672 542 778 c 551 790 560 803 567 814 c 499 846 l 404 698 220 581 34 520 c 53 502 73 473 84 453 c 138 472 192 497 243 525 c 243 470 l 459 470 l 459 334 l 116 334 l 116 266 l 459 266 l 459 22 l 71 22 l 71 -47 l 930 -47 l 930 22 l 536 22 l 536 266 l 885 266 l 885 334 l 536 334 l 536 470 l h 683 36 m 719 83 765 154 802 217 c 731 244 l 707 188 662 109 627 60 c h 200 219 m 238 163 278 84 292 38 c 357 65 l 341 113 300 188 262 244 c h f"],
+"铜":[1000, "265 65 m 265 276 l 397 276 l 397 344 l 265 344 l 265 479 l 396 479 l 396 546 l 109 546 l 109 479 l 195 479 l 195 344 l 59 344 l 59 276 l 195 276 l 195 74 l 195 28 162 -3 143 -16 c 156 -28 173 -55 180 -70 c 196 -53 224 -37 400 67 c 394 82 387 110 384 130 c h 180 834 m 150 742 97 652 36 594 c 49 577 68 540 74 524 c 110 561 144 605 173 656 c 409 656 l 409 725 l 210 725 l 223 754 236 785 247 815 c h 741 402 m 741 221 l 629 221 l 629 402 l h 792 161 m 792 461 l 580 461 l 580 103 l 629 103 l 629 161 l h 812 624 m 563 624 l 563 561 l 812 561 l h 928 791 m 443 791 l 443 -77 l 507 -77 l 507 723 l 864 723 l 864 15 l 864 1 860 -4 847 -4 c 832 -5 786 -5 736 -3 c 745 -23 755 -55 758 -74 c 823 -74 867 -72 894 -61 c 920 -48 928 -26 928 15 c h f"],
+"银":[1000, "406 651 m 406 722 l 210 722 l 225 752 237 783 248 814 c 181 834 l 150 741 97 652 37 594 c 50 577 70 540 76 523 c 110 559 143 602 172 651 c h 272 55 m 272 276 l 414 276 l 414 344 l 272 344 l 272 479 l 393 479 l 393 546 l 113 546 l 113 479 l 201 479 l 201 344 l 62 344 l 62 276 l 201 276 l 201 57 l 201 19 179 2 164 -6 c 175 -21 189 -52 194 -69 c 211 -52 239 -37 426 60 c 421 74 415 105 413 123 c h 536 544 m 827 544 l 827 423 l 536 423 l h 827 727 m 827 606 l 536 606 l 536 727 l h 901 324 m 862 286 799 239 746 205 c 722 251 703 302 687 357 c 895 357 l 895 793 l 463 793 l 463 54 l 463 13 442 -8 427 -16 c 439 -30 454 -60 460 -77 c 479 -64 510 -54 715 2 c 713 18 711 48 712 70 c 536 27 l 536 357 l 626 357 l 675 159 765 5 917 -69 c 927 -50 949 -20 965 -6 c 887 27 825 82 777 152 c 832 185 898 230 948 272 c h f"],
+"雪":[1000, "167 246 m 751 246 l 751 166 l 189 166 l 189 107 l 751 107 l 751 23 l 150 23 l 150 -39 l 751 -39 l 751 -78 l 824 -78 l 824 308 l 167 308 l h 174 377 m 412 377 l 412 430 l 174 430 l h 195 545 m 195 492 l 411 492 l 411 545 l h 583 377 m 829 377 l 829 430 l 583 430 l h 583 545 m 583 492 l 804 492 l 804 545 l h 533 668 m 533 735 l 863 735 l 863 796 l 137 796 l 137 735 l 461 735 l 461 668 l 80 668 l 80 452 l 147 452 l 147 608 l 461 608 l 461 351 l 533 351 l 533 608 l 852 608 l 852 452 l 921 452 l 921 668 l h f"],
+"面":[1000, "818 45 m 668 45 l 668 505 l 818 505 l h 179 505 m 321 505 l 321 45 l 179 45 l h 600 395 m 389 395 l 389 505 l 600 505 l h 389 161 m 600 161 l 600 45 l 389 45 l h 600 222 m 389 222 l 389 334 l 600 334 l h 941 699 m 941 770 l 62 770 l 62 699 l 445 699 l 437 658 427 612 416 574 c 107 574 l 107 -77 l 179 -77 l 179 -24 l 818 -24 l 818 -77 l 893 -77 l 893 574 l 492 574 l 505 612 519 657 531 699 c h f"],
+"高":[1000, "637 180 m 637 87 l 352 87 l 352 180 l h 704 236 m 283 236 l 283 -18 l 352 -18 l 352 31 l 704 31 l h 902 358 m 99 358 l 99 -76 l 171 -76 l 171 295 l 828 295 l 828 2 l 828 -10 824 -13 811 -14 c 799 -14 753 -15 710 -13 c 719 -28 730 -51 734 -68 c 797 -69 840 -68 866 -59 c 893 -49 902 -34 902 2 c h 718 467 m 287 467 l 287 557 l 718 557 l h 214 612 m 214 412 l 794 412 l 794 612 l h 553 732 m 542 764 527 806 513 840 c 441 823 l 451 795 463 761 472 732 c 63 732 l 63 668 l 934 668 l 934 732 l h f"],
+"麻":[1000, "181 651 m 945 651 l 945 722 l 595 722 l 582 757 563 804 542 841 c 469 822 l 484 792 500 754 511 722 c 108 722 l 108 452 l 108 311 101 114 28 -26 c 44 -34 77 -56 89 -71 c 168 79 181 302 181 452 c h 557 262 m 538 286 460 372 426 406 c 426 417 l 541 417 l 541 482 l 426 482 l 426 628 l 359 628 l 359 482 l 210 482 l 210 417 l 343 417 l 305 296 237 173 167 111 c 183 99 204 76 215 60 c 270 115 321 206 359 305 c 359 -75 l 426 -75 l 426 326 l 460 284 500 231 518 203 c h 941 417 m 941 482 l 780 482 l 780 628 l 712 628 l 712 482 l 570 482 l 570 417 l 695 417 l 651 295 577 170 501 107 c 516 96 537 72 549 56 c 610 115 669 214 712 321 c 712 -75 l 780 -75 l 780 337 l 818 231 871 126 920 64 c 933 82 955 103 971 114 c 910 179 844 301 804 417 c h f"],
+"黑":[1000, "628 534 m 654 574 687 636 715 690 c 657 712 l 640 665 606 597 580 554 c h 285 694 m 312 647 339 584 347 545 c 399 565 l 391 604 363 665 334 711 c h 229 520 m 229 736 l 462 736 l 462 520 l h 765 520 m 535 520 l 535 736 l 765 736 l h 942 224 m 535 224 l 535 314 l 858 314 l 858 375 l 535 375 l 535 457 l 839 457 l 839 799 l 158 799 l 158 457 l 462 457 l 462 375 l 141 375 l 141 314 l 462 314 l 462 224 l 59 224 l 59 158 l 942 158 l h 129 -81 m 177 -36 217 37 242 101 c 171 118 l 147 57 105 -10 60 -48 c h 341 93 m 352 39 359 -30 359 -71 c 432 -61 l 432 -22 423 47 410 98 c h 546 91 m 567 39 590 -29 599 -71 c 672 -53 l 663 -12 638 55 615 105 c h 748 95 m 796 42 851 -32 875 -78 c 947 -50 l 920 -3 864 69 815 118 c h f"],
+"＋":[1000, "863 341 m 863 410 l 534 410 l 534 739 l 466 739 l 466 410 l 137 410 l 137 341 l 466 341 l 466 12 l 534 12 l 534 341 l h f"],
+"裱":[1000, "265 705 m 247 741 206 794 173 835 c 116 806 l 148 765 188 707 206 672 c h 341 258 m 333 272 309 305 285 339 c 306 363 331 393 355 421 c 307 460 l 295 438 274 406 254 380 c 244 395 234 407 226 416 c 265 486 299 562 323 637 c 285 663 l 273 660 l 61 660 l 61 594 l 243 594 l 196 474 116 347 41 271 c 52 259 72 226 79 208 c 105 237 133 271 159 309 c 159 -76 l 226 -76 l 226 327 l 253 283 283 233 297 205 c h 888 332 m 854 298 800 252 754 218 c 731 264 714 316 701 371 c 934 371 l 934 435 l 689 435 l 689 523 l 892 523 l 892 584 l 689 584 l 689 663 l 912 663 l 912 725 l 689 725 l 689 834 l 617 834 l 617 725 l 392 725 l 392 663 l 617 663 l 617 584 l 415 584 l 415 523 l 617 523 l 617 435 l 373 435 l 373 371 l 578 371 l 515 294 421 229 325 187 c 339 173 363 144 372 130 c 413 151 455 177 495 206 c 495 44 l 495 4 473 -12 458 -20 c 470 -35 483 -65 488 -82 c 503 -69 530 -56 704 19 c 700 35 697 63 697 83 c 565 31 l 565 263 l 593 289 619 317 643 347 c 687 160 769 14 906 -59 c 916 -40 938 -13 954 2 c 882 35 825 91 782 162 c 832 195 892 239 939 279 c h f"]
+};
+/* Embedded Type 3 text keeps the margins readable on RIPs and viewers without
+   Chinese fonts. Uncommon characters drawn on the local device use a 144 px/em
+   monochrome glyph (≥1306 ppi at 2.8 mm) and remain searchable via ToUnicode. */
+function glyph29(char){
+ if(Object.hasOwn(outlines29,char))return outlines29[char];
+ if(typeof document==='undefined')throw Error('自定义字符请在浏览器中导出：'+char);
+ const c=document.createElement('canvas');c.width=c.height=192;
+ const g=c.getContext('2d',{willReadFrequently:true});
+ if(!g)throw Error('无法绘制材质标注，请换用电脑或减少图片');
+ g.font='144px "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif';
+ const w=Math.min(1,g.measureText(char).width/144),adv=Math.round(w*1000);
+ g.fillText(char,24,148,144);
+ const a=g.getImageData(0,0,192,192).data;
+ if(g.isContextLost?.())throw Error('标注画布内存不足');
+ let hex='',any=false;
+ for(let p=3;p<a.length;){
+  let n=0;for(let b=0;b<8;b++,p+=4)n=(n<<1)|(a[p]>=110?1:0);
+  if(n)any=true;hex+=n.toString(16).padStart(2,'0')
+ }
+ c.width=c.height=1;
+ if(!any&&!/\s/u.test(char))throw Error('无法识别材质字符 '+char);
+ return [adv,'q 1333.333 0 0 1333.333 -166.667 -305.556 cm\nBI /W 192 /H 192 /BPC 1 /IM true /D [1 0] /F /AHx ID\n'+hex+'>\nEI\nQ']
+}
+function labelFont29(labels,stream){
+ const chars=Array.from(new Set(labels.map(x=>x.text).join(''))),count=chars.length;
+ const code=i=>(i+1).toString(16).padStart(2,'0');
+ const glyphs=chars.map(glyph29);
+ const metrics=glyphs.map(([width])=>width);
+ const glyphNames=chars.map((_,i)=>'/c'+(i+1));
+ const charProcs=glyphNames.map((s,i)=>s+' '+(9+i)+' 0 R').join(' ');
+ const cm=['/CIDInit /ProcSet findresource begin','12 dict begin','begincmap',
+ '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+ '/CMapName /ChifangLabel-UCS def','/CMapType 2 def',
+ '1 begincodespacerange','<00> <FF>','endcodespacerange',count+' beginbfchar',
+ ...chars.map((c,i)=>'<'+code(i)+'> <'+c.charCodeAt(0).toString(16).padStart(4,'0')+'>'),
+ 'endbfchar','endcmap','CMapName currentdict /CMap defineresource pop','end','end'].join('\n');
+ const defs=['<< /Type /Font /Subtype /Type3 /Name /ChifangLabel /FontBBox [-200 -325 1200 1100] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /CharProcs << '+charProcs+' >> /Encoding 7 0 R /FirstChar 1 /LastChar '+count+' /Widths ['+metrics.join(' ')+'] /ToUnicode 6 0 R >>',stream('',utf(cm)),
+ '<< /Type /Encoding /Differences [1 '+glyphNames.join(' ')+'] >>'];
+ const procs=glyphs.map(([width,outline])=>stream('',utf(width+' 0 -200 -325 1200 1100 d1\n'+outline+'\n')));
+ return {defs,procs,encode:str=>Array.from(str,c=>code(chars.indexOf(c))).join('')}
+}
+
+function pdf(d){
+ if(reason(d))throw Error(d.id+' '+reason(d));
+ const {b,pad,W,H,bw,bh,marks,labels}=printGeometry(d);
+ const box=m=>'['+[m,m,W-m,H-m].map(pt).join(' ')+']';
+ let ops=['q 2.8346456693 0 0 2.8346456693 0 0 cm','q 1 0 0 1 12 12 cm','0 0 '+bw+' '+bh+' re W n'];
+ if(d.img){
+  const r=Math.max(bw/d.img.w,bh/d.img.h),iw=d.img.w*r,ih=d.img.h*r;
+  ops.push([iw,0,0,ih,(bw-iw)/2,(bh-ih)/2].map(fmt).join(' ')+' cm /I Do')
+ }
+ ops.push('Q','0 G 0.09 w');
+ for(let k=0;k<marks.length;k+=2){
+  const mark=([x,y,u,v])=>[fmt(x),fmt(y),'m',fmt(u),fmt(v),'l S'].join(' ');
+  ops.push(mark(marks[k])+' '+mark(marks[k+1]))
+ }
+ const stream=(options,bytes)=>join(['<< '+options+' /Length '+bytes.length+' >>\nstream\n',bytes,'\nendstream']);
+ const font=labelFont29(labels,stream);
+ for(const {text,y,size} of labels){
+  ops.push('0 g BT /ZH '+size+' Tf 4 '+fmt(y)+' Td <'+font.encode(text)+'> Tj ET')
+ }
+ ops.push('Q');let content=utf(ops.join('\n'));
+ const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+ '<< /Type /Page /Parent 2 0 R /MediaBox '+box(0)+' /TrimBox '+box(pad+b)+' /BleedBox '+box(pad)+' /Contents 4 0 R /Resources << /Font << /ZH 5 0 R >> /XObject << /I 8 0 R >> >> >>',
+ stream('',content),...font.defs,
+ stream('/Type /XObject /Subtype /Image /Width '+d.img.w+' /Height '+d.img.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter '+(d.img.lossless?'/FlateDecode':'/DCTDecode'),d.img.bytes),
+ ...font.procs];
+ const title=Array.from(d.id+'.pdf',c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+ objs.push('<< /Title <FEFF'+title+'> /Creator (Chifang - Prepress) >>');
+ const parts=['%PDF-1.5\n'],offsets=[];let len=parts[0].length;
+ objs.forEach((obj,i)=>{offsets.push(len);let part=join([(i+1)+' 0 obj\n',obj,'\nendobj\n']);len+=part.length;parts.push(part)});
+ parts.push('xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info '+objs.length+' 0 R >>\nstartxref\n'+len+'\n%%EOF\n');
+ return join(parts)
+}
+function zip(files){
+ const chunks=[],dir=[];let offset=0;
+ const u16=x=>new Uint8Array([x,x>>>8]),u32=x=>new Uint8Array([x,x>>>8,x>>>16,x>>>24]);
+ const table=Array.from({length:256},(_,z)=>{for(let j=0;j<8;j++)z=z&1?(z>>>1)^0xedb88320:z>>>1;return z});
+ for(let [name,data] of files){
+  const n=utf(name),crc=(data.reduce((c,x)=>table[(c^x)&255]^(c>>>8),-1)^-1)>>>0;
+  const common=[u16(20),u16(2048),u16(0),u16(0),u16(33),u32(crc),u32(data.length),u32(data.length),u16(n.length),u16(0)];
+  const a=join([u32(0x04034b50),...common,n,data]);chunks.push(a);
+  dir.push(join([u32(0x02014b50),u16(20),...common,new Uint8Array(10),u32(offset),n]));offset+=a.length
+ }
+ let central=join(dir);return join([...chunks,central,u32(0x06054b50),new Uint8Array(4),u16(files.length),u16(files.length),u32(central.length),u32(offset),u16(0)])
+}
+function sheet(list){return '\uFEFF'+header+'\r\n'+list.map(d=>[d.id,d.w,d.h,d.b,d.m].join(',')).join('\r\n')}
+// Preserve 8-bit RGB JPEG scan data when no pixel transform is needed.
+// Unknown profiles, non-standard colour components, rotation and private
+// camera metadata go through the colour-managed browser decode path.
+function safeExif29(segment){
+ try{
+  const v=new DataView(segment.buffer,segment.byteOffset,segment.byteLength);
+  if(v.getUint32(0)!==0x45786966||v.getUint16(4)!==0)return false;
+  const order=v.getUint16(6),le=order===0x4949;
+  if(!le&&order!==0x4d4d)return false;
+  const u16=n=>v.getUint16(6+n,le),u32=n=>v.getUint32(6+n,le);
+  const primary=new Set([0x100,0x101,0x112,0x11a,0x11b,0x128,0x213,0x8769]);
+  const secondary=new Set([0x9000,0x9101,0xa000,0xa001,0xa002,0xa003]);
+  function clean(offset,tags){
+   const n=u16(offset);if(n>tags.size||u32(offset+2+12*n)!==0)return false;
+   for(let k=0;k<n;k++){
+    const p=offset+2+k*12,tag=u16(p);
+    if(!tags.has(tag))return false;
+    if(tag===0x112&&(u16(p+2)!==3||u32(p+4)!==1||u16(p+8)!==1))return false;
+    if(tag===0x8769&&!clean(u32(p+8),secondary))return false
+   }
+   return true
+  }
+  return u16(2)===42&&clean(u32(4),primary)
+ }catch{return false}
+}
+function srgb29(segment){
+ if(segment.length<146||segment[12]!==1||segment[13]!==1)return false;
+ const v=new DataView(segment.buffer,segment.byteOffset+14,segment.byteLength-14);
+ const n=v.getUint32(128);
+ if(v.getUint32(0)!==v.byteLength||v.getUint32(16)!==0x52474220||v.getUint32(36)!==0x61637370||132+n*12>v.byteLength)return false;
+ for(let k=0;k<n;k++){
+  const p=132+k*12;if(v.getUint32(p)!==0x64657363)continue;
+  const start=v.getUint32(p+4),end=start+v.getUint32(p+8);
+  if(end>v.byteLength||start+8>end)return false;
+  const data=segment.subarray(14+start+8,14+end);
+  return /(?:^|[^A-Za-z])sRGB(?:$|[^A-Za-z])/.test(new TextDecoder('latin1').decode(data).replaceAll('\0',''))
+ }
+ return false
+}
+function jpeg29(a,w,h,source=false){
+ if(a.length<32||a[0]!==255||a[1]!==216)return false;
+ let frame=false;
+ for(let p=2;p+10<a.length;){
+  if(a[p++]!==255)return false;
+  while(a[p]===255)p++;
+  const m=a[p++],n=a[p]*256+a[p+1];
+  if(n<2||p+n>a.length)return false;
+  if(!source){
+   if(m===225&&!safeExif29(a.subarray(p+2,p+n)))return false;
+   if(m===226&&!srgb29(a.subarray(p+2,p+n)))return false;
+   if((m>=227&&m<=239)||m===254)return false
+  }
+  if(m===192||m===194)frame=n===17&&a[p+2]===8&&a[p+3]*256+a[p+4]===h&&
+    a[p+5]*256+a[p+6]===w&&a[p+7]===3&&a[p+8]===1&&a[p+11]===2&&a[p+14]===3;
+  if(m===218)return frame;
+  if(m===217)return false;
+  p+=n
+ }
+ return false
+}
+if(typeof document!=='undefined'){
+ let items=designs(),source='',busy=false,failure='',zoomed=null;
+ let featured=null,showPdf=true,batchNumber=0;
+ const MB=1024*1024;
+ const say=(text,err=false)=>{$('feedback').textContent=text;$('feedback').className=err?'bad':''};
+ const clear=d=>{delete d.asset;delete d.file;if(d.img)URL.revokeObjectURL(d.img.url);if(d.img?.raw)URL.revokeObjectURL(d.img.raw);delete d.img;delete d.failed;delete d.i;delete d.name};
+ function store29(parts=[]){
+  if(!cfDB.enabled)return Promise.resolve();
+  const value=items.length?{source,failure,items:items.map(({img,...row})=>row)}:null;
+  return cfDB.save(value,parts).catch(e=>say(e.message,true))
+ }
+ async function restore29(){
+  if(!cfDB.enabled)return;
+  const value=await cfDB.ready;
+  if(!value)return;
+  lock(true);
+  try{
+   if(!Array.isArray(value.items)||value.items.length>50)throw Error('订单资料异常');
+   items=value.items;source=value.source;failure=value.failure;
+   for(const d of items)if(d.asset){
+    const blob=await cfDB.file(d.asset);
+    d.img=await readArt(new File([blob],d.file,{type:blob.type}))
+   }
+   say('已恢复上次订单及配图。')
+  }catch(e){failure='未完整读取订单，请刷新核实。';say(failure+e.message,true)}
+  finally{draw();lock(false)}
+ }
+ function switchBatch(list,label,err=''){
+  batchNumber++;items.forEach(clear);items=list;source=label;failure=err;featured=null;draw();
+ }
+ function stats(){
+  const ready=items.filter(d=>!reason(d)).length,n=items.length,blocked=!!failure||busy||ready<n||!n;
+  $('checks').textContent=busy?'正在处理文件，请稍候…':failure?'暂停出片 · '+failure:!n?'请先导入尺寸表':'可出片 '+ready+' / '+n+'　'+(ready===n?'规格检查已通过':'还有 '+(n-ready)+' 份需处理');
+  $('checks').classList.toggle('blocked',blocked);
+  $('summary29').textContent=blocked?'整批暂不可下载，请检查上方提示':'共 '+n+' 份 PDF，按编号命名';
+  $('bottomBar').hidden=!n;
+  $('all').hidden=!n;
+  $('printList').hidden=!n;
+  $('all').disabled=busy;$('allBottom').disabled=blocked;
+  $('all').textContent=busy?'处理中…':blocked?'查看待处理项':'批量下载 PDF　↓';
+  $('art').disabled=busy||!n;
+  $('newOrder').disabled=busy||!n;
+  $('emptyOrder').hidden=!!n;
+  $('orderCount').textContent=n?'我的订单 · '+ready+' / '+n+' 件可出片':'我的订单';
+  for(const btn of $('list').querySelectorAll('.download')){
+   btn.disabled=busy||!!failure||btn.dataset.hold==='1';
+  }
+  $('sheetNote').textContent=n?source+' · '+n+' 项。导入其他尺寸表可更换订单。':'请用 UTF-8 编码保存 CSV 或 TSV 文件。';
+  $('artNote').textContent='按表内编号命名，例如 '+(n?items[0].id:'A01')+'.jpg。';
+  $('nextStep').textContent=!n?'配图后点缩略图查看整页。有效精度达到 300 ppi 才能出片。':blocked?'已通过 '+ready+' / '+n+' 项，请检查下方提示。':'已通过 '+n+' 项。点缩略图核对裁切，再下载单份 PDF 或整批 ZIP。';
+  $('getOne').disabled=busy||!!failure||!featured||!!reason(featured);
+ }
+ function lock(value){
+  busy=value;
+  for(const id of ['all','allBottom','newOrder','sheet','art'])$(id).disabled=value;
+  $('list').inert=value;$('rack').inert=value;$('explain').inert=value;
+  $('progress').hidden=!value;
+  stats()
+ }
+ function checkUnlocked(){
+  if(busy)return false;
+  if(failure||!items.length){alert('暂停出片。'+(failure||'请先导入有效尺寸表。'));return false}
+  return true
+ }
+ $('newOrder').onclick=()=>{
+  if(busy||!items.length||!confirm('清空当前订单、规格和设计稿？已下载的文件不受影响。'))return;
+  switchBatch([],'');store29();say('');$('sheet').focus()
+ };
+ $('blankTable').onclick=()=>saveFile('尺寸表模板.csv',sheet([]),'text/csv;charset=utf-8');
+ $('sheet').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||busy)return;
+  lock(true);$('progress').removeAttribute('value');say('正在读取尺寸表…');
+  try{
+   if(f.size>256*1024)throw Error('尺寸表超过 256 KB，请精简至 50 行以内。');
+   if(!/\.(csv|tsv|txt)$/i.test(f.name))throw Error('请选择 CSV、TSV 或 TXT 尺寸表。');
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+   const next=parseSheet(text);
+   if(items.length&&!confirm('已读入 '+next.length+' 行。要替换当前订单和设计稿吗？请先保存需要的文件。')){
+    say('已取消导入，当前订单保持不变。');return
+   }
+   switchBatch(next,f.name);await store29();
+   say('已导入 '+items.length+' 行，请选择同编号图片。')
+  }catch(err){
+   const message=err.name==='TypeError'?'无法识别编码，请另存为 UTF-8 CSV 或 TSV。':err.message;
+   say(message+(items.length?' 新表未导入，当前订单仍为「'+source+'」。':' 请修改后重新导入。'),true)
+  }finally{lock(false)}
+ };
+ // Stream RGB scanlines so large flat artwork is not blurred by JPEG compression.
+ async function flattenRGB(ctx,w,h){
+  const codec=new CompressionStream('deflate'),writer=codec.writable.getWriter();
+  const result=new Response(codec.readable).arrayBuffer();
+  try{
+   for(let y=0;y<h;y+=96){
+    const rgba=ctx.getImageData(0,y,w,Math.min(96,h-y)).data,chunk=new Uint8Array(rgba.length/4*3);
+    for(let j=0,k=0;j<rgba.length;j+=4){chunk[k++]=rgba[j];chunk[k++]=rgba[j+1];chunk[k++]=rgba[j+2]}
+    await writer.write(chunk)
+   }
+   await writer.close();return new Uint8Array(await result)
+  }catch(err){await writer.abort().catch(()=>{});await result.catch(()=>{});throw err}
+ }
+ async function readArt(f){
+  const ext=f.name.split('.').pop().toLowerCase();
+  if(!['jpg','jpeg','png','webp'].includes(ext)||f.size===0||f.size>24*MB)throw Error('请选 24 MB 以内的 JPG、PNG 或 WebP');
+  const sig=new Uint8Array(await f.slice(0,16).arrayBuffer()),starts=(a,k=0)=>a.every((v,i)=>sig[i+k]===v);
+  const ok=ext==='png'?starts([137,80,78,71,13,10,26,10]):ext==='webp'?starts([82,73,70,70])&&starts([87,69,66,80],8):starts([255,216,255]);
+  if(!ok)throw Error('图片损坏或扩展名不符');
+  const url=URL.createObjectURL(f),img=new Image(),c=document.createElement('canvas');
+  try{
+   img.src=url;
+   try{await img.decode()}catch{throw Error('图片损坏或无法解码')}
+   const w=img.naturalWidth,h=img.naturalHeight;
+   if(!w||!h||w*h>36000000||Math.max(w,h)>16000)throw Error('超过 3600 万像素或长边 16000 px，请缩小原图');
+   if(ext==='jpg'||ext==='jpeg'){
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    if(jpeg29(bytes,w,h)){
+     if(items.reduce((n,d)=>n+(d.img?.bytes.length||0),bytes.length)>96*MB)throw Error('成图数据超过 96 MB，请拆分尺寸表分批输出');
+     return {w,h,bytes,lossless:false,url:URL.createObjectURL(f),file:f.name}
+    }
+   }
+   c.width=w;c.height=h;
+   const ctx=c.getContext('2d',{willReadFrequently:true,alpha:false});
+   if(!ctx)throw Error('当前设备无法处理此图，请换用电脑');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+   if(ctx.isContextLost?.()||ctx.getImageData(0,0,1,1).data[3]!==255)throw Error('画布不可用，请缩小原图或换用电脑');
+   const lossless=!!window.CompressionStream&&(ext==='png'||ext==='webp');
+   const proof=await new Promise(r=>c.toBlob(r,lossless?'image/png':'image/jpeg',.99));
+   if(!proof)throw Error('图片编码失败，请降低单图大小或换用电脑');
+   const bytes=lossless?await flattenRGB(ctx,w,h):new Uint8Array(await proof.arrayBuffer());
+   if(ctx.isContextLost?.())throw Error('画布内存不足，请分批导入');
+   if(items.reduce((n,d)=>n+(d.img?.bytes.length||0),bytes.length)>96*MB)throw Error('成图数据超过 96 MB，请拆分尺寸表分批输出');
+   return {w,h,bytes,lossless,url:URL.createObjectURL(proof),raw:URL.createObjectURL(f),file:f.name}
+  }finally{URL.revokeObjectURL(url);c.width=c.height=1}
+ }
+ $('art').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(busy||!files.length)return;
+  if(!items.length){say('请先导入有效尺寸表。',true);return}
+  lock(true);
+  const errors=[],matched=new Map(),parts=[];
+  let good=0;
+  try{
+   if(files.length>50){failure='一次最多选 50 张，请重新选图';say(failure,true);return}
+   failure='';
+   for(const f of files){
+    const id=f.name.replace(/\.[^.]+$/,'').toLowerCase();
+    const d=items.find(x=>x.id.toLowerCase()===id);
+    if(!d){errors.push(f.name+' 未匹配尺寸表');failure='含未匹配文件，请重新选择正确编号的图片';continue}
+    if(matched.has(d)){matched.set(d,null);continue}
+    matched.set(d,f)
+   }
+   for(const d of matched.keys())clear(d);
+   const progress=$('progress');
+   progress.max=Math.max(1,matched.size);progress.value=0;
+   for(const [d,f] of matched){
+    say('正在处理 '+(progress.value+1)+' / '+matched.size+'　'+d.id);
+    try{
+     if(!f)throw Error('多张图对应同一编号，请只选一张');
+     d.img=await readArt(f);good++;
+     d.file=f.name;d.asset=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+     parts.push({asset:d.asset,file:f})
+    }catch(err){d.failed=err.message;errors.push(d.id+' '+err.message)}
+    progress.value++
+   }
+   say('已匹配 '+good+' 件。'+(errors.length?'\n'+errors.join('\n'):''),!!errors.length)
+  }catch{failure='图片处理失败，请重新导入尺寸表和图片';say(failure,true)}
+  finally{draw();await store29(parts);lock(false)}
+ };
+ function media(d,box,small=false){
+  if(d.img){
+   const img=new Image();img.src=small&&d.img.thumb?d.img.thumb:d.img.url;img.alt=d.id+' 裁切预览';box.replaceChildren(img)
+  }else box.replaceChildren()
+ }
+ function decorate(page,d,printed){
+  page.className=printed?'sheet print':'sheet original';
+  if(!printed){media(d,page);page.firstElementChild.alt=d.id+' 原始设计稿';return}
+  const {W,H,pad,bw,bh,b,marks,labels}=printGeometry(d);
+  const ink=document.createElement('span');ink.className='ink';
+  ink.style.inset=(100*pad/H)+'% '+(100*pad/W)+'%';
+  ink.style.setProperty('--bx',100*b/bw+'%');ink.style.setProperty('--by',100*b/bh+'%');
+  media(d,ink);
+  const svgEle=(name,props)=>{
+   const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+   for(const [k,v] of Object.entries(props))node.setAttribute(k,v);
+   return node
+  };
+  const layer=svgEle('svg',{viewBox:'0 0 '+W+' '+H,'aria-hidden':'true'});
+  // Stroke locations are exactly those in the PDF. Keep fine lines visible at thumbnail scale.
+  for(const [x,y,u,v] of marks)layer.append(svgEle('line',{x1:x,y1:H-y,x2:u,y2:H-v,stroke:'#161321','stroke-width':.85,'vector-effect':'non-scaling-stroke'}));
+  for(const {text,y,size} of labels){
+   const label=svgEle('text',{x:4,y:H-y,'font-size':size,'font-family':'Arial, SimSun, serif',style:'white-space:pre'});
+   label.textContent=text;layer.append(label)
+  }
+  page.replaceChildren(ink,layer)
+ }
+ function fitPaper(box,page,d,printed,inset=0){
+  const {W,H}=printGeometry(d);
+  const w=printed?W:d.img.w,h=printed?H:d.img.h,s=Math.min((box.clientWidth-inset)/w,(box.clientHeight-inset)/h);
+  page.style.width=w*s+'px';page.style.height=h*s+'px'
+ }
+ function fitStage(){
+  if(!featured||$('explain').hidden)return;
+  for(const k of ['beforePrint','afterPrint'])fitPaper($(k),$(k).firstElementChild,featured,k==='afterPrint',4)
+ }
+ function stage(d){
+  featured=d||null;$('explain').hidden=!d;
+  if(!d){$('beforePrint').replaceChildren();$('afterPrint').replaceChildren();return}
+  const {bw,bh}=printGeometry(d);
+  for(const k of ['beforePrint','afterPrint']){
+   const paint=document.createElement('span');decorate(paint,d,k==='afterPrint');$(k).replaceChildren(paint)
+  }
+  $('fromName').textContent='原稿 · '+d.img.file;
+  $('toName').textContent='印刷 · '+d.id+'.pdf';
+  $('stageName').textContent='我的订单';
+  $('focusName').textContent=d.id+(d.name?'　'+d.name:'');
+  $('focusSpec').textContent='成品 '+d.w+' × '+d.h+' mm，'+d.m+'。';
+  $('pixel29').textContent=d.img.w+' × '+d.img.h+' px　/　有效 '+dpi(d)+' ppi';
+  $('focusInfo').textContent='四边各留 '+d.b+' mm 出血，图面为 '+fmt(bw)+' × '+fmt(bh)+' mm。黑线指示裁切位置，白边注明规格。';
+  $('focusWarn').hidden=!reason(d);
+  $('focusWarn').textContent=reason(d)?reason(d)+'，暂不能下载':'';
+  $('getOne').disabled=busy||!!failure||!!reason(d);
+  fitStage()
+ }
+ function downloadOne(d){
+  if(!d||!checkUnlocked())return;
+  if(reason(d))return alert(d.id+' '+reason(d)+'。'+(dpi(d)<300&&d.img?'请换更清晰的图片，或减小成品尺寸。':'请检查尺寸表和设计稿。'));
+  try{saveFile(d.id+'.pdf',pdf(d),'application/pdf');say('已生成 '+d.id+'.pdf')}
+  catch(e){say('导出失败。'+e.message,true)}
+ }
+ $('compare').onclick=$('expand').onclick=()=>{if(featured)proof(featured)};
+ $('getOne').onclick=()=>downloadOne(featured);$('saveProof').onclick=()=>downloadOne(zoomed);
+ function printPDF29(d){
+  if(!d||!checkUnlocked())return;
+  if(reason(d)){alert(d.id+' '+reason(d)+'，暂不能打印。请更换高清稿，或缩小成品尺寸。');return}
+  try{
+   const data=pdf(d),url=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
+   // Give the browser's PDF viewer the exact file, never print a screen capture.
+   const tab=window.open(url,'_blank');
+   if(tab){try{tab.opener=null}catch{}}
+   else {saveFile(d.id+'.pdf',data,'application/pdf');say('已下载 '+d.id+'.pdf，请按实际大小打印。')}
+   setTimeout(()=>URL.revokeObjectURL(url),180000)
+  }catch(e){alert('无法预览印刷文件。'+e.message)}
+ }
+ let rendering29=0;
+ async function inspect29(d,printed,btn){
+  if(!d||busy||!d.img||!valid(d))return;
+  if(typeof window.openHD!=='function'){proof(d);switchView(printed);return}
+  const seq=++rendering29,old=btn.textContent,ticket=batchNumber,origin=d.img;
+  const spec=[d.id,d.w,d.h,d.m,d.b].join('|'),dialogOpen=$('proof').open;
+  const outdated=()=>seq!==rendering29||ticket!==batchNumber||origin!==d.img||
+   d!==(dialogOpen?zoomed:featured)||dialogOpen!==$('proof').open||spec!==[d.id,d.w,d.h,d.m,d.b].join('|');
+  const {W,H,pad,bw,bh,marks,labels}=printGeometry(d);
+  const title=d.id+(d.name?' '+d.name:'')+(printed?' · 含出血校样':' · 原稿');
+  const cfg={title,printAction:()=>printPDF29(d),printLabel:reason(d)||failure?'暂不可打印':'打开印刷 PDF'};
+  const note=(reason(d)||failure)?' · '+(reason(d)||'请检查订单')+'，不可出片':' · 正式打印请用 PDF，选择实际大小';
+  const ppi=dpi(d)+' ppi';
+  if(!printed){
+   window.openHD({...cfg,src:origin.raw||origin.url,fileName:origin.file,caption:'原稿完整画面 · '+d.w+' × '+d.h+' mm 成品 · 含出血 '+ppi+note});
+   return
+  }
+  const c=document.createElement('canvas');
+  try{
+   btn.disabled=true;btn.textContent='正在绘制…';
+   const im=new Image();im.src=origin.url;await im.decode();
+   if(outdated())return;
+   const actual=Math.min(origin.w/bw,origin.h/bh);
+   const scale=Math.min(actual,Math.sqrt(35000000/(W*H)),16000/W,16000/H);
+   c.width=Math.max(1,Math.round(W*scale));c.height=Math.max(1,Math.round(H*scale));
+   const ctx=c.getContext('2d',{alpha:false,willReadFrequently:false});
+   if(!ctx)throw Error('设备图形内存不足');
+   ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+   ctx.scale(c.width/W,c.height/H);
+   ctx.save();ctx.beginPath();ctx.rect(pad,pad,bw,bh);ctx.clip();
+   const iw=origin.w/actual,ih=origin.h/actual;
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(im,pad+(bw-iw)/2,pad+(bh-ih)/2,iw,ih);ctx.restore();
+   ctx.lineWidth=.09;ctx.beginPath();
+   for(const [x,y,u,v] of marks){ctx.moveTo(x,H-y);ctx.lineTo(u,H-v)}
+   ctx.stroke();ctx.fillStyle='#000';
+   for(const {size,text,y} of labels){
+    ctx.save();ctx.translate(4,H-y);ctx.scale(size/100,size/100);
+    ctx.font='100px "Noto Sans SC","Microsoft YaHei",sans-serif';ctx.fillText(text,0,0,(W-8)*100/size);ctx.restore()
+   }
+   const blob=await new Promise(done=>c.toBlob(done,origin.lossless?'image/png':'image/jpeg',.99));
+   if(outdated())return;
+   if(!blob||ctx.isContextLost?.())throw Error('校样过大，请在电脑打开原稿或印刷 PDF');
+   const proofUrl29=URL.createObjectURL(blob);
+   const limited=scale<actual-.01?' · 校样已缩小，PDF 保留原始像素':'';
+   window.openHD({...cfg,src:proofUrl29,revoke:true,fileName:d.id+'-含出血校样.'+(blob.type==='image/png'?'png':'jpg'),caption:'整页 '+fmt(W)+' × '+fmt(H)+' mm · 净裁 '+d.w+' × '+d.h+' mm · 每边出血 '+d.b+' mm · '+d.m+' · 有效 '+ppi+limited+note})
+  }catch(e){if(!outdated())alert('高清校样暂不可用。'+e.message)}
+  finally{
+   c.width=c.height=1;btn.disabled=false;
+   btn.textContent=btn.id==='inspect29'?(showPdf?'放大含出血校样':'放大原稿'):old
+  }
+ }
+ $('originalHD29').onclick=e=>inspect29(featured,false,e.currentTarget);
+ $('sheetHD29').onclick=e=>inspect29(featured,true,e.currentTarget);
+ $('inspect29').onclick=e=>inspect29(zoomed,showPdf,e.currentTarget);
+ $('printPDF29').onclick=()=>printPDF29(zoomed);
+ $('proof').querySelector('.desk').onclick=()=>{if(!$('inspect29').disabled)$('inspect29').click()};
+
+ function fitProof(){
+  if(!zoomed)return;
+  const desk=$('proof').querySelector('.desk'),page=desk.firstElementChild;
+  fitPaper(desk,page,zoomed,showPdf,24)
+ }
+ function switchView(printed){
+  if(!zoomed)return;
+  const d=zoomed;
+  showPdf=printed;
+  $('pdfView').setAttribute('aria-pressed',String(showPdf));$('originalView').setAttribute('aria-pressed',String(!showPdf));
+  $('trimLabel').hidden=!showPdf;
+  $('inspect29').textContent=showPdf?'放大含出血校样':'放大原稿';
+  $('printPDF29').disabled=!!reason(d)||!!failure;
+  decorate($('proof').querySelector('.sheet'),d,showPdf);
+  const {bw,bh,W,H}=printGeometry(d);
+  $('proofSpec').textContent=showPdf?'成品 '+d.w+' × '+d.h+' mm　单边出血 '+d.b+' mm　图面 '+fmt(bw)+' × '+fmt(bh)+' mm　整页 '+fmt(W)+' × '+fmt(H)+' mm　'+d.m+'　'+dpi(d)+' ppi':d.img.file+'　'+d.img.w+' × '+d.img.h+' px　原稿完整画面';
+  $('saveProof').disabled=!!reason(d)||!!failure;
+  $('saveProof').textContent=reason(d)||failure?'暂不可下载 · '+(reason(d)||'请检查订单'):'下载 '+d.id+'.pdf';
+  fitProof()
+ }
+ $('originalView').onclick=()=>switchView(false);$('pdfView').onclick=()=>switchView(true);
+ function proof(d){
+  const dialog=$('proof');zoomed=d;$('proofTitle').textContent=d.id+(d.name?'　'+d.name:'')+' · 印前预览';
+  stage(d);
+  const available=items.filter(x=>valid(x)&&x.img);
+  $('paging').hidden=available.length<=1;
+  $('position').textContent=(available.indexOf(d)+1)+' / '+available.length;
+  if(!dialog.open){showPdf=true;dialog.showModal()}
+  switchView(showPdf)
+ }
+ function turnPage(step){
+  const pages=items.filter(x=>valid(x)&&x.img),at=pages.indexOf(zoomed);
+  if(at!==-1&&pages.length>1)proof(pages[(at+step+pages.length)%pages.length])
+ }
+ $('prev').onclick=()=>turnPage(-1);$('next').onclick=()=>turnPage(1);
+ $('proof').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turnPage(e.key==='ArrowLeft'?-1:1)}};
+ function displayCollection(){
+  const rack=$('rack');rack.replaceChildren();
+  const visible=items.filter(d=>d.img&&valid(d));$('collection').hidden=!visible.length;
+  rack.style.setProperty('--columns29',Math.min(10,Math.max(5,visible.length)));
+  stage(visible.includes(featured)?featured:visible[0]);
+  $('galleryName').textContent='本批设计稿';
+  $('galleryInfo').textContent='点击核对裁切与精度';
+  for(const d of visible){
+    const card=document.createElement('button'),art=document.createElement('span'),label=document.createElement('b');
+    const scale=Math.min(1/(+d.w+2*d.b),1/(+d.h+2*d.b));
+    const page=document.createElement('span');page.className='folio';
+    page.style.width=(100*(+d.w+2*d.b)*scale)+'%';page.style.height=(100*(+d.h+2*d.b)*scale)+'%';
+    media(d,page,true);art.append(page);label.textContent=d.name||d.id;card.append(art,label);card.type='button';
+    card.setAttribute('aria-label',d.id+' '+(d.name||'')+' 预览');
+    card.onclick=()=>{if(!busy&&valid(d)&&d.img)proof(d)};rack.append(card)
+  }
+ }
+ window.addEventListener('resize',fitProof);
+ window.addEventListener('resize',fitStage);
+ if(window.ResizeObserver)new ResizeObserver(fitStage).observe($('beforePrint'));
+ $('trim').onchange=()=>$('proof').querySelector('.desk').classList.toggle('clean',!$('trim').checked);
+ $('closeProof').onclick=()=>$('proof').close();
+ $('proof').onclose=()=>{zoomed=null;$('proof').querySelector('.sheet').replaceChildren()};
+ function draw(){
+  displayCollection();$('count').textContent=items.length+' 件';$('origin').textContent=source;$('list').replaceChildren();
+  for(const d of items){
+   const row=document.createElement('div');row.className='item';
+   row.innerHTML='<div class="thumb" role="button"></div><div><h3>'+esc(d.id)+(d.name?'　'+esc(d.name):'')+'<span class="badge"></span></h3><div class="spec">'+[['w','宽'],['h','高'],['b','出血'],['m','材质']].map(([k,l])=>'<label>'+l+'<input data-key="'+k+'" '+(k==='m'?'':'inputmode="decimal"')+' value="'+esc(d[k])+'"></label>').join('')+'</div><div class="hint"></div></div><button class="inline download">下载 PDF</button>';
+   const status=row.querySelector('.badge'),thumb=row.querySelector('.thumb'),hint=row.querySelector('.hint'),fields=[...row.querySelectorAll('input')];
+   const canPreview=()=>valid(d)&&!!d.img;
+   thumb.onclick=()=>{if(canPreview())proof(d)};
+   thumb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();thumb.click()}};
+   function refresh(){
+    const error=reason(d),invalid=issues(d),w=+d.w+2*d.b,h=+d.h+2*d.b;
+    status.textContent=(error||'')+(d.img&&valid(d)?(error?' ':'')+dpi(d)+' ppi':'');
+    status.className='badge'+(error?' warn':'');
+    row.querySelector('.download').dataset.hold=error?'1':'0';
+    for(const x of fields){const msg=invalid[x.dataset.key];x.setAttribute('aria-invalid',String(!!msg));x.title=msg||''}
+    thumb.tabIndex=canPreview()?0:-1;
+    thumb.setAttribute('aria-disabled',String(!canPreview()));
+    thumb.setAttribute('aria-label',d.id+' '+(canPreview()?'放大核对裁切':error||''));
+    if(canPreview()){
+     const paper=document.createElement('span');paper.className='paper';
+     const scale=Math.min((innerWidth<1021?60:99)/w,(innerWidth<1021?82:112)/h);
+     paper.style.width=w*scale+'px';paper.style.height=h*scale+'px';
+     media(d,paper,true);thumb.replaceChildren(paper)
+    }else thumb.textContent=!valid(d)?'请修正':d.failed?'请重选':'待导入';
+    const required='含出血至少 '+Math.ceil(w*300/25.4-1e-8)+' × '+Math.ceil(h*300/25.4-1e-8)+' px';
+    const crop=d.img&&valid(d)?100*(1-Math.min(w*d.img.h/(h*d.img.w),h*d.img.w/(w*d.img.h))):0;
+    hint.className='hint'+(error||crop>5?' issue':'');
+    hint.textContent=!valid(d)?Object.values(invalid).join('，'):d.failed?d.failed+'，旧稿已移除':d.img?
+     d.img.file+' · '+d.img.w+' × '+d.img.h+' px'+(error?' · '+required:'')+(crop>1?' · 居中裁去约 '+Math.round(crop)+'%，请核对预览':''):
+     error?required:'含出血 '+fmt(w)+' × '+fmt(h)+' mm'
+   }
+   for(const x of fields)x.oninput=()=>{d[x.dataset.key]=x.value;featured=d;refresh();displayCollection();stats();if(!failure)say('');store29()};
+   row.querySelector('.download').onclick=()=>downloadOne(d);
+   $('list').append(row);refresh()
+  }
+  stats()
+ }
+ // 单件检查未通过时禁止整批出片，并定位第一件待处理的物料。
+ $('all').onclick=$('allBottom').onclick=()=>{
+  if(!checkUnlocked())return;
+  const bad=items.filter(reason);
+  if(bad.length){
+   alert('请先修正 '+bad.slice(0,6).map(d=>d.id+' '+reason(d)).join('、')+(bad.length>6?' 等 '+bad.length+' 件':''));
+   $('list').children[items.indexOf(bad[0])].scrollIntoView({block:'center'});return
+  }
+  try{
+   const files=items.map(d=>[d.id+'.pdf',pdf(d)]);
+   saveFile('印刷文件.zip',zip(files),'application/zip');
+   say('已生成 '+items.length+' 份印刷文件 · 印刷文件.zip · 按编号命名')
+  }
+  catch(e){say('导出失败。'+e.message+' 请尝试分批输出。',true)}
+ };draw();window.ready29=restore29()
+}
+
+;(()=>{
+const n=Number(document.body.dataset.job),by=id=>document.getElementById(id),suite=(()=>{try{return window.parent!==window&&parent.cfSuite===true}catch{return false}})();
+const names=['活动布置提案','物料清单与报价','施工进度与现场验收','印刷文件制作'];
+const short=['提案','报价','验收','印刷'];
+const tips=[
+['选择「上传场地照片」，使用能看到远墙和地面的横向照片。没有合适照片时，可选择仅用尺寸规划。','录入场地实测尺寸，蓝框对准远墙，橙框保护门窗和立柱。若出现待确认提示，重画蓝框并核实边界。','选择按人数排座、指定席数或仅站席。调节排距、椅间净距和过道宽度后重新排座，核实出入口和禁布区。','生成方案后，对照原图、点位图与物料报价。报价交接单含单价和税率，施工交接单仅附点位名称和示意图。'],
+['在点位与价格底表填入约定规格、件数和单价，也可导入 UTF-8 编码的 CSV。','导入待核报价明细，或根据底表新建报价。请核对两张表所用的点位和物料名称。','打开待复核清单，逐项核实差异。回到金额汇总，检查税率、税额和人民币大写。','复核通过后导出 CSV，或打印存成 PDF。报价保留在本机，请及时导出备份。'],
+['在项目与点位中录入清单，或导入施工交接单，核实各点位的参考图。多人协作请在可信的内部网络运行 Source 目录下的 PHONE.cmd。','选择现场打卡照片，尽可能与参考图保持相同角度。使用异常筛选检查错点、重复照片与缺项。','使用 AI 核对清单之前，请确认项目有外部处理授权。需要人工复核时，填写依据与复核人再签认。','进度表不附照片，仍含人员、时间与备注，仅供内部使用。更换项目会清除旧图，请先另存所需资料。'],
+['导入 UTF-8 编码的尺寸表，宽高填写裁切后的成品尺寸，出血按单边计算。','按订单编号命名设计稿，批量选择 JPG、PNG 或 WebP 文件。确认每项物料的材质和有效分辨率。','对比原稿和印刷版，检查裁切位置、出血、编号和裁切标记。有效分辨率低于 300 ppi 时，请换用高清稿。','检查通过后按编号批量下载 PDF。请与印厂核对纸张、色彩和文件标准，刷新前请保存需要的文件。']
+];
+const el=(tag,value,id)=>{const a=document.createElement(tag);a.textContent=value;if(id)a.id=id;return a};
+const button=(s,id,fn)=>{const a=el('button',s,id);a.onclick=fn;return a};
+const bar=el('div','','cfbar'),line=el('div','');line.className='wrap';bar.append(line);document.body.prepend(bar);
+document.querySelector('.job').dataset.n=n;document.querySelector('.job').textContent=names[n-26];
+line.append(button('尺方','mark',()=>suite?parent.jump(0):window.scrollTo(0,0)));
+const nav=el('nav','');if(suite){line.append(nav);names.forEach((name,i)=>{const b=button(short[i],null,()=>parent.jump(i+26));b.title=name;if(i===n-26)b.className='on';nav.append(b)})}
+const find=el('input','','find');find.placeholder='搜索本页　↵';find.type='search';find.setAttribute('aria-label','搜索本页');line.append(find);
+let last='',pos=-1;
+find.onkeydown=e=>{if(e.key!=='Enter'||!find.value.trim())return;const q=find.value.trim().toLowerCase();const matches=[...document.querySelectorAll('main h1,main h2,main summary,main h3,main label,main tr,main button,main .record,main .item')].filter(a=>a.getClientRects().length&&(a.innerText+' '+[...a.querySelectorAll('input')].map(i=>i.value).join(' ')).toLowerCase().includes(q));if(!matches.length)return alert('本页没有可见的匹配项，请换个词。');pos=q===last?(pos+1)%matches.length:0;last=q;const a=matches[pos];a.scrollIntoView({block:'center'});a.animate([{outline:'3px solid #7a4aed'},{outline:'3px solid transparent'}],{duration:1800})};
+const dialog=el('dialog','','guidebox');document.body.append(dialog);
+function guide(){
+ dialog.replaceChildren(el('small','操作指南'),el('h2',names[n-26]));let list=el('ol','');tips[n-26].forEach(t=>list.append(el('li',t)));dialog.append(list,button('开始操作','',()=>dialog.close()));dialog.showModal()
+}
+line.append(button('操作指南','hint',guide));
+const actions=document.querySelector('header .buttons:last-child');
+function validateSite(x){
+ if(x?.format!=='CF-SITE-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||/[\r\n\x00]/.test(x.title)||!Array.isArray(x.points)||!x.points.length||x.points.length>10)throw Error('施工交接单无效。');
+ const seen=new Set();
+ const points=x.points.map(r=>{
+  if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>40||/[\r\n\x00]/.test(r.name)||seen.has(r.name.trim())||typeof r.ref!=='string'||r.ref.length>250000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(r.ref))throw Error('缺少有效点位示意图，或点位名称重复。');
+  const name=r.name.trim();seen.add(name);return {name,ref:r.ref}
+ });
+ return {format:'CF-SITE-1',title:x.title.trim(),points}
+}
+function check(x){
+ if(!x||x.format!=='CF-1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>34||!Array.isArray(x.lines)||x.lines.length<1||x.lines.length>10||x.lines.some((r,i)=>!Array.isArray(r)||r.length!==6||r.some(v=>typeof v!=='string'||v.length>40)||!r[0].startsWith(String(i+1).padStart(2,'0')+' '))||typeof x.tax!=='string'||typeof x.cents!=='string')throw Error('请选择从尺方提案导出的交接单。');return x
+}
+window.acceptCF=async x=>{
+ try{await window.ready27;await window.ready28;
+ const site=x?.format==='CF-SITE-1';
+ if(n===27&&site)throw Error('施工交接单不含价格，请导入报价交接单。');
+ x=site?validateSite(x):check(x);
+ const quantity=site?x.points.length:x.lines.length;
+ const msg=site?' 个点位和参考示意图':n===28?' 个点位（不带图，建议改用施工交接单）':' 个报价点位';
+ if(!confirm('将「'+x.title+'」的 '+quantity+msg+'导入此页？将替换当前'+(n===27?'底表和报价。':'点位与照片，请先导出原进度。')))return false;
+ await window.loadBrief(x);scrollTo(0,0);return true}catch(e){alert(e.message);return false}
+};
+if(n===26){
+ function siteButton(title,id,go){
+  const b=button(title,id,async()=>{
+   b.disabled=true;b.textContent='制作点位图…';
+   try{
+    const x=validateSite(await window.siteData());
+    if(go){if(!window.frameElement?.hidden)parent.jump(28,x)}
+    else saveFile('尺方-施工交接单.json',JSON.stringify(x),'application/json')
+   }catch(e){alert(e.message)}finally{b.textContent=title;b.disabled=false}
+  });
+  b.title='包含各点位的独立设计示意，不含场地原图和报价';return b
+ }
+ if(suite)actions.append(button('转到报价 →','send27',()=>{try{parent.jump(27,check(window.briefData()))}catch(e){alert(e.message)}}),siteButton('转到验收 →','send28',true));
+ actions.append(button('导出报价交接单','pass',()=>{try{const x=check(window.briefData());saveFile('尺方-报价交接单.json',JSON.stringify(x,null,2),'application/json')}catch(e){alert(e.message)}}),siteButton('导出施工交接单','sitePass',false));
+ const shortcut=el('div','','direct');shortcut.className='buttons';for(let [id,name] of [['out','看效果 ↓'],['map26','点位图 ↓'],['bill26','物料报价 ↓']])shortcut.append(button(name,'',()=>by(id).scrollIntoView()));document.querySelector('.title .buttons').append(shortcut)
+}
+if(n===27||n===28){
+ const input=el('input','','importCF');input.type='file';input.accept='.json';input.hidden=true;actions.append(button('导入交接单','receive',()=>input.click()),input);
+ input.onchange=async()=>{let f=input.files[0];if(!f)return;try{if(f.size>(n===28?2600000:20000))throw Error();await window.acceptCF(JSON.parse(await f.text()))}catch{alert('交接单损坏或格式不正确。')}input.value=''}
+}
+if([26,28].includes(n)&&/^http:\/\/127\.0\.0\.1:\d+$/.test((suite?parent:window).location.origin)){
+ actions.append(button(n===26?'✧ AI 提案':'✧ AI 简报','askAI',()=>{
+ if(n===28&&!by('tabs').children.length)return alert('请等点位加载完成。');const ctx=el('textarea','');ctx.rows=5;ctx.style.width='100%';ctx.value=n===26?['场地宽、深、高（米） '+['w','h','z'].map(k=>by(k).value).join(' × '),by('n').value+' 人',by('brief').value,window.seatBrief26?.()||'',by('theme').selectedOptions[0].text].join('\n'):[...by('tabs').children].map(b=>b.textContent).join('，');
+ if(n===28)ctx.readOnly=true;
+ const info=el('p','点击生成会把上框文字发送给外部模型。请先移除报价、个人信息及未经授权的内容。系统不会随文字附加现场照片。'),out=el('div','','assistOut');
+ const run=async kind=>{if(!ctx.value.trim())return;out.textContent='生成中，请稍候…';for(let a of dialog.querySelectorAll('button'))a.disabled=true;
+ try{const res=await fetch('/saig',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:JSON.stringify({id:n,kind,text:ctx.value}),signal:AbortSignal.timeout(195000)});const data=await res.json();if(!res.ok)throw Error(data.error||'请求失败');
+ if(data.pic){
+ const img=new Image();img.src=data.pic;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d'),sz=Math.max(22,c.width/42);g.drawImage(img,0,0);g.fillStyle='#1b1039eb';g.fillRect(0,c.height-sz*2,c.width,sz*2);g.font='bold '+sz+'px sans-serif';g.fillStyle='white';g.fillText('AI 生成 · 舞台示意图',sz,c.height-sz*.64);img.src=c.toDataURL();out.replaceChildren(img,button('下载示意图','',()=>c.toBlob(b=>saveFile('舞台示意.png',b,'image/png'))))
+ }else{out.textContent=data.text;if(n===26)out.append(button('编辑后带入设计师说明','',()=>{const note=by('comment');if(!note)return;const msg=el('p','请复核下方建议并精简至 300 字，再带入方案。此操作将替换未提交的设计师说明。');const edit=el('textarea','');edit.value=data.text;edit.rows=7;edit.style.width='100%';const use=button('带入并返回编辑','',()=>{if(!edit.value.trim()||edit.value.length>300)return alert('请保留 1 至 300 个字符。');note.value=edit.value.trim();note.dispatchEvent(new Event('input',{bubbles:true}));by('layout').open=true;dialog.close();note.focus()});out.replaceChildren(msg,edit,use)}));out.append(button('保存草稿','',()=>saveFile('AI草稿.txt',data.text,'text/plain')))}
+ }catch(e){out.textContent=e.message+'　可继续用本机功能。'}finally{for(let a of dialog.querySelectorAll('button'))a.disabled=false}
+ };
+ dialog.replaceChildren(el('h2','AI 辅助 · 人工复核后采用'),ctx,info,button('生成建议','',()=>run('text')));if(n===26)dialog.append(button('可选文生图 · 使用模型额度','',()=>run('image')));dialog.append(out,button('关闭','',()=>dialog.close()));dialog.showModal()
+ }))
+}
+})();
+;/* Shared full-resolution viewer. The image is never downsampled for a download or a print. */
+;(function(){
+ if(window.openHD)return;
+ const css=document.createElement('style');
+ css.textContent="#cfHD{box-sizing:border-box;width:min(1640px,98vw);height:96dvh;max-width:98vw;max-height:96dvh;padding:0;border:none;border-radius:14px;overflow:hidden;background:#fff;color:#1d1c36;font:14px/1.55 \"Segoe UI\",\"Microsoft YaHei\",sans-serif}\r\n#cfHD[open]{display:flex;flex-direction:column}#cfHD::backdrop{background:#0b0b1cd6}body:has(#cfHD[open]){overflow:hidden}\r\n#cfHD .hdView{display:block;position:relative;overflow:hidden;isolation:isolate;flex:1;min-height:0;background:#191925;cursor:grab;touch-action:none;user-select:none}\r\n#cfHD .hdView:active{cursor:grabbing}#cfHD .hdView img{position:absolute;top:0;left:0;margin:0;display:block;pointer-events:none;max-height:none;max-width:none;object-fit:fill;transform-origin:0 0;will-change:transform;border:0;border-radius:0;padding:0}\r\n#cfHD .hdRow{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}\r\n#cfHD .hdName{min-width:0}#cfHD .hdName strong,#cfHD .hdName span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cfHD .hdName strong{font-size:16px}#cfHD .hdName span,#cfHD .hdInfo{font-size:12px;color:#625e79}#cfHD .hdInfo{padding:0 16px 10px;max-height:15vh;overflow:auto}\r\n#cfHD .hdFoot .hdRow{flex-wrap:wrap;gap:7px}#cfHD .hdTools{display:flex;gap:6px;align-items:center}\r\n#cfHD button{font-weight:600;line-height:1.35;font-family:inherit;font-size:13px;cursor:pointer;min-height:38px;min-width:38px;color:#373052;text-align:center;padding:6px 11px;background:white;border:1px solid #ddd9e9;border-radius:7px;white-space:nowrap}\r\n#cfHD button:hover{background:#f4f2ff}#cfHD [data-hd=\"actual\"]{min-width:65px;font-variant-numeric:tabular-nums}#cfHD [data-hd=\"print\"]{background:#5531c2;color:white;border-color:#5531c2}#cfHD [data-hd=\"print\"]:hover{background:#362280}\r\n#cfHDSheet{display:none}\r\n@media(max-width:620px){#cfHD{height:100dvh;max-height:100dvh;max-width:100vw;width:100vw;border-radius:0}#cfHD .hdRow{padding:9px 10px}#cfHD .hdInfo{padding:0 10px 9px}#cfHD .hdFoot .hdRow{justify-content:center}#cfHD .hdTools{gap:4px}#cfHD button{padding:7px 10px;min-height:40px}#cfHD .hdActions{width:100%}#cfHD .hdActions button{flex:1}#cfHD .hdName span{font-size:11px;white-space:normal}}\r\n@media print{#cfHD,#cfHD[open],#cfHD::backdrop{display:none!important;background:transparent!important}body.cfHDPrinting>*:not(#cfHDSheet){display:none!important}body.cfHDPrinting{overflow:visible!important;margin:0!important;padding:0!important;background:white!important}body.cfHDPrinting #cfHDSheet{display:block!important;color:#161523!important;background:white;text-align:center;font-size:10pt;line-height:6mm;white-space:nowrap;overflow:hidden}body.cfHDPrinting #cfHDSheet div{height:6mm;text-overflow:ellipsis;overflow:hidden}}\r\n";document.head.append(css);
+ const dlg=document.createElement('dialog');dlg.id='cfHD';dlg.setAttribute('aria-label','高清查看与打印');
+ dlg.innerHTML='<div class="hdRow"><div class="hdName"><strong></strong><span></span></div><button type="button" data-hd="exit">关闭 ✕</button></div><div class="hdView"><img draggable="false" alt=""></div><div class="hdFoot"><div class="hdRow"><div class="hdTools"><button data-hd="fit">适应</button><button data-hd="minus" aria-label="缩小">−</button><button data-hd="actual" title="原始像素"></button><button data-hd="plus" aria-label="放大">＋</button><button data-hd="one">1:1</button></div><div class="hdTools hdActions"><button data-hd="save">下载原图</button><button data-hd="print">打印</button></div></div><div class="hdInfo"></div></div>';
+ document.body.append(dlg);
+ const btn=k=>dlg.querySelector('[data-hd="'+k+'"]'),box=dlg.querySelector('.hdView'),im=box.querySelector('img');
+ let cfg=null,scale=1,fit=1,x=0,y=0,w=0,h=0,startDist=0,pointers=new Map(),id=0;
+ function show(){
+  if(!w||!h)return;
+  const W=box.clientWidth,H=box.clientHeight;
+  const keep=(v,a,b)=>a<=b?Math.max(a,Math.min(b,v)):(a+b)/2;
+  x=keep(x,W-w*scale,0);y=keep(y,H-h*scale,0);
+  im.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
+  btn('actual').textContent=(scale*100).toFixed(scale<.1?1:0)+'%';
+ }
+ function reset(){
+  if(!w||!box.clientWidth)return;
+  fit=Math.min(box.clientWidth/w,box.clientHeight/h,1);scale=fit;x=0;y=0;show()
+ }
+ function zoom(z,px=box.clientWidth/2,py=box.clientHeight/2){
+  z=Math.max(fit,Math.min(8,z));x=px-(px-x)*z/scale;y=py-(py-y)*z/scale;scale=z;show()
+ }
+ const span=()=>{let [a,b]=pointers.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0};
+ box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});startDist=span()};
+ box.onpointermove=e=>{
+  const p=pointers.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(pointers.size===1){x+=dx;y+=dy;show()}
+  else if(pointers.size===2){
+   const now=span(),rect=box.getBoundingClientRect(),[a,b]=pointers.values();
+   if(startDist)zoom(scale*now/startDist,(a.x+b.x)/2-rect.left,(a.y+b.y)/2-rect.top);
+   startDist=now
+  }
+ };
+ box.onlostpointercapture=box.onpointerup=box.onpointercancel=e=>{pointers.delete(e.pointerId);startDist=span()};
+ box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoom(scale*(e.deltaY>0?.8:1.25),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ box.ondblclick=e=>{const r=box.getBoundingClientRect();if(scale>fit+.001)reset();else zoom(Math.max(1,fit*2),e.clientX-r.left,e.clientY-r.top)};
+ btn('fit').onclick=reset;btn('plus').onclick=()=>zoom(scale*1.4);btn('minus').onclick=()=>zoom(scale/1.4);
+ btn('one').onclick=btn('actual').onclick=()=>zoom(1);btn('exit').onclick=()=>dlg.close();
+ dlg.onkeydown=e=>{if(['+','=','-','0','1'].includes(e.key)){e.preventDefault();if(e.key==='0')reset();else zoom(e.key==='1'?1:e.key==='-'?scale/1.4:scale*1.4)}};
+ let priorWidth=0,priorHeight=0;
+ new ResizeObserver(()=>{if(dlg.open&&(priorWidth!==box.clientWidth||priorHeight!==box.clientHeight)){priorWidth=box.clientWidth;priorHeight=box.clientHeight;reset()}}).observe(box);
+ btn('save').onclick=()=>{
+  if(!w||!cfg)return;
+  const a=document.createElement('a');a.href=cfg.src;
+  const ext=cfg.src.startsWith('data:image/png')?'png':cfg.src.startsWith('data:image/svg')?'svg':'jpg';
+  a.download=(cfg.fileName||((cfg.title||'高清图片')+(cfg.illustration?' · 示意':'')+'.'+ext)).replace(/[\\/:*?"<>|]/g,'_');a.click()
+ };
+ const sheet=document.createElement('div'),rule=document.createElement('style');sheet.id='cfHDSheet';
+ document.body.append(sheet);document.head.append(rule);
+ function unprint(){document.body.classList.remove('cfHDPrinting');sheet.replaceChildren();rule.textContent=''}
+ window.addEventListener('afterprint',unprint);
+ btn('print').onclick=async()=>{
+  if(!cfg||!w)return;
+  if(cfg.printAction){cfg.printAction();return}
+  const paper=cfg.widthMM>0&&cfg.heightMM>0?[+cfg.widthMM,+cfg.heightMM]:w>=h?[297,210]:[210,297];
+  const stamp=cfg.illustration||cfg.private;
+  const maxw=paper[0]-16,maxh=paper[1]-(stamp?24:16),factor=Math.min(maxw/w,maxh/h);
+  const copy=new Image();copy.src=cfg.src;copy.style.cssText='display:block;width:'+w*factor+'mm!important;height:'+h*factor+'mm!important;max-width:none!important;max-height:none!important;margin:0 auto!important';
+  try{await copy.decode()}catch{return alert('无法读取原图，请重新打开。')}
+  if(!dlg.open||!cfg||copy.src!==cfg.src)return;
+  sheet.replaceChildren(copy);
+  if(stamp){const label=document.createElement('div');label.textContent=(cfg.illustration?'效果示意　':'')+(cfg.private?'项目内部　':'')+cfg.title;sheet.append(label)}
+  rule.textContent='@media print{@page{size:'+paper.join('mm ')+'mm;margin:7mm}}';
+  document.body.classList.add('cfHDPrinting');window.print()
+ };
+ function cleanup(){if(cfg?.revoke)URL.revokeObjectURL(cfg.src);cfg=null;w=h=0;pointers.clear();im.removeAttribute('src');unprint()}
+ dlg.onclose=()=>{if(!dlg.open){id++;cleanup()}};
+ window.openHD=async function(settings){
+  if(!settings||!/^data:image\/|^blob:/.test(settings.src||''))return;
+  cleanup();const serial=++id;cfg=settings;
+  if(!dlg.open)dlg.showModal();
+  const t=cfg.title||'高清大图';dlg.querySelector('strong').textContent=t;im.alt=t;
+  dlg.querySelector('.hdName span').textContent='读取原图…';
+  dlg.querySelector('.hdInfo').textContent='';im.style.opacity='0';
+  btn('print').textContent=cfg.printLabel||'打印 / PDF';
+  btn('print').disabled=btn('save').disabled=true;
+  im.src=cfg.src;
+  try{await im.decode()}catch{if(serial===id)dlg.querySelector('.hdName span').textContent='图片读取失败，请重新选择';return}
+  if(serial!==id||!dlg.open)return;
+  w=im.naturalWidth;h=im.naturalHeight;
+  im.style.width=w+'px';im.style.height=h+'px';im.style.opacity='1';
+  const mm=v=>Math.floor(v*25.4/300);
+  dlg.querySelector('.hdName span').textContent=w+' × '+h+' px　·　300 ppi 下约 '+mm(w)+' × '+mm(h)+' mm';
+  dlg.querySelector('.hdInfo').textContent=(cfg.caption?cfg.caption+'　':'')+'滚轮或双指缩放，拖动查看细节。';
+  btn('print').disabled=btn('save').disabled=false;reset()
+ }
+})();
+
+</script></body></html>

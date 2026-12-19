@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尺方 · 现场协作</title><style>/*__STYLE__*/</style><script data-cf-appearance>/*__APPEARANCE__*/</script></head>
+<body class="cfRoom">
+<header><div class="wrap flex"><b>尺方　/　现场协作</b><small id="mode"></small></div></header>
+<main class="wrap">
+ <div class="title flex"><h1 id="project">施工验收</h1><span id="network">连接中</span></div>
+ <div id="notice" role="status"></div>
+ <section id="setup" class="panel" hidden>
+ <h2 id="setupTitle">发布施工点位</h2>
+ <p>导入场地布置提案导出的施工交接单，核对参考图后发布。原始现场照片留在拍摄手机，进度表只汇总文字。协作进度保存在项目电脑，重启后需重新扫码。请仅在可信的项目 Wi-Fi 中使用。</p>
+ <div class="flex"><label class="filebtn" tabindex="0" id="pick">导入施工交接单<input id="source" type="file" accept=".json,application/json" hidden></label><a href="/single" target="_blank" rel="noopener">单机打卡 ↗</a></div>
+ <details><summary>手动建项目</summary><label>名称<input id="manualTitle" maxlength="34" placeholder="填写活动名称"></label><label>点位名称，每行一个，最多 80 个<textarea id="manualPoints" rows="4" placeholder="主入口&#10;签到台"></textarea></label><button id="build">生成预览</button></details>
+ <div id="draft" hidden><h3 id="candidate"></h3><div id="preview" class="thumbs"></div>
+ <p>发布后，持有链接的人可见项目名称、参考图、班组和进度，并可提交结果。HTTP 局域网连接未加密，请勿发布含个人资料或商业机密的图片。</p>
+ <div class="flex"><button class="primary" id="publish">确认发布</button><button id="discard">取消</button></div></div>
+ </section>
+ <section id="room" hidden>
+ <div id="manager" class="panel" hidden>
+ <div class="flex"><h2>班组扫码加入</h2><a id="localLink" target="_blank" rel="noopener">打开班组端 ↗</a></div>
+ <p>连接同一项目 Wi-Fi 后，扫描电脑对应的地址。请仅向项目成员展示二维码。</p>
+ <div class="flex" id="qrs"></div>
+ <div class="flex"><button class="primary" id="export">导出进度表</button><button id="rotate">更新二维码</button><button id="end" class="danger">结束协作</button></div>
+ <p>关闭服务前请先导出。服务只在内存中保留当前项目，更新二维码保留记录并停用旧链接。</p>
+ </div>
+ <div id="member" class="panel" hidden><label>施工人员或班组<input id="worker" placeholder="先填写班组名" maxlength="20" autocomplete="off"></label>
+ <p>按图拍照，自动查错位和本机重复用图。点图看原图，只同步文字。刷新会清空照片，请等同步完成再退出。</p></div>
+ <div id="score"><div class="flex"><b id="pct">0%</b><span id="counts"></span></div><progress max="100" value="0"></progress></div>
+ <div id="checkSummary" aria-label="自动核对清单"></div>
+ <nav id="tabs" class="flex" aria-label="按状态筛选"></nav>
+ <section id="cards"></section>
+ </section>
+ <footer>项目内部使用 · 颜色与轮廓初筛供参考，尺寸、文字和工艺需人工复核。人员名称自填。仅在可信网络使用。</footer>
+</main>
+<dialog id="photoZoom" aria-labelledby="photoName">
+ <div class="photoHead"><div><b id="photoName"></b><div id="pixelInfo" aria-live="polite"></div></div><button id="closePhoto">关闭</button></div>
+ <div id="imagePort" tabindex="0" aria-label="拖动平移，双指捏合缩放。方向键移动，加减键缩放。"><img id="viewPic" draggable="false" alt="照片放大查看"></div>
+ <div class="photoTools">
+  <div id="photoType"><button id="viewRef">参考示意</button><button id="viewLive">现场原图</button></div>
+  <div id="magnify"><button aria-label="缩小" id="smaller">−</button><button id="fitPhoto">全图</button><button id="nativePhoto" title="逐像素查看">100%</button><button aria-label="放大" id="larger">＋</button><button id="printPhoto" title="仅打印当前图像">打印</button></div>
+  <small id="photoTip">双指或滚轮缩放，拖动查看细节。图片仅限项目内部使用。</small>
+ </div>
+</dialog>
+<dialog id="manual"><h2>现场复核</h2><p id="reviewTip"></p><label>复核人<input maxlength="20" id="reviewer"></label><label>核实依据<textarea maxlength="100" id="basis" rows="3"></textarea></label>
+<div class="flex"><button id="passSite" class="primary">确认完成</button><button id="rejectSite" class="danger">要求返工</button><button id="back">取消</button></div></dialog>
+<script>/*__BOOT__*/</script></body></html>

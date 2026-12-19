@@ -1,0 +1,54 @@
+/* The shared control and palette are used in the suite and by the LAN room.
+   All dark colors are screen-only. Exported proposals and print keep paper colors. */
+@media print { #cfAppearance { display:none!important } }
+@media screen {
+  :root:not([data-cf-theme=dark]) #cfAppearance .sun,
+  :root[data-cf-theme=dark] #cfAppearance .moon { display:none }
+  #home #cfAppearance, #cfbar #cfAppearance, .cfRoom #cfAppearance, .cfTest #cfAppearance {
+    display:inline-flex; flex:none; align-items:center; justify-content:center; gap:7px;
+    font:600 13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif; white-space:nowrap;
+    border-radius:10px; background:#f4f2fb; border:1px solid #e1ddef; color:#493394;
+    padding:8px 12px; min-height:40px; margin:0; cursor:pointer; touch-action:manipulation;
+  }
+  #cfAppearance svg { width:18px;height:18px;display:block }
+  #cfAppearance span { display:block; font:inherit;color:inherit;border:0;padding:0 }
+  #home #cfAppearance:hover,.cfRoom #cfAppearance:hover,.cfTest #cfAppearance:hover { background:#e8e1fc }
+  #cfbar #cfAppearance { background:#ffffff12;border:1px solid #ffffff36;color:white;min-height:38px;border-radius:7px }
+  #cfbar #cfAppearance:hover { background:#ffffff30 }
+  #cfbar #cfAppearance:focus-visible {outline:2px solid white;outline-offset:2px}
+  .cfTest .cfHeading {display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cfRoom #mode {margin-left:auto}
+  :root[data-cf-theme=dark] {
+    color-scheme:dark;
+    --base:#11121b; --panel:#1b1c29; --raised:#262738; --field:#151622; --line:#383a50; --edge:#51546d;
+    --ink:#f2f1fa; --text:var(--ink); --muted:#bdbdd1; --sub:var(--muted);
+    --violet:#bcaaff; --purple:var(--violet); --tint:#362e58; --solid:#6544d3; --hot:#7150db;
+    --green:#8ae5c1; --positive:#143b33; --amber:#ffcc89; --caution:#462f23; --red:#ffab9e; --negative:#462427;
+  }
+  :root[data-cf-theme=dark] body {background:var(--base);color:var(--ink);accent-color:var(--violet)}
+  :root[data-cf-theme=dark] :is(header,dialog) {background:var(--panel);color:var(--ink);border-color:var(--line)}
+  :root[data-cf-theme=dark] dialog::backdrop {background:#050512b8}
+  :root[data-cf-theme=dark] :focus-visible {outline-color:var(--violet)}
+  :root[data-cf-theme=dark] ::placeholder {color:#afb0c6;opacity:1}
+  :root[data-cf-theme=dark] :is(#home,.cfRoom,.cfTest) #cfAppearance {color:#dfd6ff;background:var(--raised);border-color:var(--edge)}
+  :root[data-cf-theme=dark] :is(#home,.cfRoom,.cfTest) #cfAppearance:hover {background:var(--tint);border-color:var(--violet)}
+  :root[data-cf-theme=dark] :is(input,textarea,select,button)::selection {color:white;background:#574195}
+}
+@media screen and (max-width:1030px){
+  #cfbar #cfAppearance {padding-inline:8px;gap:5px}
+}
+@media screen and (max-width:760px){
+  #home #cfAppearance,#cfbar #cfAppearance,.cfRoom #cfAppearance {padding:7px 9px;font-size:12px;gap:5px}
+  #cfbar #find {width:clamp(82px,30vw,122px);font-size:12px;padding-inline:8px}
+  #cfbar #cfAppearance {min-height:37px}
+}
+@media screen and (max-width:460px){
+  #home header div>span {display:none}
+  .cfRoom #mode {order:3;flex-basis:100%;font-size:12px}
+}
+@media screen and (max-width:360px){
+  #cfbar #cfAppearance {padding-inline:6px}
+  #cfbar #hint {padding-inline:7px}
+  #cfbar #mark {gap:5px}
+  #cfbar #find {width:82px}
+}

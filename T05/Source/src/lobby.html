@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>尺方 · 活动制作工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--text:#1e1a34;--sub:#615f75;--line:#e2e1eb;--panel:#fff;--base:#f5f5fa;--violet:#563cc7}
+body{margin:0;color:var(--text);background:var(--base);font:15px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}
+button{padding:0;font:inherit;background:none;border:none;text-align:left;color:inherit;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s;touch-action:manipulation}
+button:active{transform:scale(.985)}
+button:focus-visible{outline:3px solid #9b81fa;outline-offset:3px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header div,main{width:min(1192px,92%);margin:auto}
+header div{display:flex;align-items:center;gap:15px;height:70px}
+header b{font-size:22px;letter-spacing:.06em}header div>svg{width:36px}header div>span{padding-left:16px;border-left:1px solid var(--line);color:var(--sub)}
+#headStatus{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--sub);font-size:13px}
+#headStatus:before{content:'';width:8px;height:8px;border-radius:50%;background:#20a274}
+#headStatus.warn:before{background:#9788b9}
+main{padding:24px 0}
+.hero{display:grid;grid-template-columns:41% 59%;background:#221946;color:#fff;border-radius:18px;overflow:hidden}
+.intro{display:flex;flex-direction:column;align-items:start;justify-content:center;padding:28px clamp(26px,3.1vw,48px);background:radial-gradient(ellipse at -18% 104%,#493587,transparent 88%)}
+.intro small{display:flex;gap:11px;align-items:center;color:#d2c5ff;letter-spacing:.18em;font-size:13px;font-weight:600}
+.intro small:before{content:'';width:25px;height:2px;background:#d6fda7}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,2.7vw,43px);line-height:1.3;letter-spacing:-.035em;margin:14px 0}
+.intro p{font-size:15px;line-height:1.85;max-width:340px;color:#e4dff6}
+#go{display:flex;align-items:center;gap:25px;color:#272038;background:#d9fbaa;padding:10px 18px;border-radius:9px;font-weight:650;margin-top:24px}
+#go:hover{background:#e9ffd2}
+.hero img{width:100%;align-self:center;display:block}
+section{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
+section h2{font-size:20px}
+section small{font-size:13px;color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.cards button{border:1px solid var(--line);border-radius:14px;background:var(--panel);position:relative;padding:19px 19px 20px}
+.cards button:hover{border-color:#ada1df;box-shadow:0 5px 20px #23164712;transform:translateY(-2px)}
+.cards svg{display:block;width:44px;height:44px;padding:9px;border-radius:12px;background:#eeeaff;stroke:#593cbb;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.cards button:nth-child(2) svg{background:#dff4eb;stroke:#157553}
+.cards button:nth-child(3) svg{background:#ffeade;stroke:#ab4c24}
+.cards button:nth-child(4) svg{background:#e6efff;stroke:#2c58b7}
+.cards i{position:absolute;right:22px;top:19px;font:400 22px/1.4 'Segoe UI',sans-serif;color:var(--sub)}
+.cards b{display:block;font-size:18px;margin:10px 0 4px}
+.cards span{display:block;color:var(--sub);font-size:14px;line-height:1.7}
+footer{margin-top:20px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+footer b{color:var(--violet)}#endService{margin-left:auto;text-decoration:underline;text-underline-offset:3px;color:inherit;padding:5px}
+body.open{overflow:hidden}body.open #home,iframe[hidden]{display:none}
+iframe{display:block;border:none;width:100%;height:100vh;height:100dvh;background:var(--base)}
+@media(max-width:1040px){
+ .intro{padding:22px 25px}.intro p{font-size:14px}#go{margin-top:15px}.cards{gap:12px}.cards button{padding:15px}.cards span{font-size:13px}.cards b{font-size:16px}.hero img{height:100%;object-fit:cover;object-position:left top}
+}
+@media(max-width:850px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{grid-template-columns:46% 54%}.intro{padding:22px 19px}.intro small{display:none}
+ h1{margin-top:0;font-size:26px}.hero img{object-position:center}.hero{position:relative}.hero:after{content:'AI 生成 · 布置示意';position:absolute;right:7px;bottom:7px;padding:2px 7px;font-size:11px;border-radius:4px;background:#19182db3}
+}
+@media(max-width:680px){
+ header div{gap:10px;height:61px}header div>svg{width:30px}header b{font-size:19px}header div>span{display:none}
+ main{padding:16px 0 24px}.hero{display:flex;flex-direction:column-reverse}.hero img{height:auto;max-height:200px;object-position:left top}.hero:after{display:none}
+ .intro{padding:17px 19px 19px}.intro p{max-width:100%;font-size:13px;line-height:1.65}.intro br{display:none}h1{font-size:21px;margin-bottom:7px}#go{font-size:14px;margin-top:13px;padding:8px 13px;min-height:40px}
+ section{margin:17px 0 9px}section h2{font-size:18px}section small{display:none}
+ .cards{gap:9px}.cards i{right:12px;top:11px}.cards svg{width:35px;height:35px;padding:6px;border-radius:8px}.cards button{padding:13px;display:flex;align-items:start;flex-direction:column}.cards b{font-size:15px;margin:8px 0 4px}.cards span{font-size:12px;text-wrap:pretty}
+ footer{gap:5px;align-items:start}footer span{flex-basis:100%}#endService{margin-left:0;padding:6px 0}
+}
+@media(max-width:365px){.cards button{padding:10px}.cards b{font-size:14px}#headStatus{font-size:12px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head>
+<body>
+<div id="home">
+<header><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5637c5"/><path d="M9 31V9H31V15H15V31Z" fill="white"/><path fill="#d7ffa1" d="M21 21H31V31H21Z"/></svg><b>尺方</b><span>活动制作工作台</span><small id="headStatus" class="warn" role="status">离线工作区</small></div></header>
+<main>
+<div class="hero">
+<div class="intro"><small>活动制作工作台</small><h1>从场地规划<br>到现场交付</h1><p>上传空场照片，规划席位与物料点位。方案确认后，分别交给报价和施工团队。</p><button id="go" onclick="jump(26)">进入场地规划 <span aria-hidden="true">→</span></button></div>
+<img src="__COVER__" alt="AI 生成的会场布置示意图">
+</div>
+<section><h2>项目工具</h2><small>在各工具顶部选择「尺方」返回工作台</small></section>
+<div class="cards">
+<button onclick="jump(26)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12L16 6L28 12L16 18Z M4 17L16 23L28 17 M4 22L16 28L28 22"/></svg><i aria-hidden="true">↗</i><b>场地布置提案</b><span>按场地尺寸排座，生成效果图、点位图和物料报价。</span></button>
+<button onclick="jump(27)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4H25V28L21 25L16 28L11 25L7 28Z M12 10H20 M12 16L15 19L20 14"/></svg><i aria-hidden="true">↗</i><b>物料清单与报价</b><span>对照底表检查漏项与规格差异，核算税额和含税总价。</span></button>
+<button onclick="jump(28)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10H10L13 6H19L22 10H28V26H4Z M22 17A6 6 0 1 1 10 17A6 6 0 1 1 22 17 M13 17L15 19L19 15"/></svg><i aria-hidden="true">↗</i><b>施工进度与验收</b><span>比对参考图与现场照片，记录异常点位，导出验收进度。</span></button>
+<button onclick="jump(29)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 10V4H23V10 M9 23H4V10H28V23H23 M9 18H23V28H9Z M20 14H23 M12 22H20"/></svg><i aria-hidden="true">↗</i><b>印刷文件制作</b><span>按编号匹配设计稿，检查出血与分辨率，批量输出 PDF。</span></button>
+</div>
+<footer id="aiHint"><b id="aiMode">文件处理</b><span id="aiNote">当前以浏览器直接打开。需要自动保存与 AI 辅助时，请启动工作台服务。</span></footer>
+</main></div>
+<script>
+const pages=__PAGES__;
+window.cfSuite=true;
+const cache={},el=id=>document.getElementById(id);
+function statusText(status,label,note,ok=false){
+ el('headStatus').textContent=status;
+ el('headStatus').classList.toggle('warn',!ok);
+ el('aiMode').textContent=label;
+ el('aiNote').textContent=note;
+}
+async function service(){
+ if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')return;
+ try{
+  const reply=await fetch('/api/status28',{cache:'no-store',signal:AbortSignal.timeout(5500)});
+  if(!reply.ok)throw Error();
+  const state=await reply.json();
+  if(!state.ok)throw Error();
+  if(state.configured)statusText('本机服务运行中','AI 辅助已配置',state.model+'　·　仅在确认授权后发送点位名称及比对图。',true);
+  else statusText('本机服务运行中','本机处理','如需外部模型，请先关闭服务，再运行 Source 目录中的 AI.cmd。',true);
+  if(state.launcher){
+   const stop=document.createElement('button');
+   stop.id='endService';stop.textContent='关闭本机服务';
+   stop.onclick=async()=>{
+    const states=Object.values(cache).map(frame=>frame.contentWindow.cfDB).filter(Boolean);
+    await Promise.all(states.map(db=>db.pending));
+    if(states.some(db=>db.dirty)&&!confirm('有项目尚未保存，请先导出或重试。仍要继续关闭？'))return;
+    if(!confirm('请先导出所需文件。关闭后，所有已打开的尺方页面都将停止使用本机服务。确认关闭？'))return;
+    stop.disabled=true;
+    try{
+     const r=await fetch('/local/stop',{method:'POST',headers:{'Content-Type':'application/json','X-SAIG':'local'},body:'{}'});
+     if(!r.ok)throw Error();
+     statusText('服务已停止','工作台已退出','请关闭此标签页。下次使用时双击启动器。');
+     stop.remove()
+    }catch{
+     statusText('连接中断','无法关闭服务','请检查启动窗口或重新启动工作台。');
+     stop.disabled=false
+    }
+   };
+   el('aiHint').append(stop)
+  }
+ }catch{statusText('离线工作区','服务不可用','仍可处理本机文件。如需 AI 辅助，请重新启动工作台。')}
+}
+function jump(id,brief,selected,fromHistory=false){
+ if(id&&!Object.hasOwn(pages,id))return;
+ for(const f of Object.values(cache))f.hidden=true;
+ document.body.classList.toggle('open',!!id);
+ const fragment=id?'#'+id:'';
+ if(!fromHistory&&location.hash!==fragment)history.pushState(null,'',location.href.split('#')[0]+fragment);
+ if(!id)return;
+ let f=cache[id];
+ if(!f){
+  f=document.createElement('iframe');f.title='尺方 '+id;cache[id]=f;
+  f.srcdoc=pages[id];document.body.append(f)
+ }
+ f.hidden=false;
+ if(brief){
+  const transfer=async()=>{if(!await f.contentWindow.acceptCF(brief))jump(26)};
+  if(f.contentWindow.acceptCF)transfer();else f.addEventListener('load',transfer,{once:true})
+ }
+}
+function route(){const n=Number(location.hash.slice(1));jump(Object.hasOwn(pages,n)?n:0,null,null,true)}
+window.addEventListener('popstate',route);route();service();
+</script></body></html>

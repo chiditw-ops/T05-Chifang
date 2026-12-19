@@ -1,0 +1,142 @@
+/* Lobby and shared full-resolution viewer */
+@media screen {
+  :root[data-cf-theme=dark] {
+    --theme:var(--solid);
+    & #home header span {border-color:var(--line)}
+    & #headStatus,& #aiHint,& #hdBar span,& #posterSet span {color:var(--muted)}
+    & #home .cards button {background:var(--panel);border-color:var(--line)}
+    & #home .cards button:hover {background:#232433;border-color:#8e7cd7}
+    & #home .cards small,& #aiHint b,& #tryDesk {color:var(--violet)}
+    & #home .cards i,& #demo dd {border-color:var(--edge)}
+    & #home .cards svg {background:var(--tint);stroke:#c9baff}
+    & #home .cards button:nth-child(2) svg {background:var(--positive);stroke:var(--green)}
+    & #home .cards button:nth-child(3) svg {background:var(--caution);stroke:#ffb482}
+    & #home .cards button:nth-child(4) svg {background:#243553;stroke:#a5c7ff}
+    & #demo section button,& #kit,& #hdBar button {background:var(--tint);color:#d9ceff}
+    & #kit:hover,& #hdBar button:hover,& #demo section button:hover {background:#4a3c76}
+    & #hdBar #seeOrder {background:var(--solid);color:white}
+    & #home #seeOrder:hover,& #saveDemo:hover {background:var(--hot)}
+    & iframe {background:var(--base)}
+    & #cfHD {background:var(--panel);color:var(--ink)}
+    & #cfHD .hdName span,& #cfHD .hdInfo {color:var(--muted)}
+    & #cfHD button {background:var(--raised);color:var(--ink);border-color:var(--edge)}
+    & #cfHD button:hover {background:var(--tint);border-color:var(--violet)}
+    & #cfHD [data-hd=print] {background:var(--solid);color:white;border-color:var(--hot)}
+    & #cfHD [data-hd=print]:hover {background:var(--hot)}
+    & .cfTest article,& .cfTest figure {background:var(--panel);border-color:var(--line)}
+    & .cfTest small {color:var(--violet)}
+    & .cfTest a,& .cfTest #message {background:var(--tint);color:#e0d8ff}
+    & .cfTest #message[data-state=bad] {background:var(--negative);color:var(--red)}
+    & .cfTest #message[data-state=ok] {background:var(--positive);color:var(--green)}
+  }
+  /* Editor controls stay separate from the artwork and pricing/print exports. */
+  :root[data-cf-theme=dark] body[data-job] {
+    & #cfbar {background:linear-gradient(101deg,#21183b,#342063 56%,#462b93)}
+    & .card,& .box,& #guidebox,& #crewInfo,& #check28,& #ai28Dialog,& #proof,& #remote26,& #venuePanel,& #requirements {
+      background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:none
+    }
+    & dialog {box-shadow:0 24px 92px #0006}
+    & .job:before,& #pass,& #demo,& #askAI {background:var(--tint);color:#d7ccff;border-color:#594987}
+    & #pass:hover,& #demo:hover,& #askAI:hover {background:#493a76}
+    & .kicker,& .tag,& #guidebox li::marker,& summary,& .mobileFold summary {color:var(--violet)}
+    & .muted,& .sub,& .placeholder,& .note,& .guide,& footer {color:var(--muted)}
+    & button:where(:not(#cfbar *,#cfHD *)),& .btn {
+      background:var(--raised);color:var(--ink);border-color:var(--edge);box-shadow:none
+    }
+    & button:where(:not(#cfbar *,#cfHD *)):hover,& .btn:hover {background:var(--tint);border-color:var(--violet)}
+    & button.primary,& button.dark {background:var(--solid);color:#fff;border-color:#8164e8}
+    & button.primary:hover,& button.dark:hover {background:var(--hot)}
+    & input:where(:not(#find)),& textarea,& select {background:var(--field);border-color:var(--edge);color:var(--ink)}
+    & :is(input,textarea,select):focus {outline-color:var(--violet)}
+    & input[type=file]::file-selector-button {background:var(--raised);border:1px solid var(--edge);border-radius:6px;color:var(--ink);padding:4px 9px;margin-right:7px;cursor:pointer}
+    & details,& .pair>div,& .scene .legend div,& .route26,& #remote26 pre {background:var(--raised)}
+    & .pair p,& .scene .legend b,& .source26 {color:var(--ink)}
+    & th {background:var(--raised);color:#d8d8eb}
+    & td,& th,& .item,& hr {border-color:var(--line)}
+    & .badge,& .pill,& #announce:not(:empty),& #checks {background:var(--positive);color:var(--green)}
+    & .scene .badge,& .item .badge:not(.warn) {background:var(--tint);color:#d8ccff}
+    & .warn,& .scene .review26,& #checks.blocked {background:var(--caution);color:var(--amber)}
+    & .bad,& #saved.error,& #announce.error:not(:empty) {color:var(--red)}
+    & #saved.error,& #announce.error:not(:empty) {background:var(--negative)}
+    & #assistOut {color:#e5e0fa}
+  }
+  :root[data-cf-theme=dark] body[data-job="26"] {
+    & #direct button,& #proof26,& #seatPanel26 #seatHint,& #seatSpace26 #seatPitch26,& #current26,& #out .pointAlbum26 summary {color:#c9baff}
+    & #seatPanel26,& #venuePanel .modepick {background:var(--raised);border-color:var(--line)}
+    & #seatSpace26,& #out .pointAlbum26 {border-color:var(--edge)}
+    & #seatPanel26 #seatCount:disabled {color:var(--muted);background:#20202f}
+    & #seatSpace26 #reflow26 {background:var(--solid);border-color:#8164e8}
+    & #seatSpace26 #reflow26:hover {background:var(--hot)}
+    & #sitePass,& #venuePanel .notice {color:var(--green);background:var(--positive);border-color:#316958}
+    & #sitePass:hover {background:#1b4d43}
+    & #venuePanel p,& #out .hdBlock26 .detail26,& #out .pointTile26 small {color:var(--muted)}
+    & #venuePanel .problem,& #venuePanel[data-status=reject] .notice,& #venuePanel[data-status=review] .notice,
+    & #screen26,& #protectionList button {background:var(--caution);color:var(--amber);border-color:#945931}
+    & #confirmFrame {color:var(--amber)}
+    & #venuePanel .modepick button {background:transparent;color:var(--muted);border-color:transparent}
+    & #venuePanel button[aria-pressed=true] {background:var(--tint);color:#ded4ff;border-color:#9382d7}
+    & #select26 {background:#27233d;border-color:#8270b8;color:#d7caff}
+    & #select26:hover,& #select26.over {background:var(--tint);border-color:var(--violet)}
+    & #msg[data-error=yes] {color:var(--red)}
+    & #out .pointTile26 img {background:var(--field)}
+    & #bill26 td:nth-child(n+3):before {color:var(--muted)}
+  }
+  :root[data-cf-theme=dark] body[data-job="27"] {
+    & #name {background:transparent;border-color:transparent}
+    & #name:hover {border-color:var(--edge)}
+    & .head,& .tabs,& #toast.inline {background:var(--raised);color:var(--muted)}
+    & .tabs button {background:transparent;color:var(--muted)}
+    & .tabs button[aria-pressed=true],& #toast.inline #undo {background:#473974;color:#f3eeff}
+    & #files27 summary,& .flag button,& #rows .record .unit {color:#d4c5ff}
+    & #files27 .buttons button {background:var(--field)}
+    & #files27 .buttons button:hover,& #rows .record .unit:hover {background:var(--tint);color:var(--ink)}
+    & .grid,& .flag {border-color:var(--line)}
+    & .grid .area,& .grid label span,& .grid .area:before,& .grid strong:before {color:var(--muted)}
+    & .grid strong,& #rows .record .amount {color:var(--ink)}
+    & .grid .x {background:none;color:var(--muted)}
+    & .grid .x:hover {background:var(--negative);color:var(--red)}
+    & .record.changed {background:#2f2525}
+    & .grid.record:hover,& .grid.record:focus-within {background:#222333}
+    & .grid.record:hover input:not(.bad),& .grid.record:focus-within input:not(.bad) {background:var(--field);border-color:var(--edge)}
+    & .grid.record input.bad,& input.bad,& #storage27:not([hidden]) {background:var(--caution);border-color:#ce8a4c;color:var(--amber)}
+    & #check.fail {color:var(--amber)}
+    & #toast:not(.inline) {background:#302d4c;border:1px solid #716796}
+    & #undo {background:var(--tint);color:#e4dfff}
+  }
+  :root[data-cf-theme=dark] body[data-job="28"] {
+    & #cards .state2 .badge,& #taskList28 .list28 {background:var(--raised);color:var(--muted)}
+    & #taskList28 .s1 {background:var(--positive);color:var(--green)}
+    & #cards .state3 .badge,& #taskList28 .s3 {background:var(--negative);color:var(--red)}
+    & #cards .state3 .reason {color:var(--red)}
+    & #taskList28 .s4 {background:var(--caution);color:var(--amber)}
+    & #taskList28 .list28:hover {box-shadow:inset 0 0 0 1px currentColor}
+    & #checkSummary,& #ai28State,& #csv28Msg {color:var(--muted)}
+    & #ai28Progress {color:var(--violet)}
+    & .ai28Answer {background:var(--tint);border-color:var(--violet);color:#e3ddff}
+  }
+  :root[data-cf-theme=dark] body[data-job="29"] {
+    & #description,& #galleryInfo,& #list .hint,& #summary29,& #meta29 #count,& #proof .printTip29,& #explain .cardNote p {color:var(--muted)}
+    & #origin,& #orderPane h3 b,& #orderPane .template,& #proof #inspect29,& #explain .cardNote #stageName,& #explain #pixel29,& #explain .visual .arrow {color:#cbbcff}
+    & #actions,& #switchProof,& #orderPane #orderHelp,& #list .thumb,& #feedback {background:var(--raised);color:var(--muted);border-color:var(--line)}
+    & #actions button,& #switchProof button {background:none;color:var(--muted)}
+    & #actions button[aria-pressed=true],& #switchProof button[aria-pressed=true] {background:#473974;color:#f3eeff}
+    & #actions button:hover,& #switchProof button:hover {color:var(--ink)}
+    & #collection {background:#24222a;border-color:#423d46}
+    & #galleryName,& #rack button,& #explain .visual strong {color:var(--ink)}
+    & #rack button {background:transparent}
+    & #rack button:hover {background:#ffffff12}
+    & #explain .visual,& #proof .desk {background-color:#14151f;background-image:radial-gradient(#414358 .8px,transparent .8px);border-color:var(--line)}
+    & #orderPane input {background:var(--field);border-color:var(--edge)}
+    & #list .item .spec input[aria-invalid=true],& #feedback.bad {background:var(--negative);color:var(--red);border-color:#c47672}
+    & #list .hint.issue {color:var(--red)}
+    & #bottomBar {border-color:var(--line)}
+    & #proof .sheet,& #rack .folio,& #list .thumb .paper {background:white;color-scheme:light}
+  }
+}
+@media screen and (max-width:780px){
+  :root[data-cf-theme=dark] #bill26 tr {background:var(--raised)}
+  :root[data-cf-theme=dark] #bill26 td:first-child,:root[data-cf-theme=dark] #bill26 td:last-child {color:#d5c9ff}
+}
+@media screen and (min-width:761px){
+  :root[data-cf-theme=dark] body[data-job="27"] .grid.record input:not(.bad) {background:transparent;border-color:transparent}
+}

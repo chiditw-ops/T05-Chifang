@@ -1,0 +1,4 @@
+#projectStorage{box-sizing:border-box;max-width:100%;padding:5px 5vw;background:#e8f5ee;color:#236245;text-align:center;font:500 12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#projectStorage.error{position:sticky;top:0;z-index:1000;background:#ffe4d9;color:#902916}
+[data-cf-theme="dark"] #projectStorage:not(.error){background:#173328;color:#a9e8bf}
+@media print{#projectStorage{display:none!important}}

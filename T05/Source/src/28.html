@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尺方 · 现场验收</title><link rel="stylesheet" href="studio.css">
+<style>
+#cards .site{display:flex;flex-direction:column;align-self:start}
+#cards .site .line{align-items:flex-start}
+#cards .site h2{flex:1;min-width:105px}
+#cards .site h2 small{font-weight:500}
+#cards .site .upload{display:grid;grid-template-columns:repeat(3,1fr)}
+#cards .site .upload button{min-width:0;min-height:44px}
+#cards .state3 .badge{color:#9b301c;background:#ffebe5}
+#cards .state2 .badge{color:#615e71;background:#f1eff7}
+#cards .state3 .reason{color:#a0381a}
+#cards .reason{font-size:13px;font-weight:600;margin-top:4px}
+#cards .site details label{margin-block:6px}
+#cards .site summary{padding-block:4px}
+#cards .site .pair img{padding:3px;border-radius:9px}
+#cards .site .pair img:focus-visible{outline:2px solid #5936ca;outline-offset:-2px}
+#cards .site .pair p{padding:5px 3px 2px}
+#cards .site .pair>div{min-width:0}
+#zoom{width:min(92vw,750px)}
+#zoom img{object-fit:contain;margin-inline:auto}
+#saved.error,#announce.error:not(:empty){color:#9b301c;background:#ffeee6}
+#saved{overflow-wrap:anywhere}#crewInfo{margin-bottom:14px;color:#3c3a59;border:1px solid #dcd9ee;background:#fff;border-radius:13px}#crewInfo summary{font-weight:600}#crewInfo p{font-size:13px;margin:9px 0 2px}
+#announce{overflow-wrap:anywhere}
+#announce.error{position:sticky;top:8px;z-index:3;box-shadow:0 6px 24px #331a140d}
+#editor .line{margin-block:12px}
+#editor h2{font-size:17px}#editor textarea{line-height:1.58}
+#editor .fields{margin-top:10px}#editor .buttons{margin-top:9px}
+#editHint28{color:#b34524}
+#progress28[hidden] ~ footer{margin-top:4px}
+@media(max-width:620px){#editor .fields{grid-template-columns:minmax(0,1fr)}#editor .line{gap:7px}}
+#counts .stat{min-width:0}
+#tabs button{touch-action:manipulation}
+#cards .site .meta{margin-top:9px;line-height:1.5}
+@media(max-width:650px){
+ #cards .site .upload{gap:5px}
+ #cards .site .upload button{font-size:12px;padding-inline:1px}
+ #cards .site .pair img,#cards .site .placeholder{height:clamp(92px,28vw,155px)}
+ #cards .site details button,#tabs button{min-height:40px}
+ #tabs{display:grid;width:100%;grid-template-columns:auto auto auto auto auto;gap:3px}
+ #tabs button{font-size:12px;padding-inline:1px;line-height:1.3}
+ #cards .site details input{font-size:16px}
+ #cards .site button.inline{padding:5px 8px}
+}
+@media print{body[data-job="28"] #cards .pair,body[data-job="28"] #photo{display:none}}
+
+#check28{background:#fff;padding:15px 18px;border:1px solid #e6e2f1;margin:12px 0 16px;border-radius:14px}
+#check28 h2{font-size:16px}#checkSummary,#ai28State,#csv28Msg{font-size:12px;color:#68637d;line-height:1.55}
+#taskList28{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#taskList28 .list28{display:flex;gap:9px;align-items:center;max-width:100%;min-width:0;text-align:left;padding:7px 10px;border:0;box-shadow:none;min-height:34px;background:#f3f2f9;font-weight:500}
+#taskList28 b{white-space:nowrap}#taskList28 .s3{color:#942f19;background:#fff1eb}#taskList28 .s4{color:#854a12;background:#fff5de}#taskList28 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ai28Progress{color:#5231af;font-weight:600}.ai28Answer{border-left:3px solid #6b46d1;padding:8px 11px;background:#f5f3ff;margin-top:7px;color:#38217b;font-size:13px}.ai28Answer b{display:block;font-size:12px;margin-bottom:3px}
+#ai28Dialog{width:min(93vw,510px);padding:24px;color:#272140}#ai28Dialog p{margin:14px 0}#ai28Dialog .buttons{justify-content:flex-end}
+#sheet28{display:none}#title{overflow-wrap:anywhere}#csv28{display:none}
+@media(max-width:650px){#check28{padding:12px}#check28 .buttons{width:100%}#check28 .buttons button{flex:auto;font-size:12px;padding:7px 6px}#taskList28 .list28{font-size:12px}#ai28State{display:block}#check28 h2{font-size:14px}}
+@media print{body.summaryPrint>*:not(#sheet28){display:none!important}body.summaryPrint #sheet28{display:block!important}#sheet28 h2{font-size:15px;margin:8mm 0 3mm}#sheet28 table{white-space:normal;width:100%;table-layout:fixed;overflow-wrap:anywhere}#sheet28 th:nth-child(1),#sheet28 th:nth-child(4){width:20%}#sheet28 th:nth-child(2){width:14%}#sheet28 tr{break-inside:avoid}#sheet28 td{vertical-align:top}}
+</style></head>
+<body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
+<main class="wrap">
+<div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button class="primary" id="export">导出进度表</button></div></div>
+<details class="noPrint" id="crewInfo"><summary>多人手机打卡与进度汇总</summary>
+<p>当前页为本机模式。多人打卡时，在项目电脑解压交付包，进入 Source 文件夹，双击 PHONE.cmd。负责人在本机发布 场地方案导出的施工交接单，各班组使用同一可信 Wi-Fi 扫码加入。</p>
+<p>施工交接单包含各点位的设计示意，未包含报价或场地照片。现场照只在拍摄设备处理，进度文字同步给负责人。请在关闭服务前导出汇总表。</p></details>
+<section class="card" id="editor" hidden><h2 id="editorTitle28">填写项目资料</h2><div class="fields"><label>活动名称<input id="event" maxlength="48" placeholder="请输入活动名称" autocomplete="off"></label><label>施工人员或班组<input id="worker" maxlength="20" placeholder="填写人员或班组名称" autocomplete="off"></label></div><div class="line"><button id="chooseCsv28" onclick="document.getElementById('csv28').click()">导入点位 CSV</button><input id="csv28" type="file" accept=".csv,.txt"><span id="csv28Msg">支持 #27 底表，仅取「点位」列。</span></div><label>验收点位 · 每行一个，最多 80 个<span id="editHint28" hidden>。更换项目名会清空原记录，改名的点位需重新打卡。</span><textarea id="points" rows="4" maxlength="3359" placeholder="直接输入点位名称，或从上方导入清单。"></textarea></label><div class="line"><button class="primary" id="apply">保存清单</button><button id="cancel">取消</button></div></section>
+<div id="progress28" hidden><div class="hero"><div class="line" id="counts"></div><div class="meter"><div id="bar"></div></div></div>
+<section id="check28" class="noPrint">
+<div class="line"><div><h2>点位清单核对</h2><span id="checkSummary"></span></div>
+<div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
+<div id="taskList28"></div>
+<div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
+</section>
+<div class="line section"><nav id="tabs" aria-label="按验收结果筛选"></nav><small id="saved" role="status"></small></div>
+<p class="note section">照片仅限项目内部。请对齐取景，打卡后自动核对。进度表不含图，尺寸与最终验收须现场确认。</p>
+</div><div id="announce" role="status" aria-live="polite"></div><section class="grid" id="cards"></section>
+<footer>本机单用户 · 点图查看原件 · 未授权时不向模型发送照片 · 完成率按已完成点位计算</footer>
+<dialog id="zoom"><div class="line"><b id="caption"></b><button id="close">关闭</button></div><img alt="点位照片" id="photo"></dialog>
+</main>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><p id="ai28Privacy" class="note">请先确认已获准使用外部模型处理此项目的照片和点位名称。请先移除可识别的人员与敏感信息。开启后，本项目新打卡和换图也会自动核对。可随时停止，刷新或更换清单后需重新授权。</p><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<div id="sheet28"></div>
+</body></html>
