@@ -656,7 +656,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 })();
 </script><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
 <main class="wrap">
-<div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button class="primary" id="export">导出进度表</button></div></div>
+<div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button id="export">导出 CSV</button><button class="primary" id="pdf28">导出 PDF 进度表</button></div></div>
 <section id="field28" class="noPrint"></section>
 <section class="card" id="editor" hidden><h2 id="editorTitle28">填写项目资料</h2><div class="fields"><label>活动名称<input id="event" maxlength="48" placeholder="请输入活动名称" autocomplete="off"></label><label>施工人员或班组<input id="worker" maxlength="20" placeholder="填写人员或班组名称" autocomplete="off"></label></div><div class="line"><button id="chooseCsv28" onclick="document.getElementById('csv28').click()">导入点位 CSV</button><input id="csv28" type="file" accept=".csv,.txt"><span id="csv28Msg">支持 #27 底表，仅取「点位」列。</span></div><label>验收点位 · 每行一个，最多 80 个<span id="editHint28" hidden>。更换项目名会清空原记录，改名的点位需重新打卡。</span><textarea id="points" rows="4" maxlength="3359" placeholder="直接输入点位名称，或从上方导入清单。"></textarea></label><div class="line"><button class="primary" id="apply">保存清单</button><button id="cancel">取消</button></div></section>
 <div id="progress28" hidden><div class="hero"><div class="line" id="counts"></div><div class="meter"><div id="bar"></div></div></div>
@@ -665,7 +665,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
 <div id="taskList28"></div>
 <div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
-<p id="ai28Warning"><b>照片外发提醒</b>　员工扫码提交的照片只在公司工作台核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
+<p id="ai28Warning"><b>照片外发提醒</b>　扫码照片需逐次确认授权后才能使用外部模型。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
 </section>
 <section id="rectBoard28" class="card noPrint">
 <div class="line"><div><h2>整改台账</h2><small id="rectSummary28"></small></div>
@@ -690,7 +690,7 @@ body[data-job="29"] aside{padding-bottom:16px}.item h3{font-size:14px}.grid.reco
 <p id="rectError28" role="alert"></p>
 <div class="buttons"><button id="rectCancel28" type="button">取消</button><button type="submit" id="rectSubmit28" class="primary">确认</button></div>
 </form></dialog>
-<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 员工扫码提交的照片只在公司工作台核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="chooseAI28" style="max-height:24vh;overflow:auto"></div><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 扫码照片需逐次确认授权后才能使用外部模型。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。仅处理本次清单，人工签认保持不变。<label><input type="checkbox" id="ai28Consent">我已获授权，确认本次所选材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">授权本次核对</button></div></dialog>
 <div id="sheet28"></div>
 <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -1218,7 +1218,7 @@ function draw28(){
       }
       return replaceRow(i,next)
      },()=>r.name+' · '+(field==='live'?'已打卡':'效果图已更新')+'　'+labels28[status(proj.rows[i])],{index:i})
-    if(proj.rows[i]?.[field+'File']===fileKey&&armed28&&proj.rows[i].live)await inspectBatch28([i]);
+
     }finally{if(proj.rows[i]?.[field+'File']!==fileKey)originals28.delete(fileKey);button.textContent=text}
    };card.querySelector('.upload').append(button);
    if(field==='live'){
@@ -1294,7 +1294,7 @@ function summary28(){
   b.append(a,s);b.onclick=()=>{filter=v;draw28();$('tabs').scrollIntoView({block:'start'})};list.append(b)
  }
  if(!list.children.length)list.textContent='清单内全部点位已完成。';
- $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
+ $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'正在核对本次授权照片':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
  $('ai28Run').textContent=armed28?'再次核对清单':'AI 核对清单';
  $('ai28Off').hidden=!armed28;$('ai28Run').disabled=busy||active28;
 }
@@ -1313,7 +1313,7 @@ function changed28(a,b){
  return !a||a.name!==b.name||a.rows.length!==b.rows.length||a.rows.some((r,i)=>r.name!==b.rows[i].name)
 }
 async function prepareAI28(r,run){
- if(r.fieldSubmission)throw Error("员工照片仅限内部核对。");
+
  const local={status:({1:'match',2:'missing',3:'mismatch',4:'review'})[r.auto]||'review',reason:r.reason||'',diff:r.diff??null};
  const body={point:r.name,points:proj.rows.map(q=>q.name),reference:r.ref||'',live:r.live,consent:true,local};
  const controller=abort28=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
@@ -1338,8 +1338,8 @@ async function prepareAI28(r,run){
 }
 async function inspectBatch28(indices){
  if(!armed28||busy||active28||!proj)return;
- const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual&&!proj.rows[i].fieldSubmission);
- if(!selected.length){$('ai28Progress').textContent='没有可发送的照片。员工扫码提交的照片只在本机比对。';return}
+ const selected=indices.filter(i=>proj.rows[i]?.live);
+ if(!selected.length){$('ai28Progress').textContent='当前没有现场照，请先拍照打卡。';return}
  const run=epoch28;let successes=0,errors=0;active28=true;lock(true);summary28();
  const log=$('ai28Progress');
  try{
@@ -1362,7 +1362,7 @@ async function inspectBatch28(indices){
   }
   log.textContent=run!==epoch28?'已停止后续核对。已发送的请求无法撤回。':'本次 AI 已核 '+successes+' 处'+(errors?'，'+errors+' 处失败，请检查提示后重试。':'。')+(selected.length-successes-errors>0?'其余点位未发送。':'')
  }catch(e){log.textContent='已暂停。'+e.message;if(e.message===conflict)syncPending=true}
- finally{active28=false;lock(false);summary28()}
+ finally{active28=false;armed28=false;lock(false);summary28()}
 }
 $('ai28Off').onclick=disarm28;
 $('ai28Run').onclick=async()=>{
@@ -1373,21 +1373,26 @@ $('ai28Run').onclick=async()=>{
  if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
  if(busy)return;
  $('ai28Allow').hidden=!go;
- const amount=proj.rows.filter(r=>r.live&&!r.manual&&!r.fieldSubmission).length;
+ const picks=$('chooseAI28');picks.replaceChildren();
+ const amount=proj.rows.filter(r=>r.live).length;
+ if(go)proj.rows.forEach((r,i)=>{if(!r.live)return;const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=i;input.checked=true;input.style.cssText='width:18px;height:18px;margin-right:8px';label.style.cssText='display:flex;align-items:center;padding:6px';label.append(input,r.name+(r.fieldSubmission?' · 员工扫码':'')+(r.manual?' · 已人工复核':''));picks.append(label);input.onchange=()=>{$('ai28Consent').checked=false;$('ai28Allow').disabled=true}});
+ $('ai28Dialog').dataset.revision=String(rev);
+ $('ai28Allow').hidden=!go||!amount;
  $('ai28Desc').textContent=go?
-  '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
+  '项目「'+proj.name+'」有 '+amount+' 处已打卡，可取消勾选不外发的照片。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
   provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
  $('ai28Dialog').dataset.version=String(epoch28);
  $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
- $('ai28Privacy').hidden=!go;$('ai28Dialog').showModal()
+ $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从审批收件箱同步照片。';$('ai28Dialog').showModal()
 };
-$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked};
+$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked||!$('chooseAI28').querySelector('input:checked')};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
 $('ai28Allow').onclick=()=>{
  if(!$('ai28Consent').checked)return;
  $('ai28Dialog').close();if(busy||!provider28?.configured||$('ai28Dialog').dataset.version!==String(epoch28))return;
- armed28=true;summary28();inspectBatch28(proj.rows.map((_,i)=>i))
+ if(String(rev)!==$('ai28Dialog').dataset.revision)return say('点位已更新，请重新确认。',true);
+ armed28=true;summary28();inspectBatch28([...$('chooseAI28').querySelectorAll('input:checked')].map(el=>Number(el.value)))
 };
 $('csv28').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -3175,6 +3180,68 @@ module.exports = QRCode;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  window.addEventListener('focus',()=>refresh())
 })();
+
+
+async function progressPdf28(p){
+ const W=1240,H=1754,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const c=canvas.getContext('2d'),n=counts(p.rows),now=stamp28(new Date().toISOString()),pages=[];
+ const ink='#172538',violet='#5039ac',muted='#475a70';
+ const font=(s,b)=>c.font=(b?'bold ':'')+s+'px "Microsoft YaHei",sans-serif';
+ function put(t,x,y,s=22,col=ink,b=false,w=1100){font(s,b);c.fillStyle=col;c.fillText(String(t),x,y,w)}
+ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function lines(t,w){
+  font(21,false);let a=[],cur='';
+  for(const ch of String(t).replace(/\s+/g,' ')){if(c.measureText(cur+ch).width>w){a.push(cur);cur=''}cur+=ch}
+  return a.concat(cur)
+ }
+ let y;
+ function begin(){
+  box(0,0,W,H,'#ffffff');put('尺方    /    现场验收     28',66,81,24,violet,true);put(scope28+'    ·    '+now,790,81,20,muted,false,380);
+  put('施工进度表',66,160,50,ink,true);put(p.name,66,216,30,muted,true);
+  box(66,260,1108,123,'#f0f1fa');
+  ['完成率','已完成','缺项','与效果图不符','待复核'].forEach((label,i)=>{const x=94+i*217;put(label,x,302,21,muted);put(i?n[i]+' 处':Math.round(n[1]*100/n[0])+'%',x,354,34,violet,true)});
+  put('共 '+n[0]+' 个点位    /    已交现场照 '+p.rows.filter(r=>r.live).length+' 处    /    AI 已核 '+p.rows.filter(r=>r.ai).length+' 处',66,435,22,ink,true);
+  box(66,466,1108,58,'#243450');['点位','验收状态','打卡人员与时间','核对依据与处理意见'].forEach((s,i)=>put(s,[82,304,493,752][i],504,21,'#fff',true));y=524
+ }
+ async function finish(){
+  box(66,1640,1108,2,'#d8deea');put('项目内部使用    ·    本表不附照片    ·    完成率按已完成点位计算',66,1693,19,muted);put('第 '+(pages.length+1)+' 页',1070,1693,20,ink,true);
+  const b=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.94));if(!b)throw Error('页面生成失败');pages.push(b)
+ }
+ begin();
+ for(const [i,r] of p.rows.entries()){
+  const a=status(r),details=[result28(r),r.live?r.reason:'待上传现场照',r.ai&&('AI · '+r.ai.reason),r.aiError&&'AI 未完成',r.reviewer&&('复核 · '+r.reviewer+' '+(r.checked||'')),r.basis,r.note&&('备注 · '+r.note),r.ticket&&('整改 · '+ticketName28(r.ticket)+' '+r.ticket.owner+' '+stamp28(r.ticket.due))].filter(Boolean);
+  const cols=[lines(r.name,195),lines(labels28[a],164),[...lines(r.by||'—',232),...lines(r.time||'',232)],details.flatMap(v=>lines(v,395))];
+  while(cols.some(arr=>arr.length)){
+   if(y>1475){await finish();begin()}
+   const take=Math.min(Math.floor((1590-y-38)/30),Math.max(...cols.map(a=>a.length))),h=Math.max(105,take*30+38);
+   box(66,y,1108,h,i%2?'#f6f8fc':'#ffffff');
+   cols.forEach((arr,j)=>arr.splice(0,take).forEach((v,k)=>put(v,[82,304,493,752][j],y+40+k*30,21,j===1?['', '#09674f','#68499c','#a03222','#93560e'][a]:ink,j<2,[195,164,232,395][j])));
+   y+=h;box(66,y,1108,1,'#dfe4ed')
+  }
+ }
+ await finish();
+ const bytes=[],off=[0];let size=0;
+ function add(v){bytes.push(v);size+=typeof v==='string'?v.length:v.size}
+ function obj(i,v){off[i]=size;add(i+' 0 obj\n'+v+'\nendobj\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+ pages.forEach((img,i)=>{
+  const id=3+3*i,ops='q 595 0 0 842 0 0 cm /Report Do Q\n';
+  obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Report '+(id+2)+' 0 R >> >> /Contents '+(id+1)+' 0 R >>');
+  obj(id+1,'<< /Length '+ops.length+' >>\nstream\n'+ops+'endstream');
+  off[id+2]=size;add((id+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.size+' >>\nstream\n');add(img);add('\nendstream\nendobj\n')
+ });
+ const pos=size;add('xref\n0 '+off.length+'\n0000000000 65535 f \n');off.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
+ add('trailer\n<< /Size '+off.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n');
+ return new Blob(bytes,{type:'application/pdf'})
+}
+$('pdf28').onclick=async()=>{
+ const b=$('pdf28');b.disabled=true;b.textContent='生成中…';
+ try{await pendingNotes;if(noteError||busy||active28)throw Error('请等待核对与保存完成。');await updateFromDisk();
+ const p=proj;if(!p?.rows.length)throw Error('请先保存点位。');
+ saveFile(scope28+'-施工进度表.pdf',await progressPdf28(p),'application/pdf');say('PDF 进度表已生成。')
+ }catch(e){say(e.message,true)}finally{b.disabled=false;b.textContent='导出 PDF 进度表'}
+};
+
 
 $('actions').innerHTML='<button id="clear" hidden>清空项目</button>';
 $('close').onclick=()=>$('zoom').close();

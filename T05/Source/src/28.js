@@ -505,7 +505,7 @@ function draw28(){
       }
       return replaceRow(i,next)
      },()=>r.name+' · '+(field==='live'?'已打卡':'效果图已更新')+'　'+labels28[status(proj.rows[i])],{index:i})
-    if(proj.rows[i]?.[field+'File']===fileKey&&armed28&&proj.rows[i].live)await inspectBatch28([i]);
+
     }finally{if(proj.rows[i]?.[field+'File']!==fileKey)originals28.delete(fileKey);button.textContent=text}
    };card.querySelector('.upload').append(button);
    if(field==='live'){
@@ -542,6 +542,68 @@ function draw28(){
  if(!$('cards').children.length)$('cards').textContent='当前筛选下没有点位。'
 }
 /*__CHECK28__*/
+
+async function progressPdf28(p){
+ const W=1240,H=1754,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const c=canvas.getContext('2d'),n=counts(p.rows),now=stamp28(new Date().toISOString()),pages=[];
+ const ink='#172538',violet='#5039ac',muted='#475a70';
+ const font=(s,b)=>c.font=(b?'bold ':'')+s+'px "Microsoft YaHei",sans-serif';
+ function put(t,x,y,s=22,col=ink,b=false,w=1100){font(s,b);c.fillStyle=col;c.fillText(String(t),x,y,w)}
+ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function lines(t,w){
+  font(21,false);let a=[],cur='';
+  for(const ch of String(t).replace(/\s+/g,' ')){if(c.measureText(cur+ch).width>w){a.push(cur);cur=''}cur+=ch}
+  return a.concat(cur)
+ }
+ let y;
+ function begin(){
+  box(0,0,W,H,'#ffffff');put('尺方    /    现场验收     28',66,81,24,violet,true);put(scope28+'    ·    '+now,790,81,20,muted,false,380);
+  put('施工进度表',66,160,50,ink,true);put(p.name,66,216,30,muted,true);
+  box(66,260,1108,123,'#f0f1fa');
+  ['完成率','已完成','缺项','与效果图不符','待复核'].forEach((label,i)=>{const x=94+i*217;put(label,x,302,21,muted);put(i?n[i]+' 处':Math.round(n[1]*100/n[0])+'%',x,354,34,violet,true)});
+  put('共 '+n[0]+' 个点位    /    已交现场照 '+p.rows.filter(r=>r.live).length+' 处    /    AI 已核 '+p.rows.filter(r=>r.ai).length+' 处',66,435,22,ink,true);
+  box(66,466,1108,58,'#243450');['点位','验收状态','打卡人员与时间','核对依据与处理意见'].forEach((s,i)=>put(s,[82,304,493,752][i],504,21,'#fff',true));y=524
+ }
+ async function finish(){
+  box(66,1640,1108,2,'#d8deea');put('项目内部使用    ·    本表不附照片    ·    完成率按已完成点位计算',66,1693,19,muted);put('第 '+(pages.length+1)+' 页',1070,1693,20,ink,true);
+  const b=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.94));if(!b)throw Error('页面生成失败');pages.push(b)
+ }
+ begin();
+ for(const [i,r] of p.rows.entries()){
+  const a=status(r),details=[result28(r),r.live?r.reason:'待上传现场照',r.ai&&('AI · '+r.ai.reason),r.aiError&&'AI 未完成',r.reviewer&&('复核 · '+r.reviewer+' '+(r.checked||'')),r.basis,r.note&&('备注 · '+r.note),r.ticket&&('整改 · '+ticketName28(r.ticket)+' '+r.ticket.owner+' '+stamp28(r.ticket.due))].filter(Boolean);
+  const cols=[lines(r.name,195),lines(labels28[a],164),[...lines(r.by||'—',232),...lines(r.time||'',232)],details.flatMap(v=>lines(v,395))];
+  while(cols.some(arr=>arr.length)){
+   if(y>1475){await finish();begin()}
+   const take=Math.min(Math.floor((1590-y-38)/30),Math.max(...cols.map(a=>a.length))),h=Math.max(105,take*30+38);
+   box(66,y,1108,h,i%2?'#f6f8fc':'#ffffff');
+   cols.forEach((arr,j)=>arr.splice(0,take).forEach((v,k)=>put(v,[82,304,493,752][j],y+40+k*30,21,j===1?['', '#09674f','#68499c','#a03222','#93560e'][a]:ink,j<2,[195,164,232,395][j])));
+   y+=h;box(66,y,1108,1,'#dfe4ed')
+  }
+ }
+ await finish();
+ const bytes=[],off=[0];let size=0;
+ function add(v){bytes.push(v);size+=typeof v==='string'?v.length:v.size}
+ function obj(i,v){off[i]=size;add(i+' 0 obj\n'+v+'\nendobj\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+ pages.forEach((img,i)=>{
+  const id=3+3*i,ops='q 595 0 0 842 0 0 cm /Report Do Q\n';
+  obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Report '+(id+2)+' 0 R >> >> /Contents '+(id+1)+' 0 R >>');
+  obj(id+1,'<< /Length '+ops.length+' >>\nstream\n'+ops+'endstream');
+  off[id+2]=size;add((id+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.size+' >>\nstream\n');add(img);add('\nendstream\nendobj\n')
+ });
+ const pos=size;add('xref\n0 '+off.length+'\n0000000000 65535 f \n');off.slice(1).forEach(x=>add(String(x).padStart(10,'0')+' 00000 n \n'));
+ add('trailer\n<< /Size '+off.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n');
+ return new Blob(bytes,{type:'application/pdf'})
+}
+$('pdf28').onclick=async()=>{
+ const b=$('pdf28');b.disabled=true;b.textContent='生成中…';
+ try{await pendingNotes;if(noteError||busy||active28)throw Error('请等待核对与保存完成。');await updateFromDisk();
+ const p=proj;if(!p?.rows.length)throw Error('请先保存点位。');
+ saveFile(scope28+'-施工进度表.pdf',await progressPdf28(p),'application/pdf');say('PDF 进度表已生成。')
+ }catch(e){say(e.message,true)}finally{b.disabled=false;b.textContent='导出 PDF 进度表'}
+};
+
+
 $('actions').innerHTML='<button id="clear" hidden>清空项目</button>';
 $('close').onclick=()=>$('zoom').close();
 $('zoom').onclose=()=>$('photo').removeAttribute('src');

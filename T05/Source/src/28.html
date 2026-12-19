@@ -83,7 +83,7 @@
 </style></head>
 <body><header><div class="wrap line"><b class="job"></b><div class="buttons" id="actions"></div></div></header>
 <main class="wrap">
-<div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button class="primary" id="export">导出进度表</button></div></div>
+<div class="line title"><div><div class="kicker">SITE INSPECTION　 /　28</div><h1 id="title"></h1></div><div class="buttons" id="tools28" hidden><button id="settings">项目与点位</button><button id="print28">打印进度</button><button id="export">导出 CSV</button><button class="primary" id="pdf28">导出 PDF 进度表</button></div></div>
 <section id="field28" class="noPrint"></section>
 <section class="card" id="editor" hidden><h2 id="editorTitle28">填写项目资料</h2><div class="fields"><label>活动名称<input id="event" maxlength="48" placeholder="请输入活动名称" autocomplete="off"></label><label>施工人员或班组<input id="worker" maxlength="20" placeholder="填写人员或班组名称" autocomplete="off"></label></div><div class="line"><button id="chooseCsv28" onclick="document.getElementById('csv28').click()">导入点位 CSV</button><input id="csv28" type="file" accept=".csv,.txt"><span id="csv28Msg">支持 #27 底表，仅取「点位」列。</span></div><label>验收点位 · 每行一个，最多 80 个<span id="editHint28" hidden>。更换项目名会清空原记录，改名的点位需重新打卡。</span><textarea id="points" rows="4" maxlength="3359" placeholder="直接输入点位名称，或从上方导入清单。"></textarea></label><div class="line"><button class="primary" id="apply">保存清单</button><button id="cancel">取消</button></div></section>
 <div id="progress28" hidden><div class="hero"><div class="line" id="counts"></div><div class="meter"><div id="bar"></div></div></div>
@@ -92,7 +92,7 @@
 <div class="buttons"><button id="ai28Off" hidden>停止 AI</button><button id="ai28Run" class="primary">AI 核对清单</button></div></div>
 <div id="taskList28"></div>
 <div class="line"><span id="ai28State"></span><small id="ai28Progress" role="status"></small></div>
-<p id="ai28Warning"><b>照片外发提醒</b>　员工扫码提交的照片只在公司工作台核对。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
+<p id="ai28Warning"><b>照片外发提醒</b>　扫码照片需逐次确认授权后才能使用外部模型。外部 AI 仅可处理已获授权的非敏感自制材料。</p>
 </section>
 <section id="rectBoard28" class="card noPrint">
 <div class="line"><div><h2>整改台账</h2><small id="rectSummary28"></small></div>
@@ -117,6 +117,6 @@
 <p id="rectError28" role="alert"></p>
 <div class="buttons"><button id="rectCancel28" type="button">取消</button><button type="submit" id="rectSubmit28" class="primary">确认</button></div>
 </form></dialog>
-<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 员工扫码提交的照片只在公司工作台核对。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。开启后新打卡、复拍和换图也会自动发送。可随时停止，刷新或更换清单后须重新授权。<label><input type="checkbox" id="ai28Consent">我已获授权，确认当前及后续材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">允许本项目并核对</button></div></dialog>
+<dialog id="ai28Dialog"><h2>AI 点位核对</h2><p id="ai28Desc"></p><div id="chooseAI28" style="max-height:24vh;overflow:auto"></div><div id="ai28Privacy"><b>外部模型会收到本项目的数据，已发出的内容无法撤回。</b> 扫码照片需逐次确认授权后才能使用外部模型。仅可使用已获授权的非敏感自制资料，不得含可识别人员、真实客户信息或机密内容。仅处理本次清单，人工签认保持不变。<label><input type="checkbox" id="ai28Consent">我已获授权，确认本次所选材料均符合上述条件，同意外发核对。</label></div><div class="buttons"><button id="ai28Dismiss">返回</button><button class="primary" id="ai28Allow">授权本次核对</button></div></dialog>
 <div id="sheet28"></div>
 </body></html>

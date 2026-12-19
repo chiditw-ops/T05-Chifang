@@ -38,7 +38,7 @@ function summary28(){
   b.append(a,s);b.onclick=()=>{filter=v;draw28();$('tabs').scrollIntoView({block:'start'})};list.append(b)
  }
  if(!list.children.length)list.textContent='清单内全部点位已完成。';
- $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'已授权本项目 · 新打卡自动核对':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
+ $('ai28State').textContent=provider28?.private?'此项目禁止外发 · 仅本机核对':armed28?'正在核对本次授权照片':provider28?.configured?'已配置 '+provider28.model+' · '+(provider28.mode==='vision'?'可比对双图':'仅核对文字'):provider28?'未配置模型凭据 · 仅本机核对':'本机核对 · 未发送照片';
  $('ai28Run').textContent=armed28?'再次核对清单':'AI 核对清单';
  $('ai28Off').hidden=!armed28;$('ai28Run').disabled=busy||active28;
 }
@@ -57,7 +57,7 @@ function changed28(a,b){
  return !a||a.name!==b.name||a.rows.length!==b.rows.length||a.rows.some((r,i)=>r.name!==b.rows[i].name)
 }
 async function prepareAI28(r,run){
- if(r.fieldSubmission)throw Error("员工照片仅限内部核对。");
+
  const local={status:({1:'match',2:'missing',3:'mismatch',4:'review'})[r.auto]||'review',reason:r.reason||'',diff:r.diff??null};
  const body={point:r.name,points:proj.rows.map(q=>q.name),reference:r.ref||'',live:r.live,consent:true,local};
  const controller=abort28=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
@@ -82,8 +82,8 @@ async function prepareAI28(r,run){
 }
 async function inspectBatch28(indices){
  if(!armed28||busy||active28||!proj)return;
- const selected=indices.filter(i=>proj.rows[i]?.live&&!proj.rows[i].manual&&!proj.rows[i].fieldSubmission);
- if(!selected.length){$('ai28Progress').textContent='没有可发送的照片。员工扫码提交的照片只在本机比对。';return}
+ const selected=indices.filter(i=>proj.rows[i]?.live);
+ if(!selected.length){$('ai28Progress').textContent='当前没有现场照，请先拍照打卡。';return}
  const run=epoch28;let successes=0,errors=0;active28=true;lock(true);summary28();
  const log=$('ai28Progress');
  try{
@@ -106,7 +106,7 @@ async function inspectBatch28(indices){
   }
   log.textContent=run!==epoch28?'已停止后续核对。已发送的请求无法撤回。':'本次 AI 已核 '+successes+' 处'+(errors?'，'+errors+' 处失败，请检查提示后重试。':'。')+(selected.length-successes-errors>0?'其余点位未发送。':'')
  }catch(e){log.textContent='已暂停。'+e.message;if(e.message===conflict)syncPending=true}
- finally{active28=false;lock(false);summary28()}
+ finally{active28=false;armed28=false;lock(false);summary28()}
 }
 $('ai28Off').onclick=disarm28;
 $('ai28Run').onclick=async()=>{
@@ -117,21 +117,26 @@ $('ai28Run').onclick=async()=>{
  if(go&&await window.cfDB?.checkExternal?.()===false){disarm28();return}
  if(busy)return;
  $('ai28Allow').hidden=!go;
- const amount=proj.rows.filter(r=>r.live&&!r.manual&&!r.fieldSubmission).length;
+ const picks=$('chooseAI28');picks.replaceChildren();
+ const amount=proj.rows.filter(r=>r.live).length;
+ if(go)proj.rows.forEach((r,i)=>{if(!r.live)return;const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=i;input.checked=true;input.style.cssText='width:18px;height:18px;margin-right:8px';label.style.cssText='display:flex;align-items:center;padding:6px';label.append(input,r.name+(r.fieldSubmission?' · 员工扫码':'')+(r.manual?' · 已人工复核':''));picks.append(label);input.onchange=()=>{$('ai28Consent').checked=false;$('ai28Allow').disabled=true}});
+ $('ai28Dialog').dataset.revision=String(rev);
+ $('ai28Allow').hidden=!go||!amount;
  $('ai28Desc').textContent=go?
-  '项目「'+proj.name+'」有 '+amount+' 处已打卡且未经人工复核。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
+  '项目「'+proj.name+'」有 '+amount+' 处已打卡，可取消勾选不外发的照片。确认后，将点位名称清单、当前点位名称和'+(provider28.mode==='vision'?'现场图及参考图的比对副本':'文字结果')+'发送至 '+(provider28.host||'视觉模型')+'（'+provider28.model+'）。每次发送一处。未打卡点位直接列为缺项。原始文件、报价、人员和备注不发送。':
   provider28?.private?'该项目已设为仅本机处理或已归档。外部 AI 已停用，打卡仍可在本机自动比对。':
   localServer28?'视觉模型尚未就绪，请在启动窗口配置密钥，再重新打开。可继续本机核对。':'请解压完整交付包，双击「启动工作台.cmd」，在新打开的页面进入验收。直接打开 HTML 时只运行本机核对。两个入口的浏览器记录独立保存。';
  $('ai28Dialog').dataset.version=String(epoch28);
  $('ai28Consent').checked=false;$('ai28Allow').disabled=true;
- $('ai28Privacy').hidden=!go;$('ai28Dialog').showModal()
+ $('ai28Privacy').hidden=!go||!amount;if(go&&!amount)$('ai28Desc').textContent='还没有现场照，请先拍照打卡或从审批收件箱同步照片。';$('ai28Dialog').showModal()
 };
-$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked};
+$('ai28Consent').onchange=()=>{$('ai28Allow').disabled=!$('ai28Consent').checked||!$('chooseAI28').querySelector('input:checked')};
 $('ai28Dismiss').onclick=()=>$('ai28Dialog').close();
 $('ai28Allow').onclick=()=>{
  if(!$('ai28Consent').checked)return;
  $('ai28Dialog').close();if(busy||!provider28?.configured||$('ai28Dialog').dataset.version!==String(epoch28))return;
- armed28=true;summary28();inspectBatch28(proj.rows.map((_,i)=>i))
+ if(String(rev)!==$('ai28Dialog').dataset.revision)return say('点位已更新，请重新确认。',true);
+ armed28=true;summary28();inspectBatch28([...$('chooseAI28').querySelectorAll('input:checked')].map(el=>Number(el.value)))
 };
 $('csv28').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
