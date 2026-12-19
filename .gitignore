@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.db
+*.sqlite*
+*.dpapi
+.env*
+*.pem
+*.log
+node_modules/
+*.bundle
+qa/
+*~
