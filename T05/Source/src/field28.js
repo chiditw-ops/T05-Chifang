@@ -2,7 +2,7 @@
 (()=>{
  const host=$('field28');
  if(!host)return;
- host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片 AI 审核</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="auto28">开启 AI 自动审核</button><button id="f28Settings">异地上传设置</button><button class="primary" id="f28Inbox">AI 审核记录<span id="f28Pending">0</span></button></div></div><p id="autoMsg28" role="status">开启后自动对照效果图，匹配通过，其余退回补拍。请保持本页打开。</p><p class="f28error" id="f28Notice" role="status"></p>';
+ host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片 AI 审核</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="auto28">开启 AI 自动审核</button><button id="f28Settings">异地上传设置</button><button class="primary" id="f28Inbox">AI 审核记录<span id="f28Pending">0</span></button></div></div><p id="autoMsg28" role="status">开启后自动对照效果图，主体一致且无明显差异即可通过，允许光线和角度变化。请保持本页打开。</p><p class="f28error" id="f28Notice" role="status"></p>';
  if(!window.cfDB?.enabled){
   $('auto28').disabled=$('f28Settings').disabled=$('f28Inbox').disabled=true;
   $('f28Status').textContent='请从「一键启动T05」进入本机工作台，才能接收手机照片。';

@@ -123,9 +123,9 @@ function inspect(a,b){
  if(spreadA<6||spreadB<6)return result(4,'画面细节不足，无法可靠比对');
  if(Math.abs(Math.log(b.ratio/a.ratio))>.18)return result(4,'构图比例差异大，请对齐角度重拍');
  if(delta>5&&light<4&&Math.abs(m-k)>16)return result(4,'整体明暗有变化，请人工确认');
- if(delta>=12||diff>20)return result(3,'主色或整体布局差异明显');
- if(local>=26)return result(3,'局部图形差异明显，检查缺件与方向');
- if(delta>=3||local>=11||diff>6)return result(4,'存在局部差异，请核对细节与拍摄角度');
+ if(delta>=25||diff>34)return result(3,'主色或整体布局差异明显');
+ if(local>=26)return result(4,'局部位置有变化，结合 AI 核对主体和方向');
+ if(delta>=3||local>=11||diff>6)return result(4,'轻微构图或光照变化，以主体核对为准');
  return result(1,'画面接近，初筛通过')
 }
 async function examine(r){

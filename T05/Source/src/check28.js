@@ -73,7 +73,7 @@ async function prepareAI28(r,run){
   if(ai.mode==='vision'){
    if(ai.status==='missing')decision=2;
    else if(ai.status==='mismatch'||(ai.matchedPoint&&ai.matchedPoint!==r.name))decision=3;
-   else if(ai.status==='match'&&r.ref)decision=r.auto===3||r.duplicate?4:1;
+   else if(ai.status==='match'&&r.ref)decision=r.auto===3||r.duplicate||r.diff==null||r.diff>34?4:1;
    else decision=4
   }else if(ai.status!=='match'&&r.auto===1)decision=4;
   if(r.wrongPoint&&r.ref)decision=3;
