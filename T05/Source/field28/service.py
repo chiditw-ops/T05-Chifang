@@ -9,7 +9,7 @@ import time
 from collections import defaultdict,deque
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-from . import inbox,connector
+from . import inbox,connector,settings
 
 PAGE=Path(__file__).with_name('phone.html')
 MAX=3600000
@@ -150,7 +150,7 @@ class Bridge:
                 threading.Thread(target=srv.serve_forever,args=(.2,),daemon=True).start()
                 break
         self.failed=len(self.servers)<len(targets)
-        if not self.remote:self.remote=connector.start(staff)
+        if not self.remote:self.remote=settings.start(staff)
     def stop_server(self,ip):
         _,srv=self.servers.pop(ip)
         srv.shutdown();srv.server_close()
@@ -176,6 +176,7 @@ class Bridge:
                         else:self.enable()
         except (OSError,sqlite3.Error):return
     def run(self,op,p):
+        if op in ("settings","configure","disable","probe"):return settings.handle(self,op,p,staff)
         with self.lock:
             self.prepare()
             out=inbox.desktop(op,p)

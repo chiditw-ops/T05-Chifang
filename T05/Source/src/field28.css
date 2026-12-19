@@ -120,3 +120,15 @@
   #f28DeskAlert:not(:empty) {margin:0;border-radius:0}
   #f28DecisionForm textarea {resize:vertical}
 }
+
+#f28Config .f28body{display:grid;gap:15px;overflow:auto}
+#f28Config .netModes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#f28Config .netModes button{text-align:left;padding:13px;white-space:normal;line-height:1.5}
+#f28Config .netModes button[aria-pressed=true]{border-color:var(--f28ink);background:var(--f28tint);color:var(--f28ink);box-shadow:inset 0 0 0 1px var(--f28ink)}
+#f28Config small{display:block;font-size:13px;font-weight:400;line-height:1.6}
+#netFields28 label{display:block;margin-bottom:12px;font-weight:600}
+#netFields28 input{display:block;width:100%;margin-top:5px;padding:10px;font-size:16px}
+#netFields28 details{margin-top:12px;font-size:13px;line-height:1.65}
+#netState28,#netResult28{font-size:14px;color:var(--f28ink);font-weight:600}
+#netResult28:empty{display:none}
+#f28Config .f28actions{justify-content:flex-end}

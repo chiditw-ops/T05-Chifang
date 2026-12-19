@@ -2,9 +2,9 @@
 (()=>{
  const host=$('field28');
  if(!host)return;
- host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片审批</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button class="primary" id="f28Inbox">审批收件箱<span id="f28Pending">0</span></button></div></div><p class="f28error" id="f28Notice" role="status"></p>';
+ host.innerHTML='<div class="line"><div class="f28intro"><div class="f28icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect x="7" y="8" width="10" height="8" rx="2"/><circle cx="12" cy="12" r="1.5"/></svg></div><div><h2>现场照片审批</h2><div id="f28Status" class="f28Muted" role="status">正在读取手机提交记录…</div></div></div><div class="f28actions"><button id="f28Settings">异地上传设置</button><button class="primary" id="f28Inbox">审批收件箱<span id="f28Pending">0</span></button></div></div><p class="f28error" id="f28Notice" role="status"></p>';
  if(!window.cfDB?.enabled){
-  $('f28Inbox').disabled=true;
+  $('f28Settings').disabled=$('f28Inbox').disabled=true;
   $('f28Status').textContent='请从「一键启动T05」进入本机工作台，才能接收手机照片。';
   return
  }
@@ -18,7 +18,7 @@
  let pointName='',captureLocal=null;
  const share=modal('f28Invitation','拍照打卡',`
  <div class="f28body">
-  <div class="line" style="margin-bottom:14px;gap:10px"><strong id="f28ThisPoint"></strong><button id="f28Local">本机拍照</button></div>
+  <div class="line" style="margin-bottom:14px;gap:10px"><strong id="f28ThisPoint"></strong><button id="f28MoreSettings">异地上传设置</button><button id="f28Local">本机拍照</button></div>
   <div id="f28Share" hidden>
    <div id="f28QR" role="img" aria-label="员工现场拍照上传二维码"></div>
    <div>
@@ -393,6 +393,67 @@
   photoSeq++;loaded=null;selected='';photoKey='';$('f28Photo').removeAttribute('src');$('f28Ref').removeAttribute('src');
   $('f28Comment').value='';$('f28Reviewer').value=''
  };
+ const configUI=modal('f28Config','异地上传设置',`
+ <div class="f28body">
+ <p id="netState28" role="status"></p>
+ <div class="netModes"><button id="netLan28" type="button">同一局域网<small>手机与电脑内网直连</small></button><button id="netWan28" type="button">企业 HTTPS 网关<small>支持 4G、5G 和异地 Wi-Fi</small></button></div>
+ <p id="netLanHelp28">仅使用内网地址。员工和电脑需连接同一可信局域网。</p>
+ <section id="netFields28">
+ <label>企业服务器地址<input id="netUrl28" type="url" autocomplete="off" placeholder="https://field.example.com"></label>
+ <label>网关连接密钥<input type="password" id="netSecret28" autocomplete="new-password" maxlength="128" placeholder="由企业管理员提供"></label>
+ <small>仅填写公司自管的网关。测试会向此地址验证密钥，不发送项目照片。保存后应用于本机全部项目，保留内网入口。</small>
+ <details><summary>企业如何接入</summary><p>在公司服务器上运行随附的网关并配置 HTTPS。将服务器地址和相同的连接密钥填入此处，测试成功后保存。在点位的「拍照打卡」中生成二维码，连接成功后选择异地地址。公司工作台需保持在线。</p><p>部署说明位于 Source / field28 / 异地部署.md</p></details>
+ </section>
+ <p id="netResult28" role="status"></p>
+ <div class="f28actions"><button id="netTest28">测试连接</button><button class="primary" id="netSave28">保存设置</button></div>
+ </div>`);
+ let useWan=true,netBusy=false,storedURL='',hasSecret=false;
+ function setMode28(wan){
+  useWan=wan;
+  $('netLan28').setAttribute('aria-pressed',String(!wan));$('netWan28').setAttribute('aria-pressed',String(wan));
+  $('netFields28').hidden=$('netTest28').hidden=!wan;$('netLanHelp28').hidden=wan;
+  $('netResult28').textContent='';
+ }
+ $('netWan28').onclick=()=>setMode28(true);$('netLan28').onclick=()=>setMode28(false);
+ function hint28(){
+   $('netSecret28').placeholder=hasSecret&&$('netUrl28').value.trim().replace(/\/+$/,'')===storedURL?'已保存，留空沿用原密钥':'由企业管理员提供，32 至 128 位';
+   $('netResult28').textContent=''
+ }
+ $('netUrl28').oninput=$('netSecret28').oninput=hint28;
+ function netLock28(on){netBusy=on;configUI.querySelectorAll('button,input').forEach(e=>e.disabled=on)}
+ configUI.oncancel=e=>{if(netBusy)e.preventDefault()};
+ configUI.onclose=()=>{$('netSecret28').value=''};
+ async function showConfig(){
+   configUI.showModal();netLock28(true);setMode28(true);
+   $('netState28').textContent='正在读取本机设置…';$('netUrl28').value='';$('netSecret28').value='';
+   try{const d=await call('settings');storedURL=d.url;hasSecret=d.saved;
+    $('netUrl28').value=storedURL;hint28();
+    $('netState28').textContent=d.online?'企业网关已连接 · 异地与内网均可用':storedURL?'已配置企业网关 · '+(store.active?'等待连接':'发布打卡码后连接'):'当前仅限局域网 · 尚未配置企业服务器';
+   }catch(e){$('netState28').textContent=e.message}finally{netLock28(false)}
+ }
+ $('f28Settings').onclick=$('f28MoreSettings').onclick=showConfig;
+ async function netAction28(save){
+  if(netBusy)return;
+  const url=$('netUrl28').value.trim().replace(/\/+$/,''),key=$('netSecret28').value.trim();
+  const msg=$('netResult28');
+  if(useWan&&(!/^https:\/\/[^/?#@]+$/i.test(url)||(!key&&(!hasSecret||url!==storedURL)))){msg.textContent='请填写企业 HTTPS 根地址和网关连接密钥。';return}
+  if(!useWan&&storedURL&&!confirm('切换后本机所有项目将停止异地收件，并移除本机保存的网关配置。继续吗？'))return;
+  netLock28(true);msg.textContent=save?'保存中…':'正在验证企业网关…';
+  try{
+   if(!useWan){await call('disable')}
+   else await call(save?'configure':'probe',{url,key});
+   if(save){
+    storedURL=useWan?url:'';hasSecret=useWan;
+    $('netSecret28').value='';$('netUrl28').value=storedURL;hint28();
+    $('netState28').textContent=useWan?'企业配置已保存 · 连接成功后可使用异地码':'当前仅限局域网';
+    msg.textContent=useWan?'设置已保存。请在拍照打卡中查看网关连接状态。':'已保存局域网模式。';
+    choice='';qrKey='';await refresh(true)
+   }else msg.textContent='企业网关验证成功。测试不会更改已保存的设置。'
+  }catch(e){msg.textContent=e.message}finally{netLock28(false)}
+ }
+ $('netTest28').onclick=()=>netAction28(false);$('netSave28').onclick=()=>netAction28(true);
+
+
  const start=()=>refresh(true);
  queueMicrotask(()=>Promise.resolve(window.ready28).then(start,start));
  setInterval(()=>refresh(),4500);
